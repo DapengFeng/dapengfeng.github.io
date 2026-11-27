@@ -1,0 +1,230 @@
+{
+  "version": 2,
+  "buffer": "brain-mesh.bin",
+  "compressedBuffer": "brain-mesh.bin.gz",
+  "byteOrder": "little-endian",
+  "positionType": "float32",
+  "indexType": "uint32",
+  "byteLength": 11051844,
+  "sha256": "1e84cd0959b99ca1041f58382b2f5c0192c8bfa2bf29d9edf91bf4754d40e2b1",
+  "compressedBytes": 6164752,
+  "compressedSha256": "45c5b0e45230979c35f01a23528b45b19180bd50b258ab62c36beddd8e2ef8e2",
+  "parts": [
+    {
+      "id": "left-cortex",
+      "positionOffset": 0,
+      "vertexCount": 149953,
+      "indexOffset": 1799436,
+      "indexCount": 898071,
+      "bounds": {
+        "min": [
+          -0.7970879077911377,
+          -0.7190679907798767,
+          -0.9956619739532471
+        ],
+        "max": [
+          -0.013270298019051552,
+          0.7172561883926392,
+          1.0
+        ]
+      },
+      "removedDegenerateTriangles": 2
+    },
+    {
+      "id": "right-cortex",
+      "positionOffset": 5391720,
+      "vertexCount": 149926,
+      "indexOffset": 7190832,
+      "indexCount": 897903,
+      "bounds": {
+        "min": [
+          -0.0004487081023398787,
+          -0.7280036211013794,
+          -1.0
+        ],
+        "max": [
+          0.7970879077911377,
+          0.7280036211013794,
+          0.9866529107093811
+        ]
+      },
+      "removedDegenerateTriangles": 2
+    },
+    {
+      "id": "left-hippocampus",
+      "positionOffset": 10782444,
+      "vertexCount": 3729,
+      "indexOffset": 10827192,
+      "indexCount": 22374,
+      "bounds": {
+        "min": [
+          -0.43913230299949646,
+          -0.5493298768997192,
+          -0.11919157952070236
+        ],
+        "max": [
+          -0.13989150524139404,
+          -0.11814676970243454,
+          0.2971879541873932
+        ]
+      },
+      "removedDegenerateTriangles": 0
+    },
+    {
+      "id": "right-hippocampus",
+      "positionOffset": 10916688,
+      "vertexCount": 3749,
+      "indexOffset": 10961676,
+      "indexCount": 22542,
+      "bounds": {
+        "min": [
+          0.14627398550510406,
+          -0.5392225980758667,
+          -0.11865821480751038
+        ],
+        "max": [
+          0.447860449552536,
+          -0.11363650858402252,
+          0.294439435005188
+        ]
+      },
+      "removedDegenerateTriangles": 0
+    }
+  ],
+  "source": {
+    "name": "FreeSurfer fsaverage (FreeSurfer 6 template via MNE fsaverage-1.1)",
+    "url": "https://github.com/mne-tools/mne-data/releases/download/fsaverage-1.1/fsaverage-root.zip",
+    "archiveSha256": "17b579e5102c75ce1b8b6a1194abdee9ee75aea5bcac33ad77acf3d77b232c16",
+    "license": "FreeSurfer Software License Agreement v1.0, February 2011",
+    "licenseUrl": "https://www.freesurfer.net/fswiki/FreeSurferSoftwareLicense",
+    "attribution": "FreeSurfer fsaverage, The General Hospital Corporation; distributed by MNE-Python"
+  },
+  "transform": {
+    "sourceAxes": [
+      "right",
+      "anterior",
+      "superior"
+    ],
+    "sourceUnit": "mm",
+    "outputAxes": [
+      "right",
+      "superior",
+      "posterior"
+    ],
+    "centerSourceMm": [
+      0.6187705993652344,
+      -17.742977142333984,
+      15.566457748413086
+    ],
+    "matrix": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    ],
+    "scale": 0.011483247719889077,
+    "asegVox2rasTkr": [
+      [
+        -1.0,
+        0.0,
+        0.0,
+        128.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        -128.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0,
+        128.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "processing": {
+    "corticalDecimation": false,
+    "medialWallRemoved": "retain triangles only if all three vertices are in hemisphere cortex.label",
+    "hippocampusLabels": [
+      17,
+      53
+    ],
+    "segmentationVoxelMm": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "hippocampusExtraction": "marching cubes at 0.5; voxel-to-tkrRAS",
+    "smoothing": {
+      "method": "Taubin",
+      "pairs": 10,
+      "lambda": 0.5,
+      "mu": -0.53,
+      "maxAllowedVolumeChangePercent": 2,
+      "maxAllowedDisplacementMm": 1,
+      "measurements": {
+        "left": {
+          "sourceVolumeMm3": 5128.166666666667,
+          "smoothedVolumeMm3": 5141.486328125,
+          "volumeChangePercent": 0.2597353464525831,
+          "maxVertexDisplacementMm": 0.6035573482513428,
+          "meanVertexDisplacementMm": 0.2559717297554016
+        },
+        "right": {
+          "sourceVolumeMm3": 5348.166666666667,
+          "smoothedVolumeMm3": 5359.2431640625,
+          "volumeChangePercent": 0.20710830619525833,
+          "maxVertexDisplacementMm": 0.562432587146759,
+          "meanVertexDisplacementMm": 0.252142071723938
+        }
+      }
+    },
+    "note": "MRI-derived group reference anatomy. Smoothing does not add anatomical detail; this is not an individual scan or a functional map."
+  },
+  "files": [
+    {
+      "path": "surf/lh.pial",
+      "bytes": 5898808,
+      "sha256": "9cb004f61a2eeb977b1b595ad6de6656afdfc1f37ade0c00a8dde91e990a0f29"
+    },
+    {
+      "path": "label/lh.cortex.label",
+      "bytes": 6117569,
+      "sha256": "e08216c1a840f0c192ac63c212fbbe12efc7e9731faa64a45083a098746b928a"
+    },
+    {
+      "path": "surf/rh.pial",
+      "bytes": 5898808,
+      "sha256": "4f752701f74c1626ee3b6239046b9aa793ca4e87c6ae9a6b74a233c04e651212"
+    },
+    {
+      "path": "label/rh.cortex.label",
+      "bytes": 5964904,
+      "sha256": "432e9ce95e095c066dae2ed2fb3e6c0c67af6e77d8f52ba2d3b560b4fc50b87f"
+    },
+    {
+      "path": "mri/aseg.mgz",
+      "bytes": 365387,
+      "sha256": "b55ef817e5e5bd1a3d76d4a2305283eef16fbff199ead3d840dd4b0fa8205e48"
+    }
+  ]
+}

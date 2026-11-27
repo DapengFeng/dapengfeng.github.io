@@ -82,6 +82,12 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
   在读者设备上实际测量，保留全部原始样本。
 
+- `content/assets/memory/brain-viewer.js`, `content/assets/memory/brain-renderer.js`
+
+  The memory article lazily loads a local anatomical mesh when its 3D figure approaches the viewport. It renders on interaction, preserves native vertical scrolling, and retains a static anatomical image if JavaScript, WebGL or the mesh is unavailable. Data provenance, shared coordinate transforms, licenses and maintenance commands belong to the [anatomy asset README](../../content/assets/memory/README.md); browser coverage is in [testing](testing.md).
+
+  记忆文章的三维图靠近视口时才加载本地解剖网格，按交互重绘，保留原生纵向滚动；JavaScript、WebGL 或网格不可用时保留静态解剖图。数据来源、共同坐标变换、许可与维护命令见[解剖资源说明](../../content/assets/memory/README.md)，浏览器覆盖见[测试指南](testing.md)。
+
 - [scripts/discussions.mjs](../../scripts/discussions.mjs), [src/scripts/discussions.js](../../src/scripts/discussions.js)
 
   Article discussion templates and the floating giscus integration.

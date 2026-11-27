@@ -467,6 +467,30 @@
         "en": "Apply execution and cost analysis to futures: follow daily margin cash flows and derive the P&L of matched spread positions.",
         "zh": "把成交与成本分析应用到期货：追踪每日保证金现金流，推导匹配价差组合的盈亏。"
       }
+    },
+    {
+      "source": "human-memory-systems",
+      "target": "human-visual-system",
+      "reason": {
+        "en": "Before an event can be remembered, its sensory information must be represented. Follow light through retinal and cortical processing.",
+        "zh": "经历被记住之前，感觉信息需要先形成神经表征；继续看光怎样经过视网膜与皮层处理。"
+      }
+    },
+    {
+      "source": "human-memory-systems",
+      "target": "spike_notes",
+      "reason": {
+        "en": "Look more closely at the electrical signals behind neural activity, and distinguish a spike model from the plastic changes that support learning.",
+        "zh": "进一步理解神经活动背后的电信号，并区分脉冲模型与支持学习的可塑性变化。"
+      }
+    },
+    {
+      "source": "human-visual-system",
+      "target": "human-memory-systems",
+      "reason": {
+        "en": "Once an event is perceived, how can it influence behavior tomorrow? Connect sensory representations with learning, consolidation and recall.",
+        "zh": "事件被看见之后，怎样影响明天的行为？把感觉表征接到学习、巩固与回忆的机制。"
+      }
     }
   ]
 }

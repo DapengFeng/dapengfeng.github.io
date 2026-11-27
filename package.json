@@ -28,6 +28,7 @@
     "test:cuda-streams": "node tests/cuda-streams.mjs",
     "test:compile": "node tests/compile.mjs",
     "test:vision": "node tests/vision.mjs",
+    "test:brain": "node tests/brain.mjs",
     "test:discussions": "node tests/discussions.mjs",
     "test:sharing": "node tests/sharing.mjs",
     "test:support": "node tests/support.mjs",

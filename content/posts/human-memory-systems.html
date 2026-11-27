@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human memory: how an experience becomes something we can remember</title>
+<script type="application/json" id="article-metadata">
+{
+  "titleEn": "Human memory: how an experience becomes something we can remember",
+  "title": "人脑的记忆系统：经历如何留下，又如何被想起",
+  "descriptionEn": "Holding a table number in mind, learning a name and recalling yesterday's conversation depend on different but cooperating processes. Follow one encounter through working memory, hippocampal binding, synaptic change, consolidation and reconstruction.",
+  "description": "临时记住桌号、学会一个名字、回想昨天的谈话，依赖不同却相互协作的过程。沿着一次见面的经历，理解工作记忆、海马关联、突触变化、记忆巩固与提取重建。",
+  "cardDescriptionEn": "An experience changes neural connections; a later cue can reactivate part of that experience. Working memory, the hippocampus and cortical networks contribute different operations.",
+  "cardDescription": "经历改变神经连接，线索帮助重新唤起其中的内容；工作记忆、海马与皮层网络在这个过程中各有分工。",
+  "date": "2026-11-27",
+  "category": "biology",
+  "tags": ["神经科学", "记忆", "海马", "学习", "Neuroscience", "Memory"],
+  "art": "spike"
+}
+</script>
+<style>
+#memory-essay{--mem-paper:#f3efe4;--mem-ink:#263f3e;--mem-muted:#52645e;--mem-line:#c9cec0;--mem-teal:#246f65;--mem-gold:#8d5d32}
+#memory-essay .mem-lead{border-left:2px solid #b6c894;padding:0 0 0 22px;margin:30px 0 36px}
+#memory-essay .mem-lead p{margin:0;line-height:1.85}
+#memory-essay .mem-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:28px 0 32px}
+#memory-essay .mem-type{border-top:1px solid #78978466;padding:22px 0 18px;min-width:0}
+#memory-essay .mem-type dt{font:600 23px/1.5 var(--display);color:#e4e8cd;margin-bottom:8px}
+#memory-essay .mem-type dd{margin:0;font-size:17px;line-height:1.8}
+#memory-essay .mem-type small{display:block;font:13px/1.5 var(--mono);letter-spacing:.13em;color:#b4c698;margin-bottom:9px}
+#memory-essay .mem-evidence{border-top:1px solid #78978466;border-bottom:1px solid #78978466;padding:20px 0;margin:28px 0}
+#memory-essay .mem-evidence-title{font:600 22px/1.5 var(--display);color:#dfdfc5;margin-bottom:10px}
+#memory-essay .mem-evidence p{margin:10px 0 0}
+#memory-essay .mem-troubles{margin:26px 0 34px;padding:0;list-style:none}
+#memory-essay .mem-troubles>li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:20px 0;border-top:1px solid #78978455;margin:0}
+#memory-essay .mem-troubles .mem-num{font:italic 28px/1.4 var(--display);color:#c3ca9b}
+#memory-essay .mem-troubles strong{display:block;margin-bottom:8px;font-size:19px}
+#memory-essay .mem-troubles p{margin:0}
+#memory-essay .mem-practice{margin:30px 0;padding:clamp(18px,3vw,30px);background:#e9eddf;color:#263e38;border-radius:8px;border:1px solid #c6ceba}
+#memory-essay .mem-practice p,#memory-essay .mem-practice li{color:inherit;font-size:18px;line-height:1.8}
+#memory-essay .mem-practice>p:first-child{margin-top:0;font:600 24px/1.5 var(--display)}
+#memory-essay .mem-practice ol{padding-left:1.5em;margin:18px 0 0}
+#memory-essay .mem-practice li+li{margin-top:14px}
+#memory-essay .mem-practice [data-lang]{color:inherit;opacity:1}
+#memory-essay .mem-recap{margin:28px 0;border-top:2px solid #b6c894;padding-top:22px}
+#memory-essay .mem-recap p{font-size:19px;line-height:1.85}
+@media(max-width:600px){#memory-essay .mem-types{grid-template-columns:minmax(0,1fr)}#memory-essay .mem-lead{padding-left:16px}#memory-essay .mem-troubles>li{grid-template-columns:30px minmax(0,1fr);gap:12px}}
+#memory-essay{--mem-paper:#f0eee3;--mem-ink:#263d3c;--mem-muted:#52645f;--mem-rule:#cbd0c0;--mem-green:#2b7064;--mem-gold:#9d653c;--mem-blue:#426f8b;--mem-pale:#dfe5d7}
+#memory-essay .mem-plate{margin:34px 0 40px;padding:clamp(16px,3vw,28px);border:1px solid #d7d7c7;border-radius:12px;background:var(--mem-paper);color:var(--mem-ink);box-shadow:0 12px 36px #00000018;container-type:inline-size}
+#memory-essay .mem-plate [data-lang]{color:inherit;opacity:1}
+#memory-essay .mem-plate .parallel-text>[data-lang]{display:block}
+#memory-essay .mem-plate .parallel-text>[data-lang=zh]{margin-top:5px}
+#memory-essay .mem-figure-heading{display:flex;align-items:baseline;gap:16px;padding-bottom:16px;margin-bottom:22px;border-bottom:1px solid var(--mem-rule);font:600 22px/1.45 var(--display)}
+#memory-essay .mem-figure-number{color:var(--mem-gold);font:400 26px/1.2 var(--mono);flex:0 0 auto}
+#memory-essay .mem-figure-heading .parallel-text{margin:0;font:inherit;color:inherit}
+#memory-essay .mem-figure-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+#memory-essay .mem-figure-columns>*{min-width:0}
+#memory-essay .mem-figure-panel{position:relative}
+#memory-essay .mem-figure-panel+.mem-figure-panel::before{content:"";position:absolute;left:-12px;top:0;bottom:0;border-left:1px solid var(--mem-rule)}
+#memory-essay .mem-figure-panel-title{font:600 19px/1.5 var(--font);margin:0 0 12px}
+#memory-essay .mem-figure-svg{display:block;width:100%;height:auto;max-width:380px;margin:0 auto;font-family:var(--mono);font-size:24px;overflow:visible}
+#memory-essay .mem-plate p,#memory-essay .mem-plate li,#memory-essay .mem-plate figcaption{font:400 17px/1.75 var(--font);color:var(--mem-muted)}
+#memory-essay .mem-plate p{margin:14px 0 0}
+#memory-essay .mem-plate figcaption{margin-top:22px;padding-top:16px;border-top:1px solid var(--mem-rule)}
+#memory-essay .mem-plate figcaption .parallel-text{margin:0;font:inherit}
+#memory-essay .mem-figure-key{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+#memory-essay .mem-figure-key li{display:grid;grid-template-columns:27px minmax(0,1fr);gap:10px;margin:0}
+#memory-essay .mem-figure-key b{display:block;font:600 17px/1.8 var(--mono);color:var(--mem-green)}
+#memory-essay .mem-figure-key strong{color:var(--mem-ink);font-weight:600}
+#memory-essay .mem-key-h{border-top:1px solid var(--mem-rule);padding-top:15px;margin-top:3px!important}
+#memory-essay .mem-legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin:18px 0 0;font-size:16px;line-height:1.6}
+#memory-essay .mem-legend-item{display:flex;align-items:center;gap:9px}
+#memory-essay .mem-legend-swatch{display:block;width:25px;height:3px;background:var(--mem-green);flex:none}
+#memory-essay .mem-legend-swatch.mem-hip{background:var(--mem-gold)}
+#memory-essay .mem-legend-swatch.mem-glut{width:9px;height:9px;border-radius:50%;background:var(--mem-gold)}
+#memory-essay .mem-figure-outcome{margin-top:18px;padding-top:14px;border-top:1px solid var(--mem-rule);font-size:17px;line-height:1.7}
+#memory-essay .mem-figure-outcome strong{color:var(--mem-green)}
+#memory-essay .mem-ltp-steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+#memory-essay .mem-ltp-steps li{margin:0}
+@container (max-width:580px){#memory-essay .mem-figure-columns{grid-template-columns:1fr;gap:22px}#memory-essay .mem-figure-panel+.mem-figure-panel{border-top:1px solid var(--mem-rule);padding-top:24px}#memory-essay .mem-figure-panel+.mem-figure-panel::before{display:none}#memory-essay .mem-figure-svg{max-width:340px}#memory-essay .mem-figure-heading{font-size:21px}}
+@media(max-width:600px){#memory-essay .mem-plate{padding:16px;margin:28px 0 32px}#memory-essay .mem-figure-heading{gap:12px}#memory-essay .mem-figure-key{gap:12px}}
+
+#memory-essay .brain-model{margin:36px 0 42px;background:#f0eee4;color:#2c4540;border:1px solid #d0d2c2;border-radius:12px;overflow:hidden;container-type:inline-size}
+#memory-essay .brain-model [data-lang]{color:inherit;opacity:1}
+#memory-essay .brain-model [hidden]{display:none!important}
+#memory-essay .brain-heading{padding:26px 28px 0;position:relative;z-index:1}
+#memory-essay .brain-overline{font:12px/1.5 var(--mono);letter-spacing:.16em;color:#455842}
+#memory-essay .brain-title{font:600 clamp(22px,3vw,29px)/1.45 var(--display);margin:10px 0 0;color:#304a43}
+#memory-essay .brain-title [data-lang]{display:block}
+#memory-essay .brain-stage{position:relative;width:100%;height:460px;background:radial-gradient(ellipse at 50% 45%,#fbf8ef 0%,#f0eee4 65%);isolation:isolate}
+#memory-essay .brain-stage canvas,#memory-essay .brain-poster{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;border:0;border-radius:0;margin:0;box-shadow:none}
+#memory-essay .brain-stage canvas{touch-action:pan-y pinch-zoom;cursor:grab}
+#memory-essay .brain-stage canvas:active{cursor:grabbing}
+#memory-essay .brain-stage canvas:focus-visible{outline:2px solid #497b68;outline-offset:-5px}
+#memory-essay .brain-controls{border-top:1px solid #cbd1c2;margin:0 28px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#memory-essay .brain-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1;max-width:410px}
+#memory-essay .brain-model button{font:500 16px/1.4 var(--font);min-height:44px;border:1px solid transparent;color:#4a6054;background:transparent;border-radius:6px;padding:9px 12px;cursor:pointer;box-shadow:none;margin:0;text-transform:none;letter-spacing:0;transition:background .15s}
+#memory-essay .brain-model button [data-lang]{display:block}
+#memory-essay .brain-model button[aria-pressed=true]{background:#294f43;color:#f7f1df;border-color:#294f43}
+#memory-essay .brain-model button:hover:not(:disabled){background:#e0e5d7}
+#memory-essay .brain-model button[aria-pressed=true]:hover{background:#365f50}
+#memory-essay .brain-model button:focus-visible{outline:2px solid #497b68;outline-offset:3px}
+#memory-essay .brain-model button:disabled{cursor:default;opacity:.55}
+#memory-essay .brain-tools{display:flex;align-items:center;gap:4px}
+#memory-essay .brain-tools button{border-color:#c3cbbd;padding:8px 12px;min-width:44px}
+#memory-essay .brain-tools [data-brain-in],#memory-essay .brain-tools [data-brain-out]{font:400 24px/1 var(--mono)}
+#memory-essay .brain-explanation{margin:20px 28px 0;padding:0 0 22px;border-bottom:1px solid #cbd1c2}
+#memory-essay .brain-explanation p{font:400 17px/1.8 var(--font);color:#526456;margin:0}
+#memory-essay .brain-explanation strong{color:#334c40}
+#memory-essay .brain-caption{padding:18px 28px 24px;margin:0;color:#455842;font:400 15px/1.75 var(--font);opacity:1}
+#memory-essay .brain-caption .parallel-text{font:inherit;color:inherit;margin:0}
+#memory-essay .brain-caption a{color:#326b56}
+#memory-essay .brain-hint{position:absolute;left:28px;bottom:14px;font:13px/1.5 var(--font);color:#4e604a;pointer-events:none;display:none}
+#memory-essay .brain-hint [data-lang]{display:block}
+#memory-essay [data-brain-state=ready] .brain-hint{display:block}
+#memory-essay .brain-fallback{display:none;font:15px/1.7 var(--font);padding:12px 28px 0;color:#66705f}
+#memory-essay [data-brain-state=fallback] .brain-fallback{display:block}
+#memory-essay .brain-key{position:absolute;right:28px;bottom:14px;display:grid;grid-template-columns:8px auto;column-gap:8px;align-items:center;color:#6b512e;font:14px/1.5 var(--font)}
+#memory-essay .brain-key::before{content:"";width:8px;height:8px;border-radius:50%;background:#b67c37;grid-column:1;grid-row:1/3}
+#memory-essay .brain-key [data-lang]{display:block;grid-column:2}
+#memory-essay [data-view=surface] .brain-key{visibility:hidden}
+@container(max-width:560px){#memory-essay .brain-stage{height:350px}#memory-essay .brain-controls{display:block}#memory-essay .brain-views{max-width:none}#memory-essay .brain-tools{justify-content:flex-end;margin-top:12px}#memory-essay .brain-heading{padding:22px 18px 0}#memory-essay .brain-controls{margin:0 18px}#memory-essay .brain-explanation{margin:18px 18px 0}#memory-essay .brain-caption{padding:16px 18px 22px}#memory-essay .brain-key{right:18px}#memory-essay .brain-hint{left:18px}}
+@container(max-width:340px){#memory-essay .brain-stage{height:300px}#memory-essay .brain-model button{padding:8px 6px}#memory-essay .brain-hint{font-size:12px}#memory-essay .brain-key{font-size:12px}}
+</style>
+</head>
+<body>
+<article id="memory-essay" class="lesson">
+<p class="parallel-text"><span data-lang="en">Imagine meeting someone in a café. You keep “table 12” in mind while carrying a drink, hear a name, and talk beside a window. The next day you can picture the window but cannot retrieve the name. Then a voice message arrives, and the name comes back. Meanwhile, you can still ride home without explaining how to balance a bicycle.</span><span data-lang="zh">设想你在咖啡馆认识了一位新朋友。端着饮料找座位时，你默念着“12 号桌”；坐下后听到对方的名字，在窗边聊了一会儿。第二天，你能想起那扇窗，却想不起名字。直到收到一条语音，名字才重新浮现。与此同时，你一直会骑车回家，尽管未必说得清身体如何保持平衡。</span></p>
+<p class="parallel-text"><span data-lang="en">These are different memory problems: maintaining information for a current task, learning an association, recalling an event, and expressing a practiced skill. They can succeed or fail separately. Explaining memory therefore requires both a map of these abilities and a mechanism connecting experience to later behavior.</span><span data-lang="zh">这里有几种不同的记忆任务：为眼前的行动暂时保留信息，学会一组关联，回想一段经历，以及运用练熟的技能。它们可能分别成功，也可能分别出错。要理解记忆，需要先辨清这些能力，再解释一次经历怎样改变日后的行为。</span></p>
+<div class="mem-lead"><p class="parallel-text"><span data-lang="en"><strong>Memory is a lasting influence of experience on the nervous system.</strong> Some of that influence supports conscious recollection; some changes what we can do without recollection. Momentary neural activity, changes in synaptic connections and the coordination of distributed brain networks contribute on different timescales.</span><span data-lang="zh"><strong>记忆是经历在神经系统中留下的、能够影响后续反应的变化。</strong>其中一部分使我们能够有意识地回想，另一部分让我们不必回想也能做得更好。短时的神经活动、突触连接的变化，以及分布式脑网络的协作，在不同时间尺度上参与其中。</span></p></div>
+
+<h2 class="parallel-text" id="memory-systems"><span data-lang="en">One encounter, several ways of remembering</span><span data-lang="zh">一次见面，几种不同的记住</span></h2>
+<p class="parallel-text"><span data-lang="en">“Short-term” and “long-term” describe duration. “Episodic,” “semantic” and “procedural” distinguish kinds of learned content or performance. Working memory additionally involves keeping information available for a task and using it. These classifications answer different questions; they are not compartments in a single sequence that every experience must pass through. Encoding means processing information into a form that can influence memory; retrieval means bringing previously learned information back into use.</span><span data-lang="zh">“短时”和“长时”描述保留的时间；“情景”“语义”和“程序性”区分记住的内容或表现出来的能力。工作记忆还强调为当前任务保留并使用信息。这些分类回答的是不同问题，不能把它们排成一列，认为所有经历都必须依次经过这些格子。把信息加工成可供记忆利用的形式，叫编码；让已经学过的内容重新参与当前活动，叫提取。</span></p>
+<dl class="mem-types">
+<div class="mem-type"><dt><small>01 / WORKING</small><span data-lang="en">Hold and use</span><span data-lang="zh">暂时保留，并加以使用</span></dt><dd class="parallel-text"><span data-lang="en">Keep table 12 in mind while looking for it. Working memory depends on attention and task control interacting with the systems representing the information.</span><span data-lang="zh">一边寻找座位，一边记住 12 号桌。暂时记住桌号，需要表示该信息的神经系统，也需要注意和任务控制帮助保持它与当前目标的关系。</span></dd></div>
+<div class="mem-type"><dt><small>02 / EPISODIC</small><span data-lang="en">Recall an event</span><span data-lang="zh">回想一段经历</span></dt><dd class="parallel-text"><span data-lang="en">Remember who was beside the window and what happened there. Episodic memory relates an event to its context; the hippocampal system is especially important for forming new such memories.</span><span data-lang="zh">想起谁坐在窗边、在那里发生了什么。情景记忆把事件与情境联系起来，海马系统对形成这类新记忆尤其重要。</span></dd></div>
+<div class="mem-type"><dt><small>03 / SEMANTIC</small><span data-lang="en">Know a fact</span><span data-lang="zh">知道一项事实</span></dt><dd class="parallel-text"><span data-lang="en">Know the person's name without recalling the first introduction. Semantic knowledge depends on distributed cortical representations; acquiring new factual knowledge can also depend on the medial temporal lobe.</span><span data-lang="zh">知道对方叫什么，却不必回想最初的自我介绍。语义知识依赖分布在皮层中的信息表示；学习新的事实也可能需要内侧颞叶参与。</span></dd></div>
+<div class="mem-type"><dt><small>04 / PROCEDURAL</small><span data-lang="en">Perform a skill</span><span data-lang="zh">掌握一种技能</span></dt><dd class="parallel-text"><span data-lang="en">Balance and steer a bicycle. Different components of skill and habit learning recruit motor cortical, basal-ganglia and cerebellar circuits; knowing how need not include recalling each practice session.</span><span data-lang="zh">在骑车时保持平衡、调整方向。技能和习惯学习的不同部分涉及运动皮层、基底节、小脑等回路；会做，不要求记得每一次练习。</span></dd></div>
+</dl>
+<p class="parallel-text"><span data-lang="en">Episodic and semantic memory are commonly grouped as declarative memory: events and facts that can usually be consciously accessed. Nondeclarative memory includes more than skills; priming (such as processing a previously seen word more easily without recalling seeing it), conditioning and simpler forms of learning also belong here. Brief sensory persistence is another phenomenon. The four examples above are a reading map, not an exhaustive taxonomy; <a data-citation href="https://nba.uth.tmc.edu/neuroscience/m/s4/chapter07.html">UTHealth’s learning and memory chapter</a> develops the broader classification.</span><span data-lang="zh">情景记忆与语义记忆通常合称陈述性记忆，指通常能够有意识地提取的事件和事实。非陈述性记忆不只有技能，还包括启动效应、条件学习等。例如，见过一个词后，再识别它变得容易，却未必记得先前见过，这就是一种启动效应。感觉信息的短暂残留又是另一类现象。上面四个例子帮助我们建立阅读线索，并不是一份完整分类表；完整分类可参看 <a data-citation href="https://nba.uth.tmc.edu/neuroscience/m/s4/chapter07.html">UTHealth《学习与记忆》教材章节</a>。</span></p>
+<p class="parallel-text"><span data-lang="en">The distinction matters when a name disappears from mind seconds after an introduction. Attention may have shifted before a useful association formed. Frontoparietal control networks can prioritize an item while content-related systems represent it. Maintenance can involve sustained activity, but information can also remain in a latent state. In a human experiment, <a data-citation href="https://doi.org/10.1126/science.aah7011">Rose and colleagues (2016)</a> applied brain stimulation after attention had shifted away from an item; information about it could again be decoded from EEG activity. The result argues against requiring continuously measurable activity for every retained item; it does not make working memory unlimited or identify a single universal storage mechanism.</span><span data-lang="zh">这一区分能解释为什么刚听到名字，几秒后就忘了：注意可能已经转向别处，还没来得及建立有效的关联。额顶控制网络参与确定当前应优先处理的内容，相关表征系统参与表示这些信息。维持信息可以伴随持续活动，也可能存在暂时不显露的状态。<a data-citation href="https://doi.org/10.1126/science.aah7011">Rose 等人的人体实验（2016）</a>在注意已经转向别处后施加脑刺激，使原先项目的相关信息又能够从脑电活动中被解码出来。这说明保留一项信息不一定要求始终测得到持续活动；它不意味着工作记忆没有容量限制，也没有确定一种适用于所有任务的存储机制。</span></p>
+
+<h2 class="parallel-text" id="hippocampal-binding"><span data-lang="en">How separate details become one episode</span><span data-lang="zh">海马怎样把分散细节关联成一次经历</span></h2>
+<p class="parallel-text"><span data-lang="en">A face, a voice and a location are represented by activity across partly different neural populations. A representation is a pattern of activity that carries information about something; it is not a tiny image stored inside one neuron. Remembering the encounter requires linking these components so that a later cue can help reinstate aspects of their relationship.</span><span data-lang="zh">面孔、声音和位置的信息，由部分不同的神经元群体共同表示。所谓“表征”，是携带某种信息的活动模式，并不是某个神经元里装着一张微型照片。要记住这次见面，还需要把这些成分联系起来，使日后的一个线索能够帮助重新唤起它们之间的关系。</span></p>
+<p class="parallel-text"><span data-lang="en">The hippocampus, deep within the medial temporal lobe, receives already-processed information through surrounding cortical regions and participates in rapidly forming these relational representations. In the <a data-citation href="https://pubmed.ncbi.nlm.nih.gov/3008780/">hippocampal indexing theory (Teyler and DiScenna, 1986)</a>, hippocampal activity helps connect distributed cortical patterns. The useful part of the “index” analogy is cue-based reinstatement. The hippocampus is itself plastic and represents information; it is not a passive address table, and the cortex participates from the beginning.</span><span data-lang="zh">海马位于内侧颞叶深部，通过周围皮层区域接收已经加工过的信息，参与快速形成这些关系表征。<a data-citation href="https://pubmed.ncbi.nlm.nih.gov/3008780/">海马索引理论（Teyler 与 DiScenna，1986）</a>认为，海马活动能够帮助联系分布于皮层的模式。“索引”这个比喻有用的地方，是说明线索怎样帮助重新唤起关联内容。海马自身也会发生可塑性变化、表示信息，并非一张被动的地址表；皮层从最初编码时就已经参与。</span></p>
+<figure class="brain-model" id="memory-brain-3d" data-brain-viewer data-brain-state="idle" data-view="location" aria-labelledby="brain-title">
+  <div class="brain-heading"><div class="brain-overline" aria-hidden="true">ANATOMY / 3D</div><div class="brain-title" id="brain-title"><span data-lang="en">The hippocampus lies deep inside</span><span data-lang="zh">海马，藏在大脑深处</span></div></div>
+  <div class="brain-stage">
+    <img class="brain-poster" src="/assets/content/memory/brain-poster.webp" alt="Cerebral hemispheres with both hippocampi highlighted in gold / 大脑半球与金色标示的两侧海马" width="1200" height="1200" loading="lazy" data-label-en="Cerebral hemispheres with the hippocampi in gold; the left hemisphere is outlined to reveal their location." data-label-zh="大脑半球与金色海马。左半球仅保留轮廓，以呈现海马在内侧颞叶深部的位置。">
+    <canvas hidden tabindex="0" role="img" aria-label="Interactive cerebral hemispheres and hippocampi / 可交互的大脑半球与海马" aria-describedby="brain-keyboard" data-label-en="Interactive cerebral hemispheres and hippocampi. Use arrow keys to rotate, plus or minus to zoom, Home to reset." data-label-zh="可交互的大脑半球与海马。方向键旋转，加减键缩放，Home 键复位。"></canvas>
+    <span class="brain-hint"><span data-lang="en">Drag to rotate</span><span data-lang="zh">拖动旋转</span></span>
+    <span class="brain-key"><span data-lang="en">Hippocampus</span><span data-lang="zh">海马</span></span>
+  </div>
+  <div class="brain-fallback"><span data-lang="en">The interactive view is unavailable; the anatomical still image remains visible.</span><span data-lang="zh">交互视图暂不可用，当前显示解剖静态图。</span></div>
+  <div class="brain-controls">
+    <div class="brain-views" role="group" aria-label="Brain views / 大脑视角">
+      <button type="button" data-brain-view="surface" aria-pressed="false" disabled><span data-lang="en">Surface</span><span data-lang="zh">外观</span></button>
+      <button type="button" data-brain-view="location" aria-pressed="true" disabled><span data-lang="en">Inside</span><span data-lang="zh">内部</span></button>
+      <button type="button" data-brain-view="hippocampus" aria-pressed="false" disabled><span data-lang="en">Detail</span><span data-lang="zh">海马</span></button>
+    </div>
+    <div class="brain-tools" role="group" aria-label="Camera controls / 视角操作">
+      <button type="button" data-brain-out aria-label="Zoom out / 缩小" disabled>−</button><button type="button" data-brain-in aria-label="Zoom in / 放大" disabled>+</button><button type="button" data-brain-reset disabled><span data-lang="en">Reset</span><span data-lang="zh">复位</span></button>
+    </div>
+  </div>
+  <div class="brain-explanation" aria-live="polite">
+    <p class="parallel-text" data-brain-explanation="surface" hidden><span data-lang="en"><strong>The folded surface is the cerebral cortex.</strong> Different cortical networks help represent sensory features, concepts and the context of an experience. The hippocampi are hidden beneath this surface.</span><span data-lang="zh"><strong>有沟回的表面是大脑皮层。</strong>不同皮层网络参与表示感觉特征、概念与经历的情境。海马位于这层表面的深处。</span></p>
+    <p class="parallel-text" data-brain-explanation="location"><span data-lang="en"><strong>Gold marks the hippocampi on both sides.</strong> The left hemisphere’s surface is hidden, leaving its outline so the hippocampi can be seen in the medial temporal lobes. The structures remain in their anatomical positions.</span><span data-lang="zh"><strong>金色部分是两侧的海马。</strong>隐去左半球表面、保留外形轮廓，就能看清它们位于内侧颞叶深部。各结构保留原来的相对位置。</span></p>
+    <p class="parallel-text" data-brain-explanation="hippocampus" hidden><span data-lang="en"><strong>Each hemisphere has a hippocampus.</strong> Here the surrounding surface is hidden and the camera moves closer. These curved structures participate in binding an event's details; they are not containers holding an entire memory.</span><span data-lang="zh"><strong>左右半球各有一个海马。</strong>这里隐去周围表面、拉近视角，便于观察它们弯曲的形态。海马参与关联一次经历的细节，并非装着完整记忆的容器。</span></p>
+  </div>
+  <figcaption class="brain-caption"><p class="parallel-text"><span data-lang="en">FreeSurfer fsaverage reference surfaces and hippocampal segmentation share one coordinate frame. Colour distinguishes structures; the cerebellum, brainstem and other deep structures are omitted. This is reference anatomy, not a map of memory activity.</span><span data-lang="zh">基于 FreeSurfer fsaverage 参考脑表面与同坐标海马分割。配色用于区分结构，省略小脑、脑干及其他深部结构；这是参考解剖，不表示记忆活动或某个人的精确形态。</span></p><div><a href="https://surfer.nmr.mgh.harvard.edu/fswiki/FsAverage">FreeSurfer fsaverage</a> · <a href="/assets/content/memory/BRAIN-LICENSE.txt"><span data-lang="en">Data license</span><span data-lang="zh">数据许可</span></a> · <a href="/assets/content/memory/README.md"><span data-lang="en">Sources and adaptation</span><span data-lang="zh">来源与转换</span></a></div></figcaption>
+  <span id="brain-keyboard" class="sr-only"><span data-lang="en">Arrow keys rotate. Plus and minus zoom. Home restores the initial view.</span><span data-lang="zh">方向键旋转，加减键缩放，Home 键恢复初始视角。</span></span>
+</figure>
+<figure class="mem-plate" id="mem-event-binding" aria-labelledby="mem-binding-title">
+  <div class="mem-figure-heading"><span class="mem-figure-number" aria-hidden="true">01</span><div class="parallel-text" id="mem-binding-title"><span lang="en" data-lang="en">An event is a relation among its parts</span><span lang="zh-CN" data-lang="zh">一次经历，联系着许多种信息</span></div></div>
+  <div class="mem-figure-columns">
+    <svg class="mem-figure-svg" viewBox="0 0 340 310" role="img" aria-labelledby="mem-binding-title mem-binding-caption">
+      <defs><radialGradient id="mem-halo"><stop offset="0" stop-color="#d8ddc9"/><stop offset="1" stop-color="#f0eee3" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="170" cy="155" r="143" fill="url(#mem-halo)"/>
+      <path d="M74 65Q170 13 266 65M266 65Q325 155 266 245M266 245Q170 298 74 245M74 245Q15 155 74 65" fill="none" stroke="#b7c8bd" stroke-width="2" stroke-dasharray="5 7"/>
+      <g fill="none" stroke="#a16f47" stroke-width="2.7"><path d="M88 79Q123 115 147 136M252 79Q218 114 193 136M252 231Q218 196 193 174M88 231Q122 197 147 174"/></g>
+      <g fill="#f7f5ed" stroke="#2b7064" stroke-width="2"><circle cx="74" cy="65" r="29"/><circle cx="266" cy="65" r="29"/><circle cx="266" cy="245" r="29"/><circle cx="74" cy="245" r="29"/></g>
+      <g fill="#2b7064" text-anchor="middle"><text x="74" y="74">1</text><text x="266" y="74">2</text><text x="266" y="254">3</text><text x="74" y="254">4</text></g>
+      <circle cx="170" cy="155" r="36" fill="#254d45" stroke="#bb966a" stroke-width="2"/>
+      <circle cx="170" cy="155" r="44" fill="none" stroke="#a16f47" stroke-opacity=".25"/>
+      <text x="170" y="164" fill="#f4edda" text-anchor="middle">H</text>
+      <g fill="#2b7064"><circle cx="48" cy="112" r="3"/><circle cx="53" cy="133" r="2"/><circle cx="291" cy="172" r="3"/><circle cx="285" cy="192" r="2"/><circle cx="155" cy="37" r="2"/><circle cx="183" cy="274" r="3"/></g>
+    </svg>
+    <ul class="mem-figure-key">
+      <li><b>1</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Face</strong> · visual features and identity.</span><span lang="zh-CN" data-lang="zh"><strong>面孔</strong> · 视觉特征与身份。</span></div></li>
+      <li><b>2</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Name</strong> · sounds and learned meaning.</span><span lang="zh-CN" data-lang="zh"><strong>名字</strong> · 语音与已知含义。</span></div></li>
+      <li><b>3</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Place</strong> · the café and its spatial context.</span><span lang="zh-CN" data-lang="zh"><strong>地点</strong> · 咖啡馆及其空间背景。</span></div></li>
+      <li><b>4</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Time</strong> · the event's temporal context.</span><span lang="zh-CN" data-lang="zh"><strong>时间</strong> · 事情发生的时间背景。</span></div></li>
+      <li class="mem-key-h"><b>H</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Hippocampal binding</strong> · rapidly associates distributed representations of the same event.</span><span lang="zh-CN" data-lang="zh"><strong>海马参与关联</strong> · 快速联系同一次经历的分布式表征。</span></div></li>
+    </ul>
+  </div>
+  <figcaption id="mem-binding-caption"><div class="parallel-text"><span lang="en" data-lang="en">The nodes represent information, not isolated brain compartments. Lines summarize functional relationships, including indirect pathways; this is not an anatomical map. The hippocampus participates in representing an event and relating its components, while cortical representations already exist during encoding.</span><span lang="zh-CN" data-lang="zh">节点代表信息，不代表彼此隔绝的脑区。连线概括功能联系，也包含间接通路，不是解剖线路图。海马参与事件表征及其成分之间的关联，皮层表征在编码时就已经存在。</span></div></figcaption>
+</figure>
+<div class="mem-evidence"><div class="mem-evidence-title parallel-text"><span data-lang="en">H.M.: losing one ability while retaining others</span><span data-lang="zh">H.M.：一种能力严重受损，另一些仍然保留</span></div>
+<p class="parallel-text"><span data-lang="en">After bilateral medial-temporal surgery, patient H.M. had severe difficulty establishing new lasting memories of events and facts, despite retaining important perceptual, intellectual and short-term abilities. The original <a data-citation href="https://doi.org/10.1136/jnnp.20.1.11">Scoville–Milner report (1957)</a> linked the deficit to medial-temporal damage. Later <a data-citation href="https://doi.org/10.1016/0028-3932(68)90024-9">motor-skill observations reported by Corkin (1968)</a>, showing learning despite profound amnesia, helped establish that memory is not a single faculty.</span><span data-lang="zh">患者 H.M. 接受双侧内侧颞叶手术后，很难形成新的、持久的事件与事实记忆，但仍保留一些重要的知觉、智力与短时记忆能力。<a data-citation href="https://doi.org/10.1136/jnnp.20.1.11">Scoville 与 Milner 的原始报告（1957）</a>把这类障碍与内侧颞叶损伤联系起来。后来，<a data-citation href="https://doi.org/10.1016/0028-3932(68)90024-9">Corkin 的运动技能研究（1968）</a>观察到，他在严重遗忘的情况下仍能通过练习提高成绩，进一步说明记忆并非一种单一能力。</span></p>
+<p class="parallel-text"><span data-lang="en">His lesion was not restricted to the hippocampus, and neither every old memory nor every kind of new learning behaved identically. The case supports a division of labor among memory systems; it cannot establish that all memories are stored in one anatomical structure.</span><span data-lang="zh">他的损伤并不只限于海马，旧记忆和新学习也并非整齐地一类全保留、一类全丢失。这个病例支持记忆系统之间存在分工，不能用来证明所有记忆都储存在某一个脑结构里。</span></p></div>
+<p class="parallel-text"><span data-lang="en"><strong>Pattern separation</strong> means transforming similar inputs into more distinct neural representations; <strong>pattern completion</strong> means reinstating an associated representation from a partial cue. Two visits to the same café need to remain distinguishable, while one voice may help recover more of a particular visit. <a data-citation href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2829853/">Bakker and colleagues’ human imaging study (2008)</a> examined separation-related responses; <a data-citation href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2877140/">Nakazawa and colleagues’ mouse CA3 experiment (2002)</a> tested recall under incomplete spatial cues. These studies approach the operations at different levels; behavior alone cannot identify the cells or subfields responsible.</span><span data-lang="zh"><strong>模式分离</strong>指相似输入被转化为差异更大的神经表征；<strong>模式补全</strong>指不完整线索使既有的关联表征重新激活。两次去同一家咖啡馆需要彼此区分，而一段声音又可能唤起某次见面的更多内容。<a data-citation href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2829853/">Bakker 等人的人体成像研究（2008）</a>考察了与模式分离有关的响应；<a data-citation href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2877140/">Nakazawa 等人的小鼠 CA3 实验（2002）</a>检验了空间线索不完整时的回忆。这些研究从不同层次接近上述操作；单凭一个行为，仍不能确定由哪些细胞或海马亚区完成。</span></p>
+
+<h2 class="parallel-text" id="synaptic-plasticity"><span data-lang="en">What remains after the activity has passed?</span><span data-lang="zh">神经活动结束后，究竟留下了什么</span></h2>
+<p class="parallel-text"><span data-lang="en">The electrical activity evoked during a conversation is transient. For the conversation to influence tomorrow, something about the nervous system must persist or change. Neurons communicate at junctions called synapses. One major mechanism is synaptic plasticity: a change in how effectively one neuron influences another through such a junction. Changes in cellular excitability, inhibition and circuit structure also contribute. A remembered name cannot be equated with a single strengthened synapse.</span><span data-lang="zh">谈话当时引起的电活动是短暂的。要让它影响明天，神经系统中就必须有某些状态得以保留，或发生相对持久的变化。神经元之间传递信号的接点叫突触。一种重要机制是突触可塑性：一个神经元经由这个接点影响另一个神经元的效能发生改变。细胞兴奋性、抑制作用和回路结构的变化也会参与。记住一个名字，不能等同于加强了某一个突触。</span></p>
+<p class="parallel-text"><span data-lang="en">A useful example is NMDA-receptor-dependent long-term potentiation, or LTP, at a typical excitatory connection from the hippocampal CA3 subregion to CA1. Here AMPA and NMDA denote two types of glutamate receptors whose channels allow ions to cross the cell membrane. Glutamate released by the presynaptic neuron activates AMPA receptors, producing a postsynaptic depolarization: the inside becomes less negative relative to the outside. Sufficient depolarization relieves the voltage-dependent magnesium block of NMDA receptors. When glutamate and a co-agonist such as glycine or D-serine are also bound, calcium can enter and initiate signaling that changes synaptic efficacy, including AMPA-receptor function or availability. <a data-citation href="https://pubmed.ncbi.nlm.nih.gov/10731148/">Hayashi and colleagues (2000)</a> directly investigated activity-dependent delivery of AMPA receptors into synapses.</span><span data-lang="zh">可以从海马 CA3 亚区通向 CA1 亚区的兴奋性突触中，一种典型的机制看起：依赖 NMDA 受体的长时程增强，简称 LTP。AMPA 与 NMDA 是两类谷氨酸受体，它们的通道允许离子跨过细胞膜。突触前神经元释放谷氨酸，激活 AMPA 受体，引起突触后去极化，也就是膜内相对膜外的电位变得不那么负。去极化达到适当程度时，NMDA 受体通道中与电压有关的镁离子阻塞得到缓解。同时，谷氨酸以及甘氨酸或 D-丝氨酸等共激动剂也需要与受体结合，钙离子才能经通道进入，启动改变突触效能的信号过程，包括改变 AMPA 受体的功能或可用数量。<a data-citation href="https://pubmed.ncbi.nlm.nih.gov/10731148/">Hayashi 等人（2000）</a>直接研究了活动依赖的 AMPA 受体进入突触的过程。</span></p>
+<figure class="mem-plate" id="mem-synapse-change" aria-labelledby="mem-synapse-title">
+  <div class="mem-figure-heading"><span class="mem-figure-number" aria-hidden="true">02</span><div class="parallel-text" id="mem-synapse-title"><span lang="en" data-lang="en">What changes at a synapse?</span><span lang="zh-CN" data-lang="zh">突触究竟改变了什么？</span></div></div>
+  <div class="mem-figure-columns">
+    <div class="mem-figure-panel">
+      <div class="mem-figure-panel-title parallel-text"><span lang="en" data-lang="en">Induction · activity opens a route for Ca²⁺</span><span lang="zh-CN" data-lang="zh">诱导 · 活动为 Ca²⁺ 打开通路</span></div>
+      <svg class="mem-figure-svg" viewBox="0 0 300 274" role="img" aria-labelledby="mem-synapse-title mem-induction-text">
+        <path d="M42 15H258V43Q258 74 227 74H73Q42 74 42 43Z" fill="#e2e8dc" stroke="#708d7a" stroke-width="2"/>
+        <g fill="none" stroke="#a16f47" stroke-width="1.5"><circle cx="97" cy="42" r="14"/><circle cx="150" cy="42" r="14"/><circle cx="203" cy="42" r="14"/></g>
+        <g fill="#a16f47"><circle cx="95" cy="40" r="3"/><circle cx="101" cy="45" r="3"/><circle cx="147" cy="37" r="3"/><circle cx="154" cy="44" r="3"/><circle cx="201" cy="42" r="3"/><circle cx="208" cy="39" r="3"/><circle cx="102" cy="95" r="4"/><circle cx="133" cy="109" r="4"/><circle cx="183" cy="92" r="4"/><circle cx="208" cy="106" r="4"/></g>
+        <path d="M20 165H280V187H20" fill="#d7dfd1" stroke="#839a84" stroke-width="1.5"/>
+        <g fill="#f0eee3" stroke="#2b7064" stroke-width="3"><path d="M73 155H84V196H73ZM98 155H109V196H98Z"/><path d="M186 155H197V196H186ZM211 155H222V196H211Z"/></g>
+        <g fill="#263d3c" text-anchor="middle" font-size="22"><text x="91" y="143">AMPA</text><text x="204" y="143">NMDA</text></g>
+        <path d="M91 156V216M85 209L91 217L97 209" fill="none" stroke="#2b7064" stroke-width="2.2"/>
+        <text x="58" y="251" font-size="22" fill="#2b7064">Na⁺</text>
+        <path d="M204 155V216M198 209L204 217L210 209" fill="none" stroke="#426f8b" stroke-width="2.2"/>
+        <text x="177" y="251" font-size="22" fill="#426f8b">Ca²⁺</text>
+        <circle cx="263" cy="209" r="7" fill="#d0b287" stroke="#9d653c"/>
+        <path d="M225 180Q258 177 263 198" fill="none" stroke="#9d653c" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="246" y="250" font-size="20" fill="#9d653c">Mg²⁺</text>
+      </svg>
+      <div id="mem-induction-text"><ol class="mem-ltp-steps">
+        <li class="parallel-text"><span lang="en" data-lang="en"><strong>1.</strong> Released glutamate activates AMPA receptors; inward current depolarizes the postsynaptic membrane.</span><span lang="zh-CN" data-lang="zh"><strong>1.</strong> 谷氨酸激活 AMPA 受体，内向电流使突触后膜去极化。</span></li>
+        <li class="parallel-text"><span lang="en" data-lang="en"><strong>2.</strong> Sufficient depolarization relieves NMDA receptors' Mg²⁺ block. With glutamate and a co-agonist bound, Ca²⁺ can enter.</span><span lang="zh-CN" data-lang="zh"><strong>2.</strong> 充分去极化解除 NMDA 受体的 Mg²⁺ 阻塞；谷氨酸与共激动剂结合时，Ca²⁺ 得以进入。</span></li>
+      </ol></div>
+    </div>
+    <div class="mem-figure-panel">
+      <div class="mem-figure-panel-title parallel-text"><span lang="en" data-lang="en">Expression · later input produces a larger response</span><span lang="zh-CN" data-lang="zh">表达 · 后续同样输入引起更强响应</span></div>
+      <svg class="mem-figure-svg" viewBox="0 0 300 274" role="img" aria-labelledby="mem-synapse-title mem-expression-text">
+        <path d="M42 15H258V43Q258 74 227 74H73Q42 74 42 43Z" fill="#e2e8dc" stroke="#708d7a" stroke-width="2"/>
+        <g fill="none" stroke="#a16f47" stroke-width="1.5"><circle cx="97" cy="42" r="14"/><circle cx="150" cy="42" r="14"/><circle cx="203" cy="42" r="14"/></g>
+        <g fill="#a16f47"><circle cx="95" cy="40" r="3"/><circle cx="101" cy="45" r="3"/><circle cx="147" cy="37" r="3"/><circle cx="154" cy="44" r="3"/><circle cx="201" cy="42" r="3"/><circle cx="208" cy="39" r="3"/><circle cx="102" cy="95" r="4"/><circle cx="133" cy="109" r="4"/><circle cx="183" cy="92" r="4"/><circle cx="208" cy="106" r="4"/></g>
+        <path d="M20 165H280V187H20" fill="#d7dfd1" stroke="#839a84" stroke-width="1.5"/>
+        <g fill="#f0eee3" stroke="#2b7064" stroke-width="3"><path d="M49 155H59V196H49ZM73 155H83V196H73ZM100 155H110V196H100ZM124 155H134V196H124ZM151 155H161V196H151ZM175 155H185V196H175Z"/></g>
+        <g fill="#f0eee3" stroke="#839a84" stroke-width="3"><path d="M233 155H243V196H233ZM257 155H267V196H257Z"/></g>
+        <g fill="#263d3c" text-anchor="middle" font-size="22"><text x="116" y="143">AMPA</text><text x="251" y="143">NMDA</text></g>
+        <g fill="none" stroke="#2b7064" stroke-width="2.2"><path d="M66 156V216M60 209L66 217L72 209M117 156V216M111 209L117 217L123 209M168 156V216M162 209L168 217L174 209"/></g>
+        <circle cx="250" cy="176" r="6" fill="#d0b287" stroke="#9d653c"/>
+        <text x="92" y="251" fill="#2b7064" font-size="22">Na⁺</text>
+      </svg>
+      <div id="mem-expression-text"><ol class="mem-ltp-steps" start="3">
+        <li class="parallel-text"><span lang="en" data-lang="en"><strong>3.</strong> Ca²⁺ signalling can activate enzymes such as CaMKII, changing AMPA receptor function and bringing more receptors into the synapse.</span><span lang="zh-CN" data-lang="zh"><strong>3.</strong> 钙信号可激活 CaMKII 等酶，改变 AMPA 受体的功能，并使更多受体进入突触。</span></li>
+        <li class="parallel-text"><span lang="en" data-lang="en"><strong>4.</strong> Later glutamate input can evoke a larger postsynaptic response. Persistent change involves additional mechanisms.</span><span lang="zh-CN" data-lang="zh"><strong>4.</strong> 后续谷氨酸输入可引起更大的突触后响应；变化的长期维持还涉及其他机制。</span></li>
+      </ol></div>
+    </div>
+  </div>
+  <div class="mem-legend"><span class="mem-legend-item"><i class="mem-legend-swatch mem-glut" aria-hidden="true"></i><span class="parallel-text"><span lang="en" data-lang="en">Glutamate</span><span lang="zh-CN" data-lang="zh">谷氨酸</span></span></span></div>
+  <figcaption><div class="parallel-text"><span lang="en" data-lang="en">A simplified NMDA-dependent LTP mechanism at excitatory hippocampal CA3–CA1 synapses. The upper shape is a presynaptic terminal; the lower band is the postsynaptic membrane. Diagrams distinguish induction from later expression; receptor numbers and ion arrows are illustrative, not measurements. Other synapses and learning processes need not use the same mechanism.</span><span lang="zh-CN" data-lang="zh">海马 CA3–CA1 兴奋性突触中 NMDA 依赖性长时程增强（LTP）的简化机制。上方轮廓表示突触前末梢，下方横带表示突触后膜。两图分别表示诱导与后续表达，受体数量和离子箭头均为示意，不是测量结果；其他突触与学习过程不一定采用同一机制。</span></div></figcaption>
+</figure>
+<p class="parallel-text"><span data-lang="en">The critical consequence is a changed input–response relationship: a later comparable input can produce a larger postsynaptic response. Requiring both transmitter input and sufficient depolarization makes NMDA receptors a coincidence detector; the changed response explains how the past can influence the future. More persistent forms of plasticity can recruit protein synthesis and structural change. Other synapses use other mechanisms, and long-term depression can weaken transmission. “More strengthening” is not a general recipe for better memory.</span><span data-lang="zh">关键结果是输入与响应的关系改变了：日后相近的输入，可能引起更强的突触后反应。递质输入与充分去极化需要同时出现，使 NMDA 受体具有检测活动重合的作用；增强后的响应说明，过去怎样影响未来。更加持久的可塑性还可能需要蛋白质合成和结构变化。其他突触可以采用不同机制，长时程抑制也能减弱传递。因此，“连接越强，记忆越好”并不是普遍规律。</span></p>
+<p class="parallel-text"><span data-lang="en">The classic <a data-citation href="https://doi.org/10.1113/jphysiol.1973.sp010273">Bliss–Lømo experiment (1973)</a> demonstrated prolonged enhancement after electrical stimulation of the perforant-path input to the dentate gyrus in anaesthetized rabbits. That pathway differs from the CA3–CA1 example used above to explain the molecular mechanism. It established a physiological phenomenon, not a direct recording of a remembered episode. A separate line of work studies <strong>engrams</strong>: cellular ensembles participating in a memory trace. In <a data-citation href="https://doi.org/10.1038/nature11028">Liu and colleagues' mouse study (2012)</a>, mice first learned an association between a context and an electric shock. Later reactivation of tagged hippocampal cells elicited freezing, a defensive response in which the animal becomes still. That is causal evidence about a learned behavioral response in mice, not a method for reading a person's autobiographical recollection.</span><span data-lang="zh">经典的 <a data-citation href="https://doi.org/10.1113/jphysiol.1973.sp010273">Bliss–Lømo 实验（1973）</a>显示，在麻醉兔的穿通路—齿状回通路中，电刺激后的突触传递可以较长时间地增强。这与上文解释分子机制时采用的 CA3–CA1 突触，并非同一条通路。它确立了一种生理现象，并不是直接记录到了某段被记住的经历。另一条研究路线关注<strong>记忆痕迹细胞群，亦称 engram</strong>。在 <a data-citation href="https://doi.org/10.1038/nature11028">Liu 等人的小鼠实验（2012）</a>中，研究者先让小鼠学习环境与电击之间的关联，之后重新激活被标记的海马细胞，可以引起冻结行为，即动物保持静止的一种防御反应。这是关于小鼠学习后行为反应的因果证据，并非读取人类自传式回忆的方法。</span></p>
+
+<h2 class="parallel-text" id="consolidation-and-sleep"><span data-lang="en">Consolidation changes a memory's support</span><span data-lang="zh">巩固改变了记忆赖以维持的条件</span></h2>
+<p class="parallel-text"><span data-lang="en">The conversation can end while memory processing continues. <strong>Synaptic consolidation</strong> concerns cellular processes that stabilize changes after learning. <strong>Systems consolidation</strong> concerns how interactions among brain regions supporting a memory change over time. Their timescales overlap and vary with the task; a fixed deadline such as “the brain saves a memory after one night” confuses the two.</span><span data-lang="zh">谈话结束，并不意味着与记忆有关的处理也随之结束。<strong>突触巩固</strong>关注学习后稳定细胞变化的过程；<strong>系统巩固</strong>关注支持一段记忆的脑区协作怎样随时间改变。两者的时间尺度存在交叠，也随任务而变化，不能简单规定“睡一晚，大脑才把记忆存好”。</span></p>
+<p class="parallel-text"><span data-lang="en">During later rest and sleep, aspects of earlier activity can be reactivated. In rats, <a data-citation href="https://doi.org/10.1126/science.8036517">Wilson and McNaughton (1994)</a> observed experience-related hippocampal ensemble reactivation during sleep. Such reactivation is not a frame-by-frame replay of a conscious movie. The broader proposal is that repeated coordinated activity can modify relationships among representations and help some memories become more stable or integrated with prior knowledge.</span><span data-lang="zh">在随后的休息和睡眠中，先前活动的某些模式可能再次出现。<a data-citation href="https://doi.org/10.1126/science.8036517">Wilson 与 McNaughton（1994）</a>在大鼠中观察到与先前经历有关的海马细胞群活动，在睡眠时重新显现。这种再激活不等于在意识里逐帧播放录像。更广泛的机制解释是，反复协调的活动能够改变表征之间的联系，使部分记忆更稳定，或更容易融入已有知识。</span></p>
+<figure class="mem-plate" id="mem-system-change" aria-labelledby="mem-consolidation-title">
+  <div class="mem-figure-heading"><span class="mem-figure-number" aria-hidden="true">03</span><div class="parallel-text" id="mem-consolidation-title"><span lang="en" data-lang="en">Reactivation changes cooperation</span><span lang="zh-CN" data-lang="zh">再激活，改变脑区之间的协作</span></div></div>
+  <div class="mem-figure-columns">
+    <div class="mem-figure-panel">
+      <div class="mem-figure-panel-title parallel-text"><span lang="en" data-lang="en">During encoding</span><span lang="zh-CN" data-lang="zh">编码时</span></div>
+      <svg class="mem-figure-svg" viewBox="0 0 300 250" role="img" aria-labelledby="mem-consolidation-title mem-early-caption">
+        <path d="M65 58L235 58L222 170L78 170Z M65 58L222 170" fill="none" stroke="#adc2b6" stroke-width="2" stroke-dasharray="5 6"/>
+        <g fill="none" stroke="#a16f47" stroke-width="2.5"><path d="M73 72L134 204M227 72L166 204M87 177L129 215M213 177L171 215"/></g>
+        <g fill="#f7f5ed" stroke="#2b7064" stroke-width="2"><circle cx="65" cy="58" r="23"/><circle cx="235" cy="58" r="23"/><circle cx="222" cy="170" r="23"/><circle cx="78" cy="170" r="23"/></g>
+        <g fill="#2b7064" text-anchor="middle"><text x="65" y="66">1</text><text x="235" y="66">2</text><text x="222" y="178">3</text><text x="78" y="178">4</text></g>
+        <circle cx="150" cy="222" r="25" fill="#254d45" stroke="#bb966a" stroke-width="2"/><text x="150" y="230" text-anchor="middle" fill="#f4edda">H</text>
+      </svg>
+      <p class="parallel-text" id="mem-early-caption"><span lang="en" data-lang="en">Cortical activity represents components of the event. Hippocampal circuits rapidly associate them.</span><span lang="zh-CN" data-lang="zh">皮层活动表征事件的不同成分，海马回路快速建立它们之间的关联。</span></p>
+    </div>
+    <div class="mem-figure-panel">
+      <div class="mem-figure-panel-title parallel-text"><span lang="en" data-lang="en">After repeated reactivation</span><span lang="zh-CN" data-lang="zh">经历多次再激活后</span></div>
+      <svg class="mem-figure-svg" viewBox="0 0 300 250" role="img" aria-labelledby="mem-consolidation-title mem-later-caption">
+        <path d="M65 58L235 58L222 170L78 170Z M65 58L222 170" fill="none" stroke="#2b7064" stroke-width="4"/>
+        <g fill="none" stroke="#a16f47" stroke-width="2.5"><path d="M73 72L134 204M227 72L166 204M87 177L129 215M213 177L171 215"/></g>
+        <g fill="#e2e9d8" stroke="#2b7064" stroke-width="2"><circle cx="65" cy="58" r="23"/><circle cx="235" cy="58" r="23"/><circle cx="222" cy="170" r="23"/><circle cx="78" cy="170" r="23"/></g>
+        <g fill="#2b7064" text-anchor="middle"><text x="65" y="66">1</text><text x="235" y="66">2</text><text x="222" y="178">3</text><text x="78" y="178">4</text></g>
+        <circle cx="150" cy="222" r="25" fill="#254d45" stroke="#bb966a" stroke-width="2"/><text x="150" y="230" text-anchor="middle" fill="#f4edda">H</text>
+      </svg>
+      <p class="parallel-text" id="mem-later-caption"><span lang="en" data-lang="en">Some cortical relationships strengthen or reorganize. Detailed episodic recollection can still involve the hippocampus.</span><span lang="zh-CN" data-lang="zh">部分皮层联系加强或重组。回想细节丰富的个人经历，仍可能需要海马参与。</span></p>
+    </div>
+  </div>
+  <div class="mem-legend">
+    <span class="mem-legend-item"><i class="mem-legend-swatch" aria-hidden="true"></i><span class="parallel-text"><span lang="en" data-lang="en">Relationships among cortical representations</span><span lang="zh-CN" data-lang="zh">皮层表征之间的联系</span></span></span>
+    <span class="mem-legend-item"><i class="mem-legend-swatch mem-hip" aria-hidden="true"></i><span class="parallel-text"><span lang="en" data-lang="en">Hippocampal participation</span><span lang="zh-CN" data-lang="zh">海马的参与</span></span></span>
+  </div>
+  <figcaption><div class="parallel-text"><span lang="en" data-lang="en">Nodes retain the meanings in Figure 01. Line weight expresses a conceptual change, not a measured connection strength or a fixed timetable. Systems consolidation reorganizes distributed memory; how hippocampal dependence changes with time and the kind of recollection remains debated.</span><span lang="zh-CN" data-lang="zh">节点含义沿用图 01。线条粗细表示概念上的变化，不代表实测连接强度或固定时间表。系统巩固涉及分布式记忆的重组；海马依赖如何随时间和回忆内容改变，仍存在争论。</span></div></figcaption>
+</figure>
+<p class="parallel-text"><span data-lang="en">Evidence also challenges a simple transfer picture. In <a data-citation href="https://pubmed.ncbi.nlm.nih.gov/28386011/">Kitamura and colleagues’ mouse experiment (2017)</a>, a prefrontal memory ensemble was established at initial fear learning and matured later. In that task, consolidation changed how an already distributed trace could support retrieval; the cortex did not start empty and receive a finished memory afterward.</span><span data-lang="zh">实验也不支持简单的“搬运”图景。在 <a data-citation href="https://pubmed.ncbi.nlm.nih.gov/28386011/">Kitamura 等人的小鼠实验（2017）</a>中，前额叶的记忆细胞群在最初恐惧学习时就已形成，随后逐渐成熟。在这一任务中，巩固改变的是已有分布式痕迹怎样支持提取，而不是向原本空白的皮层交付一份完成品。</span></p>
+<p class="parallel-text"><span data-lang="en">The human evidence includes interventions, not just recordings. <a data-citation href="https://doi.org/10.1126/science.1138581">Rasch and colleagues (2007)</a> paired an odor with spatial learning and presented it again during slow-wave sleep; under their experimental conditions, this improved subsequent retention. It supports sleep-related reactivation of previously learned material. It does not show that people can learn an unfamiliar textbook simply by playing it while asleep.</span><span data-lang="zh">人体证据也包含干预实验，而不仅是记录活动。<a data-citation href="https://doi.org/10.1126/science.1138581">Rasch 等人（2007）</a>把一种气味与空间学习配对，再在慢波睡眠期间呈现气味；在该实验条件下，后续记忆表现得到改善。它支持睡眠中重新激活已学内容的作用，不能据此认为把陌生教材在睡眠时播放，就能直接学会。</span></p>
+<p class="parallel-text"><span data-lang="en">How long does the hippocampus remain necessary? A standard consolidation account predicts that some memories become less dependent on it as cortical support develops. Multiple-trace and transformation accounts emphasize a continuing hippocampal contribution to richly detailed episodic recollection, while more schematic knowledge may be supported differently. The disagreement concerns what is retained and how it is retrieved. <a data-citation href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3507449/">Bonnici and colleagues (2012)</a> could distinguish individual vivid autobiographical memories from human hippocampal activity patterns, both for recent events and for events approximately ten years old. This demonstrates involvement, not necessity in every case; it rules out treating hippocampal participation in old memories as a closed question.</span><span data-lang="zh">海马会一直必不可少吗？标准巩固理论预测，随着皮层支持的发展，一部分记忆会降低对海马的依赖。多重痕迹与转化理论则强调，细节丰富的情景回想仍可能需要海马，而概括化的知识可以获得不同的支持。分歧涉及保留了什么内容，以及怎样提取它。<a data-citation href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3507449/">Bonnici 等人（2012）</a>发现，无论是近期经历，还是大约十年前的经历，不同的鲜明自传体回忆都能通过海马活动模式加以区分。这显示海马参与其中，不能证明它在每种情况下都必不可少；但也提醒我们，旧记忆与海马的关系并没有一个可以一概而论的答案。</span></p>
+
+<h2 class="parallel-text" id="retrieval-and-reconstruction"><span data-lang="en">A cue helps reconstruct an event</span><span data-lang="zh">提取，是在线索帮助下重建经历</span></h2>
+<p class="parallel-text"><span data-lang="en">Return to the missing name. The voice message supplies a cue connected with the encounter, making the relevant association easier to reactivate. Failure without that cue did not prove that all traces of the name had vanished. In <a data-citation href="https://doi.org/10.1016/S0022-5371(66)80048-8">Tulving and Pearlstone’s word-list experiment (1966)</a>, category cues improved recall relative to an uncued condition. Recognition and free recall also make different demands: choosing a familiar name from a list supplies more external information than producing it unaided.</span><span data-lang="zh">回到那个想不起的名字。语音提供了与见面经历相关的线索，使相应关联更容易重新激活。没有线索时想不起来，并不能证明名字的所有痕迹都已消失。在 <a data-citation href="https://doi.org/10.1016/S0022-5371(66)80048-8">Tulving 与 Pearlstone 的词表实验（1966）</a>中，给出类别名称作为线索，比没有线索时能回忆出更多词。再认和自由回忆的要求也不同：从一列名字中认出熟悉的一个，比不看选项、自己说出名字，多了一部分外部信息。</span></p>
+<p class="parallel-text"><span data-lang="en">Reinstatement is selective. A remembered scene combines recovered details with existing knowledge and current expectations. You might correctly remember the window while inferring that a cup was on the table because that would be typical. Distinguishing “I perceived this” from “this is plausible” is a source-monitoring problem. A vivid or confident recollection is therefore not, by itself, a guarantee of accuracy. In <a data-citation href="https://web.stanford.edu/class/psych205/papers/Loftus-Palmer-1974.pdf">Loftus and Palmer’s accident-film experiments (1974)</a>, the wording of a question affected speed estimates and later reports of nonexistent broken glass. The behavior shows an influence of post-event information, without by itself proving that the original trace was erased.</span><span data-lang="zh">重新唤起的内容具有选择性。回想一个场景时，提取出的细节会与已有知识、当前预期共同参与。你可能确实记得窗户，却因为咖啡馆通常如此，推测桌上放着一只杯子。区分“我当时看到了”和“这样很合理”，涉及对信息来源的判断。因此，回忆很鲜明、自己很确信，都不能单独保证它准确。在 <a data-citation href="https://web.stanford.edu/class/psych205/papers/Loftus-Palmer-1974.pdf">Loftus 与 Palmer 的事故影片实验（1974）</a>中，问句的措辞会影响速度估计，以及后来对实际未出现的碎玻璃的报告。这说明事件后的信息能影响回忆报告，单靠它还不能证明原有痕迹被抹掉了。</span></p>
+<p class="parallel-text"><span data-lang="en">Retrieval can also change subsequent memory, but not every retrieval destabilizes a trace. In <a data-citation href="https://doi.org/10.1038/35021052">Nader, Schafe and LeDoux's rat experiment (2000)</a>, disrupting protein synthesis in the amygdala after reactivating a conditioned fear memory impaired later expression. This helped establish experimental reconsolidation. Whether reactivation opens such an updating window depends on conditions, including the memory and the reactivation procedure; “every recall overwrites the memory” is too strong.</span><span data-lang="zh">提取本身也可能改变后续记忆，但不是每次提取都会使原有痕迹变得不稳定。在 <a data-citation href="https://doi.org/10.1038/35021052">Nader、Schafe 与 LeDoux 的大鼠实验（2000）</a>中，重新激活条件性恐惧记忆后，干预杏仁核中的蛋白质合成，会损害后来该记忆的行为表现。这是记忆再巩固的重要实验证据。不过，能否打开这样的更新窗口，取决于记忆特点、再激活方式等条件；“每次回想都会覆盖原记忆”说得过头了。</span></p>
+
+<h2 class="parallel-text" id="forgetting"><span data-lang="en">Forgetting has more than one cause</span><span data-lang="zh">想不起来，可能有几种不同原因</span></h2>
+<p class="parallel-text"><span data-lang="en">The same answer—“I don't remember”—can arise at different points. These distinctions organize possible explanations; they are not a way to diagnose an individual's brain from one mistake.</span><span data-lang="zh">同一句“我不记得了”，可能来自不同环节。区分这些环节，是为了理解可能的解释，不能凭一次忘事就判断一个人的脑功能出了什么问题。</span></p>
+<ol class="mem-troubles">
+<li><span class="mem-num" aria-hidden="true">01</span><div><strong class="parallel-text"><span data-lang="en">The association was weakly encoded</span><span data-lang="zh">最初就没有形成清楚的关联</span></strong><p class="parallel-text"><span data-lang="en">While hearing the name, attention was on finding a seat. Later difficulty may reflect what was learned initially, rather than the loss of a once-complete record.</span><span data-lang="zh">听名字时，注意还在找座位。后来想不起，可能与当初学到了多少有关，而不是一份曾经完整的记录后来丢失了。</span></p></div></li>
+<li><span class="mem-num" aria-hidden="true">02</span><div><strong class="parallel-text"><span data-lang="en">The present cue is ineffective</span><span data-lang="zh">眼前的线索没能唤起它</span></strong><p class="parallel-text"><span data-lang="en">The name fails to come to mind at home but returns on hearing the voice. Accessibility depends partly on the relation between learning and retrieval conditions.</span><span data-lang="zh">在家想不起名字，听见声音却想起来了。能否提取，部分取决于学习时的关联与当前线索是否接得上。</span></p></div></li>
+<li><span class="mem-num" aria-hidden="true">03</span><div><strong class="parallel-text"><span data-lang="en">Similar experiences interfere</span><span data-lang="zh">相似经历彼此干扰</span></strong><p class="parallel-text"><span data-lang="en">Two introductions, or two visits to the same place, compete for overlapping cues. Old learning can interfere with new learning, and new learning with later access to older material.</span><span data-lang="zh">两个人的自我介绍，或两次在同一地点的见面，可能共用相似线索。旧学习会干扰新学习，新学习也会影响后来对旧内容的提取。</span></p></div></li>
+<li><span class="mem-num" aria-hidden="true">04</span><div><strong class="parallel-text"><span data-lang="en">The underlying trace has changed</span><span data-lang="zh">支持记忆的痕迹发生了变化</span></strong><p class="parallel-text"><span data-lang="en">Plasticity, updating and other biological changes can alter what is retained. A failed behavioral test alone cannot cleanly distinguish inaccessible information from information that no longer persists in a recoverable form.</span><span data-lang="zh">可塑性、更新和其他生物学变化，能够改变保留下来的内容。仅凭一次行为测验中的失败，很难严格区分“目前无法提取”与“已经不再以可恢复的形式保留”。</span></p></div></li>
+</ol>
+<p class="parallel-text"><span data-lang="en">Forgetting can sometimes reduce interference and allow behavior to adapt when circumstances change. That does not make every loss useful, or imply that every forgotten detail remains hidden forever. Ordinary forgetting has multiple mechanisms, and no single universal decay curve describes all people, materials and testing conditions.</span><span data-lang="zh">有些遗忘有助于减少干扰，让行为适应已经变化的情境。但这不意味着每一种丢失都有好处，也不意味着忘掉的每个细节都会永远潜藏在脑中。遗忘有多种机制，并不存在一条能精确描述所有人、所有材料与测验条件的通用衰减曲线。</span></p>
+
+<h2 class="parallel-text" id="learning-from-mechanisms"><span data-lang="en">What this changes about learning</span><span data-lang="zh">把机制落实到学习方法</span></h2>
+<p class="parallel-text"><span data-lang="en">A mechanism suggests a hypothesis about learning; behavioral experiments must test whether a method actually helps. “LTP exists” cannot establish an optimal study schedule. The most useful practical distinction is between the ease of processing material while it is visible and the ability to retrieve it later without that support.</span><span data-lang="zh">机制可以启发学习方法，但方法有没有效果，还需要行为实验检验。不能因为存在 LTP，就直接推导出最佳复习时间表。最值得把握的区别是：材料摆在面前时读得顺不顺，与离开材料后能不能独立想起来，是两件事。</span></p>
+<p class="parallel-text"><span data-lang="en">In <a data-citation href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger and Karpicke's experiments (2006)</a>, students learned prose passages through repeated study or retrieval practice. Repeated study could produce better immediate performance, while retrieval practice improved retention on delayed tests. The result supports practicing retrieval, rather than using familiarity during rereading as the sole measure of learning. Checking an attempted answer against the material also reveals omissions and errors.</span><span data-lang="zh">在 <a data-citation href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">Roediger 与 Karpicke 的实验（2006）</a>中，学生通过反复阅读或提取练习学习短文。反复阅读可以带来更好的即时表现，而提取练习在延迟测验中有利于保持。这支持我们主动练习回忆，而不是只凭重读时的熟悉感判断是否学会。尝试回答后再对照原文，也能发现遗漏和错误。</span></p>
+<p class="parallel-text"><span data-lang="en">Spacing study opportunities changes the retention problem too. In <a data-citation href="https://doi.org/10.1111/j.1467-9280.2008.02209.x">Cepeda and colleagues’ fact-learning experiment (2008)</a>, the best review interval varied with the delay to the final test. The useful interval depends on the retention goal and how well the material can still be retrieved. Sleep offers conditions that support some consolidation processes; it cannot compensate for material that was never adequately learned. Organizing an explanation around causal relationships can provide more useful retrieval cues than memorizing disconnected terminology.</span><span data-lang="zh">把学习分散到不同时间，也会改变保持效果。<a data-citation href="https://doi.org/10.1111/j.1467-9280.2008.02209.x">Cepeda 等人的事实学习实验（2008）</a>发现，最有利的复习间隔随最终测验的延迟而变化。因此，安排间隔需要考虑希望记住多久，以及当时是否还能提取。睡眠为部分巩固过程提供了条件，却不能补上从未认真学过的内容。把解释组织成有因果关系的结构，通常也比孤立记术语更容易形成有用的提取线索。</span></p>
+<aside class="mem-practice"><p class="parallel-text"><span data-lang="en">Try it with this article</span><span data-lang="zh">就用这一篇练习</span></p><ol>
+<li class="parallel-text"><span data-lang="en">Close the article and explain why remembering table 12, recalling the encounter and riding a bicycle are different tasks.</span><span data-lang="zh">合上文章，说清记住 12 号桌、回想见面经过、会骑自行车，为什么是不同的任务。</span></li>
+<li class="parallel-text"><span data-lang="en">Sketch how a cue can reactivate related information. Mark what the hippocampus contributes, and why the cortex is already involved at encoding.</span><span data-lang="zh">画出一个线索怎样唤起关联内容，标明海马参与什么，以及为什么编码时皮层就已经在场。</span></li>
+<li class="parallel-text"><span data-lang="en">Check the explanation, correct it, and try again after a delay—for example the next day, then several days later. Adjust the interval to the difficulty; those dates are a starting example, not a biological law.</span><span data-lang="zh">对照原文纠正，再隔一段时间尝试，例如第二天、几天后各做一次。根据难度调整间隔；这只是起步示例，不是生物学定律。</span></li>
+</ol></aside>
+<div class="mem-recap"><p class="parallel-text"><span data-lang="en">The café encounter is remembered because experience changes a distributed system, and later conditions allow some of that information to influence present activity again. Working memory makes information usable now; hippocampal interactions help relate details of new episodes; plasticity and consolidation change their longer-term support. Retrieval draws on those changes while remaining selective and reconstructive. That explains both the reach of memory and why remembering is never a guarantee of exact reproduction.</span><span data-lang="zh">那次咖啡馆见面能够被记住，是因为经历改变了一个分布式系统，后来的条件又使其中一部分信息能够重新影响当前活动。工作记忆让信息在眼前可用，海马与相关区域的协作帮助关联新经历的细节，可塑性与巩固改变它们长期维持的条件。提取借助这些变化，同时仍有选择和重建。因此，记忆能够让过去影响现在，却不保证把过去原样重现。</span></p></div>
+</article>
+<script type="module" src="/assets/content/memory/brain-viewer.js"></script>
+</body>
+</html>

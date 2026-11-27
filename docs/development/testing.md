@@ -23,6 +23,12 @@ Catalog checks derive category membership from the published search index and co
 
 文章清单检查从已构建的搜索索引获取分类成员，并核对文章链接，新增文章无需修改写死的总数。搜索检查针对已知相关与无关文章，不假定结果恰好只有一条。异步搜索应等待当前关键词对应的预期状态，上一轮仍显示的结果不能证明更新已完成。仅对明确的界面数量限制或特定文章的固定结构保留数量断言。
 
+## Brain anatomy viewer / 大脑解剖模型
+
+After building, run `npm run test:brain` for the memory article's lazy-loaded 3D model. The Chromium suite checks real WebGL rendering, surface/location/hippocampus views, keyboard and zoom controls, horizontal touch rotation with native vertical scrolling, four widths from 320px to desktop, and all three language modes. It also checks gzip delivery with a raw-mesh fallback, optional shading-data failure, no-JavaScript reading, unavailable WebGL, missing mesh assets, context loss/restoration, and offscreen rendering. Inspect the screenshots under `test-results/brain/`; automated checks do not establish anatomical accuracy. Check mesh provenance, coordinates and scientific labels separately against the source data.
+
+构建后运行 `npm run test:brain`，检查记忆文章中按需加载的三维模型。Chromium 测试覆盖真实 WebGL 渲染、外观／位置／海马视角、键盘与缩放、横向触摸旋转与原生纵向滚动、320px 至桌面的四种宽度，以及三种语言模式。同时检查 gzip 传输与原始网格回退、可选着色数据缺失、无 JavaScript 阅读、WebGL 不可用、模型资源缺失、上下文丢失与恢复，以及离屏渲染。实际查看 `test-results/brain/` 下的截图；自动检查不证明解剖准确性，模型来源、坐标和科学标注须另行对照源数据核实。
+
 ## Recorded performance experiments / 已记录的性能实验
 
 The dense/sparse parallel-library experiment has its own [reproduction and measurement guide](../../benchmarks/parallel-libraries/README.md). Its C++, Rust and Python workloads are run manually, with independent correctness checks, separate timing and process-tree PSS passes, and a bounded sustained-load profile. Website builds publish the recorded artifacts; they do not run stress tests or enforce performance rankings on CI hardware.
