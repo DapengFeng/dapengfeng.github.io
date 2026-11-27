@@ -245,7 +245,7 @@
 
 <p class="parallel-text">
  <span lang="en" data-lang="en">Use absolute latency and memory for selection, and speedup for within-backend scaling. A slow single-worker implementation can show a large relative improvement while still finishing later than another implementation on one worker. For scaling, compare a backend with its own one-worker result; for a practical choice, compare the actual completion times and memory together.</span>
- <span lang="zh-CN" data-lang="zh">选型同时比较绝对耗时与内存，扩展性则使用同一后端的加速比。单 worker 很慢的实现，即使相对提升很大，也可能仍然慢于另一个实现的单 worker。研究扩展性时，与同一后端的一 worker 结果相比；跨实现对比不能只依据各自的加速比。</span>
+ <span lang="zh-CN" data-lang="zh">选型同时比较绝对耗时与内存，扩展性则使用同一后端的加速比。单 worker 很慢的实现，即使相对提升很大，也可能仍然慢于另一个实现的单 worker。研究扩展性时，与同一后端的单 worker 结果相比；跨实现对比不能只依据各自的加速比。</span>
 </p>
 <div class="shared-equation" data-math="S_p=\frac{T_1}{T_p}"></div>
 <p class="parallel-text">
@@ -382,8 +382,8 @@
 <p class="parallel-text"><span lang="en" data-lang="en">For the 32 MiB dense matrix, process-copy reaches 236.0 MiB of sampled tree PSS; process-shared reaches 89.6 MiB. Their warm times are 329.16 and 192.32 ms respectively. Repeated serialization and temporary buffers are part of the copy implementation. Shared buffers reduce this measured footprint, while interpreter and worker overhead remain. These are single-pass sampled peaks, so the decimal places are display precision, not an uncertainty estimate.</span><span lang="zh-CN" data-lang="zh">矩阵本身为 32 MiB 时，process-copy 的进程树 PSS 采样峰值达到 236.0 MiB，process-shared 为 89.6 MiB；两者的热调用中位数分别为 329.16 与 192.32 ms。反复序列化与临时缓冲区是复制版实现的一部分。共享缓冲区降低了本轮测得的占用，解释器与 worker 的成本仍然存在。这是单轮采样峰值，小数位只是显示精度，不是误差估计。</span></p>
 
 <p class="parallel-text">
- <span lang="en" data-lang="en">The plotted measure is the sampled peak of process-tree proportional set size, or PSS. At each sample the monitor adds the live parent and descendants, including process-pool helpers. <a data-citation href="https://www.kernel.org/doc/html/latest/filesystems/proc.html">Linux divides shared resident pages among their users for PSS</a>; simply summing each process’s RSS would count shared pages more than once. Summing individually observed peaks would be wrong too, because those peaks may occur at different times.</span>
- <span lang="zh-CN" data-lang="zh">图中指标是进程树比例驻留集 PSS 的采样峰值。监测器在每次采样中，把仍存活的父进程与后代进程相加，也包含进程池的辅助进程。<a data-citation href="https://www.kernel.org/doc/html/latest/filesystems/proc.html">Linux 的 PSS 会在共享者之间分摊驻留页</a>；直接求各进程 RSS 之和，会把共享页重复计算。把各进程分别出现过的峰值相加同样不对，因为那些峰值可能出现在不同时间。</span>
+ <span lang="en" data-lang="en">The plotted measure is the sampled peak of process-tree proportional set size, or PSS. At each sample the monitor adds the PSS values of the live parent and its descendants, including process-pool helpers. <a data-citation href="https://www.kernel.org/doc/html/latest/filesystems/proc.html">Linux divides shared resident pages among their users for PSS</a>; simply summing each process’s RSS would count shared pages more than once. Summing individually observed peaks would be wrong too, because those peaks may occur at different times.</span>
+ <span lang="zh-CN" data-lang="zh">图中指标是进程树比例驻留集 PSS 的采样峰值。监测器在每次采样中，把仍存活的父进程与后代进程的 PSS 相加，也包含进程池的辅助进程。<a data-citation href="https://www.kernel.org/doc/html/latest/filesystems/proc.html">Linux 的 PSS 会在共享者之间分摊驻留页</a>；直接求各进程 RSS 之和，会把共享页重复计算。把各进程分别出现过的峰值相加同样不对，因为那些峰值可能出现在不同时间。</span>
 </p>
 <p class="parallel-text">
  <span lang="en" data-lang="en">The peak covers the launch’s lifecycle: imports, buffers, worker startup and, where applicable, JIT compilation. It is neither a steady-state heap measurement nor a memory-leak test. One sampled memory pass per configuration can miss brief peaks; the interval is nominal and scanning a process tree takes time. A lower PSS also says nothing by itself about the speed of an implementation.</span>
@@ -429,8 +429,8 @@
    <span lang="zh-CN" data-lang="zh"><strong>oneTBB。</strong>本轮大规模不均匀输入中，它的耗时最低，内存与 OpenMP 接近。已有 OpenMP 的项目先试 dynamic：不均匀压测为 10.38 ms，对比 oneTBB 的 9.30 ms，可能已满足需求，无需增加依赖。</span>
   </td></tr>
   <tr><th scope="row"><span lang="en" data-lang="en">Rust · custom parallel loops</span><span lang="zh-CN" data-lang="zh">Rust · 自定义并行循环</span></th><td>
-   <span lang="en" data-lang="en"><strong><a data-citation href="https://docs.rs/rayon/1.12.0/rayon/">Rayon</a>, with a reused pool.</strong> Its median is lower than this per-call scoped-thread implementation in all three large stress cases; the same ordering does not hold across the baseline cases. Tune chunking in the existing Rust implementation before evaluating a C++ rewrite.</span>
-   <span lang="zh-CN" data-lang="zh"><strong><a data-citation href="https://docs.rs/rayon/1.12.0/rayon/">Rayon</a>，复用线程池。</strong>三项大规模压测的中位数均低于本文每次创建 scoped 线程的实现，但基线配置不保持这一顺序。已有 Rust 程序应先调整分块，再评估改写 C++ 的成本与收益。</span>
+   <span lang="en" data-lang="en"><strong><a data-citation href="https://docs.rs/rayon/1.12.0/rayon/">Rayon</a>, with a reused pool.</strong> Its median is lower than that of the per-call scoped-thread implementation in all three large stress cases; the same ordering does not hold across the baseline cases. Tune chunking in the existing Rust implementation before evaluating a C++ rewrite.</span>
+   <span lang="zh-CN" data-lang="zh"><strong><a data-citation href="https://docs.rs/rayon/1.12.0/rayon/">Rayon</a>，复用线程池。</strong>三项大规模压测中，与每次调用都创建 scoped 线程的实现相比，Rayon 的耗时中位数均更低，但基线配置不保持这一顺序。已有 Rust 程序应先调整分块，再评估改写 C++ 的成本与收益。</span>
   </td></tr>
   <tr><th scope="row"><span lang="en" data-lang="en">Python · repeated custom numerical loops</span><span lang="zh-CN" data-lang="zh">Python · 反复执行的自定义数值循环</span></th><td>
    <span lang="en" data-lang="en"><strong>Numba, if the loop can compile in nopython mode.</strong> Compile the loop, then test <a data-citation href="https://numba.readthedocs.io/en/stable/user/parallel.html">prange</a> where iterations are independent. Budget for JIT startup and memory: dense stress records 13.02 ms warm but 269 MiB peak PSS, versus oneTBB's 130 MiB.</span>
@@ -467,7 +467,7 @@
  </p></li>
  <li><p class="parallel-text">
   <span lang="en" data-lang="en"><strong>Tune worker count against available CPU capacity.</strong> Dense OpenMP static goes from 3.83 ms with one worker to 4.02 ms with four; Rayon goes from 4.24 to 4.70 ms. These occupied P-cores show no clear scaling benefit. Start with a worker-count sweep, check available CPU capacity, and keep inner numerical-library threads explicit when adding outer workers. This study fixed BLAS to one thread; it did not compare nested parallelism. Repeat on an idle host before attributing the result to a library or a memory-bandwidth ceiling.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>扫描并行度，核对可用 CPU 资源。</strong>稠密 OpenMP static 从一路的 3.83 ms 变为四路的 4.02 ms，Rayon 则从 4.24 ms 变为 4.70 ms。在这些已被占用的 P 核上，没有看到明确的扩展收益。实际调优先扫描 worker 数量，检查可用 CPU，并在增加外层 worker 时明确数值库内部的线程数。本实验固定 BLAS 为单线程，并未比较嵌套并行；把结果归因于库本身或带宽上限之前，应先在空闲主机复测。</span>
+  <span lang="zh-CN" data-lang="zh"><strong>扫描并行度，核对可用 CPU 资源。</strong>稠密 OpenMP static 从一路的 3.83 ms 变为四路的 4.02 ms，Rayon 则从 4.24 ms 变为 4.70 ms。在这些已被占用的 P 核上，没有看到明确的扩展收益。实际调优时，先扫描 worker 数量，检查可用 CPU，并在增加外层 worker 时明确数值库内部的线程数。本实验固定 BLAS 为单线程，并未比较嵌套并行；把结果归因于库本身或带宽上限之前，应先在空闲主机复测。</span>
  </p></li>
  <li><p class="parallel-text">
   <span lang="en" data-lang="en"><strong>Set stress duration together with a sample target.</strong> In the larger dense windows, Python threads complete only 6 calls, copying processes 14, and shared processes 33. Slow paths need longer windows and independent repeat runs to characterize their tails. The thresholds used here—20 calls for P95 and 100 for P99—only decide whether a number is reported; they do not guarantee a stable tail estimate. Ten seconds of closed-loop execution also cannot establish endurance or service-request latency.</span>
