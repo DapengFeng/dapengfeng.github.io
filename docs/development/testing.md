@@ -4,6 +4,10 @@
 
 ## Site checks / 站点检查
 
+The Actions browser jobs use Ubuntu 24.04, which the pinned Playwright version supports.
+
+Actions 的浏览器任务使用当前锁定的 Playwright 版本支持的 Ubuntu 24.04。
+
 ```bash
 npm run build
 npm test
