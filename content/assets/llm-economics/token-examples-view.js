@@ -94,7 +94,7 @@ export function tokenExamplesHTML(data, options = {}) {
     <div class="te-groups">${groups}</div>
     ${note('Every bar starts at zero and uses the same money scale. Cache percentages refer only to input tokens.', '所有横条从零起算，共用金额标尺；缓存比例只针对输入 token。', 'te-scale-note')}
     ${showMatrix ? matrixHTML(data) : ''}
-    <figcaption>${pair('API bills only. Equal token totals do not mean equal tasks or quality; these are not local-deployment costs.', '这里只比较 API 账单。相同 token 总量不代表相同任务或质量，也不代表本地部署成本。')}</figcaption>
+    <figcaption>${pair('API bills only. Equal token totals do not mean equal tasks or quality; these are not local-deployment costs.', '这里只比较 API 账单。相同 token 总量不代表相同任务或质量。图中的金额也不代表本地部署成本。')}</figcaption>
   </figure>`.replace(/[ \t]+$/gm, '');
 }
 

@@ -7,8 +7,8 @@
 {
   "title": "对称矩阵的压缩存储",
   "titleEn": "Symmetric Storage GAXPY",
-  "description": "实对称矩阵只需保存下三角的 n(n+1)/2 个元素。GAXPY 中，每个非对角元素都要贡献到两个输出分量，因此存储量接近减半，运算量仍为 O(n²)。",
-  "descriptionEn": "A real symmetric matrix can store its lower triangle in n(n+1)/2 entries. In GAXPY, each off-diagonal entry contributes to two output components, so storage is nearly halved while arithmetic work remains O(n²).",
+  "description": "实对称矩阵只需保存下三角的 n(n+1)/2 个元素。GAXPY 中，每个非对角元素都对两个输出分量有贡献，因此存储量接近减半，运算量仍为 O(n²)。",
+  "descriptionEn": "Storing the lower triangle of a real symmetric matrix takes n(n+1)/2 entries. In GAXPY, each off-diagonal entry contributes to two output components, so storage is nearly halved while arithmetic work remains O(n²).",
   "cardDescription": "对称矩阵只存一半，每个非对角元素却要更新两个输出；省下存储，不等于省下一半计算。",
   "cardDescriptionEn": "Store one triangle of a symmetric matrix, but use each off-diagonal entry twice: halving storage does not halve the arithmetic.",
   "date": "2021-07-19",
@@ -25,7 +25,7 @@
 </head><body>
 <div class="lesson">
 <span id="topic-1" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">One value, two positions</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">一个数，对应两个位置</span></h2>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">A symmetric matrix is a mirror about its main diagonal. If a spring links objects i and j with the same coupling in both directions, the two matrix entries repeat one piece of information. We can store it once and use it twice. This saves matrix storage; it does not remove either contribution to the product.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">对称矩阵就像沿主对角线放了一面镜子。如果一根弹簧连接物体 i 和 j，两个方向具有相同的耦合系数，那么矩阵里的两个位置重复记录了同一条信息。我们可以只存一次、使用两次。这省下的是矩阵存储，不是把乘积里的一份贡献删掉。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">A symmetric matrix is a mirror about its main diagonal. If a spring links objects i and j with the same coupling in both directions, the two matrix entries repeat one piece of information. We can store it once and use it twice. This saves matrix storage; it does not remove either contribution to the product.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">对称矩阵就像沿主对角线放了一面镜子。如果一根弹簧连接物体 i 和 j，两个方向具有相同的耦合系数，那么矩阵里的两个位置重复记录了同一条信息。我们可以只存一次、使用两次。这样能省下矩阵存储空间，计算乘积时仍要计入两处贡献。</span></p>
 <div class="shared-equation" data-math="A=A^T,\qquad y\leftarrow y+Ax"></div>
 <p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">The discussion and C++ implementation below concern real symmetric matrices. For Hermitian matrices the reflected entry must be conjugated; for skew-symmetric matrices it changes sign and the diagonal is zero. Those cases cannot all use the same real-symmetric update unchanged.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">下文讲解和 C++ 实现针对实对称矩阵。Hermitian 矩阵的镜像元素需要取共轭；反对称矩阵的镜像元素需要变号，且对角线为零。不能把这些情况都直接套进同一份实对称更新代码。</span></p>
 <h2 class="parallel-text" id="storage-lab"><span class="parallel-en" data-lang="en" lang="en">Follow an entry into the packed array</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">跟着一个元素走进压缩数组</span></h2>

@@ -171,12 +171,12 @@ int main() {
 }
 </code></pre>
 
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Expected output: 27 verified size/width pairs; the broken mapping leaves 9 outputs missing and writes 8 outputs more than once. This checks the indexing model, not GPU concurrency, compiler correctness, or GPU speed.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">预期输出：通过 27 组长度／宽度组合；错误映射导致 9 个输出漏写、8 个输出被重复写入。这验证的是索引模型，不验证 GPU 并发行为、GPU 编译器正确性或 GPU 性能。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Expected output: 27 verified size/width pairs; the broken mapping leaves 9 outputs missing and writes 8 outputs more than once. This checks the indexing model, not GPU concurrency, compiler correctness, or GPU speed.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">预期输出：27 组长度／宽度组合均通过校验；错误映射导致 9 个输出漏写、8 个输出被重复写入。这验证的是索引模型，不验证 GPU 并发行为、GPU 编译器正确性或 GPU 性能。</span></p>
 
 <h2 class="parallel-text" id="section-6"><span class="parallel-en" data-lang="en" lang="en">A safe program can still compute the wrong answer</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">安全的程序仍然可能算错</span></h2>
 
 <span id="topic-4" class="lesson-anchor"></span>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">There are three separate obligations: access valid memory, give conflicting accesses a valid ordering, and compute the intended mathematics. Rust APIs can encode parts of the first two. They do not prove that the coefficient is 2 rather than 3, that x and y were uploaded in the right order, or that a reduction has acceptable rounding error.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">这里有三项独立责任：访问有效内存、为冲突访问建立合法顺序、完成预期数学计算。Rust API 可以把前两项中的部分约束编码进类型系统，但不会证明系数应该是 2 而不是 3、x 与 y 是否按正确顺序上传，或归约的舍入误差是否可以接受。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">There are three separate obligations: access valid memory, give conflicting accesses a valid ordering, and compute the intended mathematics. Rust APIs can encode parts of the first two. They do not prove that the coefficient is 2 rather than 3, that x and y were uploaded in the right order, or that a reduction has acceptable rounding error.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">这里有三项独立责任：访问有效内存、为冲突访问建立合法顺序、完成预期数学计算。Rust API 可以把前两项中的部分约束编码进类型系统，但不能保证系数用的是预期的 2 而不是 3、x 与 y 按正确顺序上传，或归约的舍入误差在可接受范围内。</span></p>
 
 <p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">A host-side borrow check and device-side write ownership solve different problems. Borrowing one allocation as both an immutable input and mutable output can fail at the host call. Preventing two device threads from writing one location needs the device indexing/partition rules as well. An intentional in-place update needs an API designed to express that ownership.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">主机端借用检查和设备端写入所有权解决不同的问题。把同一分配同时作为不可变输入和可变输出，可能在主机调用处就被拒绝；要防止两个设备线程写同一位置，还需要设备端的索引／分区规则。有意进行原地更新时，应使用能正确表达这种所有权的 API。</span></p>
 
@@ -187,7 +187,7 @@ int main() {
 <h2 class="parallel-text" id="section-7"><span class="parallel-en" data-lang="en" lang="en">Measure the bottleneck, not the language label</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">测量瓶颈，而不是比较语言标签</span></h2>
 
 <span id="topic-5" class="lesson-anchor"></span>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Our fused float32 operation reads x and y and writes z: 12 useful bytes and two floating-point operations per element, counting a fused multiply-add as two FLOPs. That gives low arithmetic intensity. Large resident vectors often stress memory bandwidth; tiny vectors may instead be dominated by launch overhead.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">这个融合的 float32 运算每个元素读取 x、y 并写入 z：有效数据量为 12 字节，浮点运算量为两次，融合乘加按两个 FLOP 计算。算术强度很低。常驻 GPU 的大向量往往考验内存带宽，小向量则可能主要受启动开销影响。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Our fused float32 operation reads x and y and writes z: 12 useful bytes and two floating-point operations per element, counting a fused multiply-add as two FLOPs. That gives low arithmetic intensity. Large resident vectors often stress memory bandwidth; tiny vectors may instead be dominated by launch overhead.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">这个融合的 float32 运算对每个元素都读取 x、y 的对应值，并把结果写入 z：有效数据量为 12 字节，浮点运算量为两次，融合乘加按两个 FLOP 计算。算术强度很低。常驻 GPU 的大向量往往考验内存带宽，小向量则可能主要受启动开销影响。</span></p>
 
 <div class="shared-equation" data-math="I=\frac{2}{12}=\frac16\ \mathrm{FLOP/byte},\qquad BW_{\mathrm{useful}}=\frac{12N}{t\times10^9}\ \mathrm{GB/s}"></div>
 

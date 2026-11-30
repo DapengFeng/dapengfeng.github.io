@@ -2,7 +2,7 @@
   "titleEn": "From torch.compile to generated kernels: capture, guards and fusion",
   "title": "从 torch.compile 到生成内核：图捕获、守卫与融合",
   "descriptionEn": "TorchDynamo captures tensor operations into FX graphs and guards the assumptions used to specialize them. AOTAutograd prepares differentiation graphs; TorchInductor lowers and schedules computation, fusing compatible operations to avoid materialized intermediates. Cached code is reused only when its guards hold.",
-  "description": "TorchDynamo 将张量操作捕获为 FX 图，并用守卫检查特化所依赖的条件。AOTAutograd 准备求导图，TorchInductor 将图转换为低层中间表示并调度计算，将兼容操作融合以减少中间张量的物化。只有守卫满足时，缓存代码才能复用。",
+  "description": "TorchDynamo 将张量操作捕获为 FX 图，并用守卫检查特化所依赖的条件。AOTAutograd 准备求导图，TorchInductor 将图转换为低层中间表示并调度计算，将兼容操作融合以减少中间张量的物化。只有满足守卫条件时，缓存代码才能复用。",
   "cardDescription": "编译把兼容运算融合，减少中间数据；输入仍满足缓存版本的条件时，后续调用才能复用它。",
   "cardDescriptionEn": "Compilation can fuse compatible operations and avoid intermediate data; later calls reuse the cached code only while its assumptions hold.",
   "date": "2026-09-27",
@@ -276,7 +276,7 @@ print(json.dumps({
 <tr><td><code>backend="aot_eager"</code></td><td><span data-lang="en" lang="en">Add AOTAutograd graph preparation; execute without Inductor kernel generation.</span><span data-lang="zh" lang="zh-CN">加入 AOTAutograd 图准备，但不进行 Inductor 内核生成。</span></td></tr>
 <tr><td><code>backend="inductor"</code></td><td><span data-lang="en" lang="en">Add lowering, scheduling and generated or external kernels.</span><span data-lang="zh" lang="zh-CN">加入低层表示转换、调度，以及生成的内核或外部内核。</span></td></tr>
 </tbody></table></div>
-<p class="parallel-text"><span data-lang="en" lang="en">Use these backends on a minimal reproducer with matching inputs, gradient mode and tolerances. A failure appearing only with Inductor narrows the investigation; it does not alone identify the faulty pass. The source trail is now connected: tensor metadata informs guards, operator graphs feed compilation, autograd supplies differentiation, and the resulting kernels still execute through the CPU or CUDA runtime.</span><span data-lang="zh" lang="zh-CN">在最小复现中保持输入、梯度模式和误差容限一致，再依次使用这些后端。只有 Inductor 才出现的失败可以缩小排查范围，但不能单凭这一点确定哪个优化过程有错。至此，源码路径已经连起来：张量元信息参与守卫，算子图进入编译，autograd 提供求导，而最终内核仍通过 CPU 或 CUDA 运行时执行。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">Use these backends on a minimal reproducer with matching inputs, gradient mode and tolerances. A failure appearing only with Inductor narrows the investigation; it does not alone identify the faulty pass. The source trail is now connected: tensor metadata informs guards, operator graphs feed compilation, autograd supplies differentiation, and the resulting kernels still execute through the CPU or CUDA runtime.</span><span data-lang="zh" lang="zh-CN">在最小复现中保持输入、梯度模式和误差容限一致，再依次使用这些后端。如果只有使用 Inductor 时才出错，就可以缩小排查范围，但不能单凭这一点确定哪个优化过程有错。至此，源码路径已经连起来：张量元信息参与守卫，算子图进入编译，autograd 提供求导，而最终内核仍通过 CPU 或 CUDA 运行时执行。</span></p>
 <p class="parallel-text"><span data-lang="en" lang="en"><a data-citation href="https://github.com/pytorch/pytorch/blob/449b1768410104d3ed79d3bcfe4ba1d65c7f22c0/torch/_dynamo/backends/debugging.py">backends/debugging.py: eager and aot_eager debugging backends</a></span><span data-lang="zh" lang="zh-CN"><a data-citation href="https://github.com/pytorch/pytorch/blob/449b1768410104d3ed79d3bcfe4ba1d65c7f22c0/torch/_dynamo/backends/debugging.py">backends/debugging.py：eager 与 aot_eager 调试后端</a></span></p>
 </div><script>
 (()=>{
@@ -303,7 +303,7 @@ print(json.dumps({
   dynamo:['No matching variant → Dynamo captures supported tensor operations into FX.','没有匹配版本 → Dynamo 将支持的张量操作捕获为 FX 图。'],
   aot:['Prepare forward/backward graphs; backward kernel compilation may be deferred.','准备前向／反向图；反向内核编译可能推迟。'],
   inductor:['Lower the graph, schedule compatible operations, and generate executable code.','转换为低层表示，调度兼容操作，生成可执行代码。'],
-  cache:['Store or select the applicable variant; matching guards permit reuse.','保存或选中适用版本；守卫满足时才能复用。'],
+  cache:['Store or select the applicable variant; matching guards permit reuse.','保存或选中适用版本；满足守卫条件时才能复用。'],
   run:['Call the selected executable; graph capture is not repeated on a cache hit.','调用选中的可执行版本；缓存命中时不重复捕获图。'],
   output:['The call returns its output; cached variants remain available for later calls.','调用返回输出；缓存版本保留，供后续调用使用。']};
  function paint(n,done=false){stage=n;complete=done;const spec=cases[mode],id=(spec.hit?hitNodes:missNodes)[n];
