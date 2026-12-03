@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does Lion keep only the sign?</title>
+<script type="application/json" id="article-metadata">
+{
+  "date": "2026-12-03",
+  "category": "math",
+  "art": "math",
+  "title": "Lion 为什么只取更新方向的符号？",
+  "titleEn": "Why does Lion keep only the sign?",
+  "tags": [
+    "Optimization",
+    "Lion",
+    "Momentum"
+  ],
+  "description": "从逐坐标的位移上限推导符号步，追踪 Lion 的一份动量怎样决定两次不同的加权，再用二次函数检验这一步何时会越过谷底。",
+  "descriptionEn": "Derive the sign step from a bound on each coordinate, trace the two uses of one momentum buffer, and calculate when a step sends the loss uphill.",
+  "cardDescription": "Lion 用动量决定方向，用学习率决定每个活跃坐标走多远。一个二次函数揭示了这样做的收益与代价。",
+  "cardDescriptionEn": "A bound on each coordinate gives Lion its sign direction. One momentum buffer carries information across batches, while curvature determines whether a finite step actually lowers the loss.",
+  "series": {
+    "id": "optimizer-methods",
+    "title": "优化器的数学原理",
+    "titleEn": "The Mathematics of Optimizers",
+    "part": 3
+  }
+}
+</script>
+</head>
+<body>
+<div class="lesson">
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Suppose the two slopes at your current point are 1 and 100. Should the second coordinate move a hundred times farther? If each coordinate can move by at most 0.1, the largest decrease predicted by a linear model uses the full 0.1 on both. Lion makes this decision using a smoothed gradient. We can test it by restoring the curvature that the linear model leaves out.</span>
+  <span lang="zh-CN" data-lang="zh">假设当前位置沿两个坐标的斜率分别为 1 和 100，第二个坐标就该多走一百倍吗？如果每个坐标最多只能移动 0.1，要让局部线性模型的预测值降得最多，两个坐标都应走满 0.1。Lion 用平滑后的梯度判断方向。要知道这一步在真实损失上是否划算，还得把线性模型略去的曲率算回来。</span>
+</p>
+
+<h2 class="parallel-text" id="box-step">
+  <span lang="en" data-lang="en">The geometry of a sign step</span>
+  <span lang="zh-CN" data-lang="zh">逐个限制坐标，符号步怎样出现</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Let c be the estimated slopes and d the displacement. Their inner product is the predicted change in loss. With a per-coordinate limit η the feasible set is a square in two dimensions and a box in higher dimensions. Each term of the sum can be minimized separately.</span>
+  <span lang="zh-CN" data-lang="zh">把估计的斜率记为向量 c，位移记为 d。两者的内积就是线性模型预测的损失变化。令各坐标的位移上限为 η，可行域在二维是一块正方形，在高维是一个盒子。目标中的每一项都能单独取到最小值。</span>
+</p>
+
+<div class="shared-equation" data-math="\begin{aligned} \min_{\lVert d\rVert_\infty\leq\eta} c^\mathsf{T}d &amp;= -\eta\sum_i |c_i|,\\ d_i^\star &amp;= -\eta\,\operatorname{sign}(c_i).\end{aligned}"></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">For a positive slope, the left endpoint gives the lowest value. For a negative slope, the right endpoint does. At zero slope all feasible displacements tie on that coordinate and Lion chooses zero. This geometry depends on the chosen axes. Rotating them rotates the box and can change the physical direction of a step.</span>
+  <span lang="zh-CN" data-lang="zh">斜率为正时，沿这一坐标走到左端最划算；斜率为负时则应走到右端。斜率恰好为零时，任意可行位移对线性目标的贡献都相同，Lion 取零位移。这个结论依赖坐标系。旋转坐标轴，也就旋转了允许位移的盒子，原空间里的更新方向可能随之变化。</span>
+</p>
+
+<h2 class="parallel-text" id="momentum">
+  <span lang="en" data-lang="en">One stored vector, two mixtures</span>
+  <span lang="zh-CN" data-lang="zh">一份动量，两个混合系数</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Chen and colleagues found Lion by searching over update programs in 2023. Let <span data-math="g_t" data-display="inline"></span> be the current batch gradient, <span data-math="m_{t-1}" data-display="inline"></span> the stored average entering this step, and λ the decoupled weight decay. Both mixtures read that same old buffer. The first picks today’s sign. The second becomes the history available to the next batch. <a data-citation href="https://github.com/google/automl/blob/master/lion/lion_pytorch.py">Authors’ PyTorch implementation</a>.</span>
+  <span lang="zh-CN" data-lang="zh">Chen 等人在 2023 年通过搜索更新程序得到了 Lion。用 <span data-math="g_t" data-display="inline"></span> 表示当前批次的梯度，<span data-math="m_{t-1}" data-display="inline"></span> 表示这一步开始前保存的动量，λ 表示解耦权重衰减系数。下面两次加权都读取同一份旧动量。第一次决定这一步往哪边走，第二次把信息存给下一批数据。<a data-citation href="https://github.com/google/automl/blob/master/lion/lion_pytorch.py">作者的 PyTorch 实现</a>。</span>
+</p>
+
+<div class="shared-equation" data-math="\begin{aligned} c_t &amp;= \beta_1 m_{t-1}+(1-\beta_1)g_t,\\ \theta_{t+1} &amp;= (1-\eta_t\lambda)\theta_t-\eta_t\operatorname{sign}(c_t),\\ m_t &amp;= \beta_2m_{t-1}+(1-\beta_2)g_t .\end{aligned}"></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">With the reference values 0.9 and 0.99, a fresh gradient supplies 10% of the direction estimate and 1% of the new stored average. If the old scalar momentum is +1 and the new gradient is −12, the first mixture is −0.3 and the stored mixture is +0.87. The gradient-driven step moves the parameter up while the history remains positive. Lion stores one running tensor per parameter tensor, compared with two in ordinary AdamW. Activations, gradients and parameter copies count separately.</span>
+  <span lang="zh-CN" data-lang="zh">按参考实现中的 0.9 和 0.99，当前梯度在方向估计中占 10%，在新存入的动量中占 1%。例如，某一坐标的旧动量是 +1，新梯度是 −12，两次加权分别得到 −0.3 和 +0.87。单看梯度贡献，这一步会让参数增大，留给下一步的动量仍是正数。每组参数只需保存一组同形状的动量，常规 AdamW 则保存一阶矩和二阶矩两组。这里算的是优化器状态，训练还需要为激活值、梯度和参数副本留出空间。</span>
+</p>
+
+<h2 class="parallel-text" id="overshoot">
+  <span lang="en" data-lang="en">When a downhill direction sends the loss uphill</span>
+  <span lang="zh-CN" data-lang="zh">为什么方向选对了，损失还会上升</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">On the series quadratic, start at (1, 0.01) with zero momentum. The gradient is (1, 1), although the second coordinate lies only 0.01 from the bottom. Set η = 0.1 and λ = 0. Both coordinates move down by 0.1. The Taylor expansion is exact on this quadratic, whose Hessian H has diagonal entries 1 and 100 and zero off-diagonals.</span>
+  <span lang="zh-CN" data-lang="zh">仍用本专题的二次函数，从 (1, 0.01) 出发，动量初始化为零。两个坐标的梯度都是 1，可第二个坐标离谷底只有 0.01。取 η = 0.1、λ = 0，符号步让两个坐标各减去 0.1。这个函数的 Hessian 矩阵 H 的对角元素为 1 和 100，非对角元素为零。二次函数的泰勒展开到二阶就给出了损失的实际变化。</span>
+</p>
+
+<div class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ g^\mathsf{T}d&amp;=-0.2,\\ \tfrac12 d^\mathsf{T}H d&amp;=\tfrac12(0.1^2+100\cdot0.1^2)=0.505,\\ f(0.9,-0.09)-f(1,0.01)&amp;=+0.305.\end{aligned}"></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Loss rises from 0.505 to 0.81. The initial slope is downhill, but the high-curvature coordinate crosses the bottom and climbs the opposite side. At this particular starting point the change is <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>. Any positive step smaller than <span data-math="4/101" data-display="inline"></span> therefore lowers the loss on this iteration. The bound changes with the starting point. Near a smooth minimum a fixed sign step can keep crossing the minimum.</span>
+  <span lang="zh-CN" data-lang="zh">损失从 0.505 升到了 0.81。出发时确实是下坡，但曲率大的那个坐标越过谷底，又爬上了对面。从这个起点计算，损失变化为 <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>，所以这一步取小于 <span data-math="4/101" data-display="inline"></span> 的正步长，损失就会下降。换一个起点，这个界限也会变。接近光滑极小点时，固定长度的符号步可能反复跨过极小点。</span>
+</p>
+
+<h2 class="parallel-text" id="batch-evidence">
+  <span lang="en" data-lang="en">What changes with batch size?</span>
+  <span lang="zh-CN" data-lang="zh">批量大小为何值得单独看</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Consider one coordinate with true slope g. If the smoothed sign is wrong with probability p and never ties, its expected first-order contribution to the loss change is <span data-math="-\eta |g|(1-2p)" data-display="inline"></span>. A sign correct only half the time makes zero average first-order progress. Larger batches may improve sign reliability under gradient noise. Momentum can stabilize signs too, with a lag when the underlying gradient changes direction.</span>
+  <span lang="zh-CN" data-lang="zh">设某一坐标的真实梯度为 g，平滑后的方向以概率 p 判错，且不会恰好取零。它对损失一阶变化的期望贡献是 <span data-math="-\eta |g|(1-2p)" data-display="inline"></span>。若方向只有一半机会判对，一阶收益就在平均意义上抵消了。梯度噪声大时，扩大批量可能使符号更可靠。动量也能稳定符号，但真实方向改变后，旧信息会带来滞后。</span>
+</p>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">In the authors’ ImageNet batch-size sweep, ViT-B/16 trained for 300 epochs at batch size 32K reached 77.9% accuracy with Lion and 75.4% with AdamW. For a new task, match the example budget and tune each learning rate. With k active coordinates the Euclidean length of Lion’s gradient-driven step is <span data-math="\eta\sqrt{k}" data-display="inline"></span>. Copying AdamW’s rate does not control this length. Changing the rate also changes the per-step weight shrinkage ηλ. <a data-citation href="https://github.com/google/automl/tree/master/lion">Batch-size sweep and tuning settings</a> · <a data-citation href="https://arxiv.org/html/2302.06675v4">Chen et al., experiments and limitations</a>.</span>
+  <span lang="zh-CN" data-lang="zh">在作者的 ImageNet 批量扫描实验中，ViT-B/16 训练 300 个 epoch，批量取 32K 时，Lion 和 AdamW 的准确率分别为 77.9% 和 75.4%。换到新任务，应固定处理的样本总数，分别调学习率，再比较验证集表现。若有 k 个坐标的更新方向非零，Lion 的梯度项产生的位移长度就是 <span data-math="\eta\sqrt{k}" data-display="inline"></span>。沿用 AdamW 的学习率，并不能保证位移长度相当；学习率一变，每步权重按比例缩小的幅度 ηλ 也会改变。<a data-citation href="https://github.com/google/automl/tree/master/lion">批量扫描与调参设置</a> · <a data-citation href="https://arxiv.org/html/2302.06675v4">Chen 等人的原论文与实验局限</a>。</span>
+</p>
+</div>
+</body>
+</html>

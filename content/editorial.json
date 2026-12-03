@@ -21,6 +21,22 @@
   },
   "series": [
     {
+      "id": "optimizer-methods",
+      "audience": {
+        "en": "For readers who know how to compute a gradient and want to understand how training software turns it into a parameter update.",
+        "zh": "适合已经会求梯度，想弄懂训练程序究竟如何更新参数的读者。"
+      },
+      "prerequisites": {
+        "en": "Partial derivatives, vector inner products and matrix multiplication. Part 5 also uses singular values.",
+        "zh": "用到偏导数、向量内积与矩阵乘法。第 5 期还会用到奇异值。"
+      },
+      "outcomes": {
+        "en": "Calculate a step by hand, identify what information each optimizer retains, and compare training runs at the same validation target and tuning budget.",
+        "zh": "能手算一次更新，指出每种方法保存了哪些信息，也能在相同验证目标与调参预算下比较训练结果。"
+      },
+      "paths": []
+    },
+    {
       "id": "roadster-engineering",
       "audience": {
         "en": "For readers who want to work backward from Roadster's demonstrations to the forces and hardware they require.",

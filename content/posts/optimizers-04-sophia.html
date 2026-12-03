@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How does Sophia use curvature to size a step?</title>
+<script type="application/json" id="article-metadata">
+{
+  "date": "2026-12-03",
+  "category": "math",
+  "art": "math",
+  "title": "Sophia 怎样用曲率决定步长？",
+  "titleEn": "How does Sophia use curvature to size a step?",
+  "tags": [
+    "Optimization",
+    "Sophia",
+    "Curvature"
+  ],
+  "description": "从有边界的二次近似推导 Sophia 的逐坐标截断，分别追踪 Sophia-H 与 Sophia-G 分母的来源，再核算一次曲率估计的代价。",
+  "descriptionEn": "A bounded quadratic model explains Sophia’s clipped update. Derive the rule, compare its two curvature estimators and translate step counts into elapsed time.",
+  "cardDescription": "同样的斜率，在平缓方向和陡峭方向应走多远？Sophia 估计各坐标的曲率，并给每次位移设一个上限。",
+  "cardDescriptionEn": "Two identical slopes can conceal very different curvature. Sophia estimates a diagonal preconditioner periodically, then caps the displacement implied by each coordinate’s estimate.",
+  "series": {
+    "id": "optimizer-methods",
+    "title": "优化器的数学原理",
+    "titleEn": "The Mathematics of Optimizers",
+    "part": 4
+  }
+}
+</script>
+</head>
+<body>
+<div class="lesson">
+<p class="parallel-text">
+  <span lang="en" data-lang="en">At (1, 0.01) on our test function both gradient entries equal 1. Yet the distance to the minimum along x is a hundred times the distance along y. If we had access to how fast each slope changes, we could recover both distances. Sophia, proposed by Liu and colleagues in 2023, periodically estimates that information and limits the size of the resulting step. <a href="/blog/optimizers-03-lion.html">The previous sign-step example</a>.</span>
+  <span lang="zh-CN" data-lang="zh">在本专题的二次函数上，点 (1, 0.01) 的两个梯度分量都等于 1。但沿 x 方向到极小点的距离，是沿 y 方向的一百倍。如果知道各坐标的斜率变化有多快，就能在这个例子中算出这两个距离。Liu 等人在 2023 年提出的 Sophia 定期估计曲率，再给算出的步长设定上限。<a href="/blog/optimizers-03-lion.html">回看上一期的符号步算例</a>。</span>
+</p>
+
+<h2 class="parallel-text" id="bounded-quadratic">
+  <span lang="en" data-lang="en">A quadratic model with a limited step</span>
+  <span lang="zh-CN" data-lang="zh">给二次近似加上位移上限</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">For a single coordinate, let m denote a smoothed slope and h a curvature estimate. Write <span data-math="a=\max(\gamma h,\epsilon)" data-display="inline"></span>, with positive γ and ε. The scale γ controls how much curvature affects the decision, and ε keeps a positive denominator even when the estimate is zero or negative. Minimize a quadratic in a normalized displacement u between −1 and 1. Setting its derivative to zero gives −m/a. If that point falls outside the interval, the nearer endpoint minimizes the quadratic.</span>
+  <span lang="zh-CN" data-lang="zh">单看一个坐标，用 m 表示平滑后的斜率，用 h 表示估计的曲率。令 <span data-math="a=\max(\gamma h,\epsilon)" data-display="inline"></span>，其中 γ、ε 均为正数。γ 调节曲率在计算中占的分量；即使 h 为零或为负，ε 也能保证分母为正。用 u 表示归一化位移，允许它在 −1 到 1 之间变化。把下面二次式的导数设为零，得到 −m/a。若该点落在区间外，区间内的最小值就在离它较近的那个端点。</span>
+</p>
+
+<div class="shared-equation" data-math="\begin{aligned} q_i(u)&amp;=m_i u+\tfrac12 a_i u^2,\qquad |u|\leq 1,\\ u_i^\star&amp;=-\operatorname{clip}(m_i/a_i,-1,1),\\ \theta_{t+1,i}&amp;=(1-\eta_t\lambda)\theta_{t,i}+\eta_t u_i^\star .\end{aligned}"></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Here η is the learning rate and λ is decoupled weight decay. The slope estimate m is an exponential average of batch gradients. Every k steps a fresh curvature estimate is blended into h with another exponential average. Other steps reuse the last h. In the unsaturated region a doubled positive curvature halves the update if m is fixed and the ε floor is inactive. At saturation the gradient-driven displacement has magnitude η. Momentum lag and an inaccurate local quadratic can still cause a loss increase. <a data-citation href="https://arxiv.org/html/2305.14342v4#S2.SS2">Original update, equation 6</a>.</span>
+  <span lang="zh-CN" data-lang="zh">η 是学习率，λ 是解耦权重衰减系数。m 取各批梯度的指数移动平均。每隔 k 步，算法才算一次新的曲率估计，用另一组指数平均系数更新 h，其余各步沿用上次的 h。如果更新没有触及边界、分母也没有碰到 ε 下限，那么在 m 不变时，正曲率翻倍，位移减半。触及边界后，仅由梯度驱动的位移大小就是 η。动量可能滞后，局部二次近似也可能失准，因此这一步仍可能使真实损失上升。<a data-citation href="https://arxiv.org/html/2305.14342v4#S2.SS2">原论文公式 6</a>。</span>
+</p>
+
+<h2 class="parallel-text" id="two-equal-slopes">
+  <span lang="en" data-lang="en">Repeat the step with two equal slopes</span>
+  <span lang="zh-CN" data-lang="zh">再算一遍斜率相同的那一步</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Use the exact gradient for m and the exact diagonal for h to isolate the update rule. These values bypass both running averages for this one-step calculation. Set γ = 0.5, η = 0.1 and λ = 0, with ε below 0.5. The first proposed coordinate hits the unit cap. The second uses its full curvature correction.</span>
+  <span lang="zh-CN" data-lang="zh">为了单独观察更新规则，这一步直接把真实梯度代入 m，把真实 Hessian 对角线代入 h，暂时略过两次移动平均。取 γ = 0.5、η = 0.1、λ = 0，并令 ε 小于 0.5。第一个坐标会碰到位移上限，第二个坐标则完整保留曲率修正。</span>
+</p>
+
+<div class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ m&amp;=(1,1),\qquad h=(1,100),\\ m/(\gamma h)&amp;=(2,0.02),\\ \eta u^\star&amp;=(-0.1,-0.002).\end{aligned}"></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">The new point (0.9, 0.008) has loss 0.4082, down from 0.505. The sign step of the same coordinate limit gave 0.81. This isolates the value of exact axis-aligned curvature in this example. Rotate the surface by 45 degrees and both diagonal entries become 50.5, while the principal curvatures remain 1 and 100. The coupling between coordinates now carries the missing information. A diagonal preconditioner cannot recover the principal directions from those two equal entries.</span>
+  <span lang="zh-CN" data-lang="zh">新位置 (0.9, 0.008) 的损失是 0.4082，低于出发时的 0.505。上期用相同位移上限得到的符号步，损失升到了 0.81。这次差异来自已知的精确曲率，而且主轴恰好和坐标轴对齐。如果把曲面旋转 45 度，两个对角元素都会变成 50.5，两个主曲率却仍为 1 和 100。差别转移到了描述坐标耦合的非对角元素，仅凭两个相等的对角元素无法找回主轴方向。</span>
+</p>
+
+<h2 class="parallel-text" id="estimators">
+  <span lang="en" data-lang="en">What goes into the denominator?</span>
+  <span lang="zh-CN" data-lang="zh">分母中的曲率是怎样估出来的</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>Sophia-H.</strong> Draw a standard Gaussian vector z and compute a Hessian–vector product Hz on a batch. The i-th estimate is <span data-math="z_i(Hz)_i" data-display="inline"></span>. In expectation the cross terms vanish and the diagonal term survives. This estimates the diagonal of the batch loss Hessian without forming the matrix. A single draw can be noisy, and a nonconvex loss can have negative curvature.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>Sophia-H。</strong> 抽一个标准高斯随机向量 z，在一个批次上计算 Hessian 与向量的乘积 Hz。第 i 个坐标的估计是 <span data-math="z_i(Hz)_i" data-display="inline"></span>。取期望后，交叉项抵消，对角项留下来。这样可以估计批次损失的 Hessian 对角线，无需构造整张矩阵。一次抽样的估计可能有很大波动，非凸损失也可能有负曲率。</span>
+</p>
+
+<div class="shared-equation" data-math="\mathbb E[z_i(Hz)_i]=\sum_j H_{ij}\,\mathbb E[z_i z_j]=H_{ii}."></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>Sophia-G.</strong> For softmax cross-entropy, fix the inputs and draw a label from each model prediction. If p is the class-probability vector and e the one-hot sampled label, the logit gradient is p−e. It has zero mean and covariance S below. With J the Jacobian of logits with respect to parameters, pulling S back through J gives the generalized Gauss–Newton matrix G. Its diagonal is nonnegative. The full loss Hessian also has terms involving second derivatives of logits.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>Sophia-G。</strong> 对 softmax 交叉熵，固定输入，从模型给出的每个类别分布中抽一个标签。设概率向量为 p，抽得的标签独热向量为 e，那么损失对 logits 的梯度就是 p−e。它的均值为零，协方差为下面的 S。令 J 为 logits 对参数的雅可比矩阵，经 J 把 S 变换到参数空间，就得到广义 Gauss–Newton 矩阵 G。它的对角元素非负。完整的损失 Hessian 还包含 logits 对参数的二阶导数项。</span>
+</p>
+
+<div class="shared-equation" data-math="\begin{aligned} S &amp;=\operatorname{diag}(p)-pp^\mathsf T,\\ G &amp;= J^\mathsf{T} S J.\end{aligned}"></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">For B conditionally independent sampled labels, let s̄ be their average parameter gradient. Expanding <span data-math="B\bar s_i^2" data-display="inline"></span> shows why the factor B is necessary. The cross terms have zero expectation, leaving the mean of the B individual second moments, exactly the mean Gauss–Newton diagonal entry. Reusing the gradient of the observed labels would change what is being estimated. In the authors’ code the Hessian buffer holds squared batch-mean gradients and the multiplier is applied in the denominator. <a data-citation href="https://github.com/Liuhong99/Sophia/blob/main/sophia.py">SophiaG.update_hessian and parameter update</a> · <a data-citation href="https://arxiv.org/html/2305.14342v4#S2.SS3">Estimator derivations</a>.</span>
+  <span lang="zh-CN" data-lang="zh">对 B 个条件独立抽出的标签，令 s̄ 表示相应参数梯度的批次平均。展开 <span data-math="B\bar s_i^2" data-display="inline"></span> 就能看出为何要乘 B：交叉项的期望为零，只留下 B 个单样本二阶矩的平均，恰好是平均 Gauss–Newton 矩阵的第 i 个对角元素。若直接复用真实标签算出的梯度，估计的量就变了。作者的实现把批次平均梯度的平方存入曲率缓冲区，计算更新的分母时再乘回批量因子。<a data-citation href="https://github.com/Liuhong99/Sophia/blob/main/sophia.py">SophiaG 的曲率更新与参数更新</a> · <a data-citation href="https://arxiv.org/html/2305.14342v4#S2.SS3">原论文估计量推导</a>。</span>
+</p>
+
+<h2 class="parallel-text" id="step-cost">
+  <span lang="en" data-lang="en">When does paying for curvature save training time?</span>
+  <span lang="zh-CN" data-lang="zh">多算曲率，什么时候能省下训练时间？</span>
+</h2>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">For the 770M model, Table 1 reports 3.25 seconds per AdamW step and 3.42 seconds per Sophia-G step. If a run actually matches the target validation loss in half as many steps, those average times imply a speed ratio of about 1.90. The reported step times already include the amortized curvature work. This calculation illustrates the authors’ measurements and is not a new timing run. <a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS4">Liu et al., Table 1</a>.</span>
+  <span lang="zh-CN" data-lang="zh">论文表 1 报告，在 7.7 亿参数模型上，AdamW 平均每步用时 3.25 秒，Sophia-G 用时 3.42 秒。若达到同一验证损失所需的步数确实减半，用这两项平均耗时换算，总用时之比约为 1.90。表中的每步时间已包含摊销后的曲率估计开销。这是根据论文测量做的换算。<a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS4">Liu 等人论文表 1</a>。</span>
+</p>
+
+<div class="shared-equation" data-math="\frac{T_{\rm AdamW}}{T_{\rm Sophia\text{-}G}}=\frac{N\cdot3.25}{(N/2)\cdot3.42}\approx 1.90."></div>
+
+<p class="parallel-text">
+  <span lang="en" data-lang="en">On another workload, fix the validation target and token budget, tune the schedule for each run length, then record elapsed time to the target, time per curvature refresh and the fraction of coordinates that hit the cap. If almost every coordinate saturates, most gradient-driven updates have become sign steps while curvature estimation still costs time. If a run misses the target, report the loss it reached within budget. <a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS2">Paper’s budget-matched evaluation protocol</a>.</span>
+  <span lang="zh-CN" data-lang="zh">换到自己的训练任务，先固定验证损失目标和 token 预算，针对各自的训练步数调整学习率日程，再记录达到目标的总用时、刷新一次曲率的耗时，以及触及位移上限的坐标比例。假如几乎所有坐标都触及上限，大部分更新便退化成符号步，估计曲率的开销却仍要支付。若有方法用完预算也没达到目标，就报告预算内实际达到的损失。<a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS2">原论文的预算对齐评估方法</a>。</span>
+</p>
+</div>
+</body>
+</html>
