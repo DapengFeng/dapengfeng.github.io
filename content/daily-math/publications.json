@@ -358,5 +358,45 @@
     "date": "2026-12-16",
     "id": "kl-divergence",
     "concept": "bernoulli-directed-relative-entropy"
+  },
+  {
+    "date": "2026-12-17",
+    "id": "odd-square",
+    "concept": "successive-square-difference-odd-border"
+  },
+  {
+    "date": "2026-12-18",
+    "id": "lattice-paths",
+    "concept": "monotone-lattice-path-last-step-recurrence"
+  },
+  {
+    "date": "2026-12-19",
+    "id": "inclusion-exclusion",
+    "concept": "two-set-union-overlap-counted-twice"
+  },
+  {
+    "date": "2026-12-20",
+    "id": "handshake-lemma",
+    "concept": "undirected-edge-degree-sum-double-count"
+  },
+  {
+    "date": "2026-12-21",
+    "id": "stars-and-bars",
+    "concept": "weak-compositions-as-separator-positions"
+  },
+  {
+    "date": "2026-12-22",
+    "id": "euclidean-algorithm",
+    "concept": "greatest-common-divisor-preserved-by-remainder"
+  },
+  {
+    "date": "2026-12-23",
+    "id": "pigeonhole-principle",
+    "concept": "integer-occupancy-maximum-ceiling-average"
+  },
+  {
+    "date": "2026-12-24",
+    "id": "planar-faces",
+    "concept": "connected-plane-graph-euler-characteristic"
   }
 ]

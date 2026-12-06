@@ -1480,5 +1480,160 @@
     "readingEn": "Keep \\(p=0.30\\) fixed and move \\(q\\). Green is \\(D(p\\Vert q)\\), cyan is \\(D(q\\Vert p)\\); both meet zero at \\(q=p\\). Their different heights show why KL is not a symmetric distance. Only \\(0.04\\le q\\le0.96\\) is plotted, avoiding infinite divergences at unsupported outcomes.",
     "readingZh": "固定 \\(p=0.30\\)，改变 \\(q\\)。绿色表示 \\(D(p\\Vert q)\\)，青色表示 \\(D(q\\Vert p)\\)，两者都在 \\(q=p\\) 时降至零。不同的高度说明 KL 不是对称距离。图中只画 \\(0.04\\le q\\le0.96\\)，避开对某个可能结果赋零概率而产生的无穷散度。",
     "compactFormula": "\\begin{aligned}D(p\\Vert q)&=p\\ln\\frac pq\\\\&\\quad+(1-p)\\ln\\frac{1-p}{1-q}\\end{aligned}"
+  },
+  {
+    "id": "odd-square",
+    "concept": "successive-square-difference-odd-border",
+    "en": "How many dots does the next square need?",
+    "zh": "正方形再长一圈，要添几个点？",
+    "descriptionEn": "Grow a square of side \\(n-1\\) into one of side \\(n\\). One new column contributes \\(n\\) dots. The new row needs only \\(n-1\\) more because its corner is already present. Each border adds the next odd number.",
+    "descriptionZh": "把每边有 \\(n-1\\) 个点的正方形扩到每边 \\(n\\) 个点。新增的一列有 \\(n\\) 个点，新增的一行与它共用角点，只需再添 \\(n-1\\) 个。这样逐层扩下去，每层恰好添上下一个奇数。",
+    "formula": "\\sum_{k=1}^{n}(2k-1)=n^2",
+    "readingEn": "The green dots form the smaller square. Follow the blue dot around the gold L. When the side grows from three to four, the two arms add four and three dots, bringing the total from nine to sixteen.",
+    "readingZh": "绿点组成原来的小正方形。沿着蓝点走过金色的 L 形边框。每边从三个点增至四个点时，两条边分别添四个和三个，点数就从九个增至十六个。",
+    "source": {
+      "url": "https://nrich.maths.org/problems/picturing-square-numbers",
+      "en": "NRICH · Picturing square numbers",
+      "zh": "NRICH · 用图看平方数"
+    },
+    "renderer": "odd-square",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "lattice-paths",
+    "concept": "monotone-lattice-path-last-step-recurrence",
+    "en": "Count paths by their last step",
+    "zh": "看最后一步，数出格点路径",
+    "descriptionEn": "Start at the lower left and take unit steps right or up. Every path to an interior point arrives from exactly one of two neighbors. Adding their path counts gives the count \\(P(i,j)\\) at the destination. Each point along the bottom or left edge has just one path.",
+    "descriptionZh": "从左下角出发，每次向右或向上走一格。到达内部格点的路径，最后一步只能来自左边或下边。把这两个邻点的路径数相加，就得到终点的路径数 \\(P(i,j)\\)。底边或左边上的格点都只有一条走法。",
+    "formula": "P(i,j)=P(i-1,j)+P(i,j-1)",
+    "compactFormula": "\\begin{aligned}P(i,j)={}&P(i-1,j)\\\\&+P(i,j-1)\\end{aligned}",
+    "readingEn": "At the upper right, the gold segment completes six paths from the left and the blue segment completes four from below. The two groups account for all ten paths across the three-by-two grid.",
+    "readingZh": "看右上角。沿金色线段走完最后一步的，有从左边来的六条路径；沿蓝色线段到达的，有从下边来的四条。两组相加，就是穿过这个三格宽、两格高的网格的全部十条路径。",
+    "source": {
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_counting-binom.html",
+      "en": "Oscar Levin · Lattice paths",
+      "zh": "奥斯卡·莱文 · 格点路径"
+    },
+    "renderer": "lattice-paths",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "inclusion-exclusion",
+    "concept": "two-set-union-overlap-counted-twice",
+    "en": "Which dots did we count twice?",
+    "zh": "哪些点数了两次？",
+    "descriptionEn": "Adding the sizes of two finite sets \\(A\\) and \\(B\\) counts each shared element twice. Subtract the size of their intersection once and every element in the union contributes exactly one.",
+    "descriptionZh": "把两个有限集合 \\(A\\)、\\(B\\) 的元素个数相加，每个共有元素都被数了两次。减去一次交集的元素个数，并集中的每个元素就恰好留下了一次。",
+    "formula": "|A\\cup B|=|A|+|B|-|A\\cap B|",
+    "compactFormula": "\\begin{aligned}|A\\cup B|={}&|A|+|B|\\\\&-|A\\cap B|\\end{aligned}",
+    "readingEn": "The left circle contains six dots and the right contains five. The two gold dots belong to both. The moving ring visits each dot once, so a full circuit counts nine distinct dots.",
+    "readingZh": "左圈里有六个点，右圈里有五个，其中两个金点同时落在两圈内。移动的小环把每个点都访问一次，走完一轮刚好是九个不同的点。",
+    "source": {
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_counting-addmult.html",
+      "en": "Oscar Levin · Inclusion and exclusion",
+      "zh": "奥斯卡·莱文 · 容斥原理"
+    },
+    "renderer": "inclusion-exclusion",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "handshake-lemma",
+    "concept": "undirected-edge-degree-sum-double-count",
+    "en": "A handshake has two ends",
+    "zh": "一次握手，两人各记一次",
+    "descriptionEn": "Record a handshake as an undirected edge between two people. The degree of a vertex counts the edges that touch it. Summing degrees over the vertices counts each edge at both ends, so the degree sum is twice the number of edges.",
+    "descriptionZh": "把一次握手画成两人之间的一条无向边。一个顶点接着多少条边，它的度就是多少。把各顶点的度相加，每条边的两个端点各记一次，度数之和就等于边数的两倍。",
+    "formula": "\\sum_{v\\in V}\\deg(v)=2|E|",
+    "readingEn": "The number beside each dot is its degree. Follow the two gold markers from the middle of one edge to its endpoints. The drawing has six edges, so the five numbers beside the dots add up to twelve.",
+    "readingZh": "每个点旁边的数字是它的度。两个金色标记从同一条边的中点出发，各自走向一个端点。图中有六条边，五个顶点旁的数字加起来就是十二。",
+    "source": {
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_gt-intro.html",
+      "en": "Oscar Levin · The handshake lemma",
+      "zh": "奥斯卡·莱文 · 握手引理"
+    },
+    "renderer": "handshake-lemma",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "stars-and-bars",
+    "concept": "weak-compositions-as-separator-positions",
+    "en": "Sharing five counters with two dividers",
+    "zh": "用两道隔板把五枚筹码分给三人",
+    "descriptionEn": "How many ways can three named people share five identical counters if someone may get none? Set out five dots and two bars in a row. The numbers of dots before, between and after the bars give the three shares. Choosing the two bar positions among seven slots specifies one distribution.",
+    "descriptionZh": "把五枚相同的筹码分给指定的三个人，允许有人分不到，一共有几种分法？将五个点和两道隔板排成一行。依次数出第一道隔板前、两板之间和第二道隔板后的点数，就是三人的份额。从七个位置中选定两个放隔板，就确定了一种分法。",
+    "formula": "\\binom{5+3-1}{3-1}=\\binom{7}{2}=21",
+    "readingEn": "Match each group of colored dots to the number in the box of the same color. Adjacent bars give the middle person zero. The display cycles through all twenty-one pairs of bar positions.",
+    "readingZh": "每组彩色点的个数写在下方同色框内。两道隔板相邻时，中间那个人分到零枚。图中依次展示隔板位置的全部二十一种选法。",
+    "source": {
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_stars-and-bars.html",
+      "en": "Oscar Levin · Stars and bars",
+      "zh": "奥斯卡·莱文 · 隔板法"
+    },
+    "renderer": "stars-and-bars",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "euclidean-algorithm",
+    "concept": "greatest-common-divisor-preserved-by-remainder",
+    "en": "What survives taking the remainder?",
+    "zh": "取余之后，什么保持不变？",
+    "descriptionEn": "Divide the positive integer \\(a\\) by \\(b\\) to get \\(a=qb+r\\). Any divisor shared by \\(a\\) and \\(b\\) also divides \\(r=a-qb\\). Conversely, a divisor of both \\(b\\) and \\(r\\) divides \\(a\\). Replacing the pair by \\(b,r\\) preserves every common divisor while the remainders shrink toward zero.",
+    "descriptionZh": "正整数 \\(a\\) 除以 \\(b\\)，得到 \\(a=qb+r\\)。能同时整除 \\(a\\)、\\(b\\) 的数，也能整除 \\(r=a-qb\\)。反过来，能同时整除 \\(b\\)、\\(r\\) 的数，也能整除 \\(a\\)。因此每轮改用 \\(b,r\\) 这对数，公因数全部保留，余数却逐步减小，直至为零。",
+    "formula": "\\gcd(a,b)=\\gcd(b,a\\bmod b)",
+    "compactFormula": "\\begin{aligned}r&=a\\bmod b\\\\\\gcd(a,b)&=\\gcd(b,r)\\end{aligned}",
+    "readingEn": "All three bars use the same scale. Green segments are whole copies of the divisor. The gold remainder in each of the first two rows becomes the divisor in the next row. The last bar fits two copies of six exactly, so the greatest common divisor of thirty and eighteen is six.",
+    "readingZh": "三行线段使用同一把尺。每段绿色都表示一份完整的除数。前两行末尾的金色余段到了下一行，就成为新的除数。最后一行刚好放下两段长为六的线段，因此三十与十八的最大公因数是六。",
+    "source": {
+      "url": "https://math.libretexts.org/Bookshelves/Combinatorics_and_Discrete_Mathematics/An_Introduction_to_Number_Theory_%28Veerman%29/03%3A_Linear_Diophantine_Equations/3.01%3A_New_Page",
+      "en": "J. J. P. Veerman · The Euclidean algorithm",
+      "zh": "J. J. P. Veerman · 辗转相除法"
+    },
+    "renderer": "euclidean-algorithm",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "pigeonhole-principle",
+    "concept": "integer-occupancy-maximum-ceiling-average",
+    "en": "Which box gets the seventh counter?",
+    "zh": "第七枚筹码放在哪个盒子里？",
+    "descriptionEn": "Split \\(N\\) counters among \\(k\\) boxes, with \\(n_i\\) in box \\(i\\). The fullest box must hold at least the average \\(N/k\\). Its count is an integer, so round that average up. With seven counters in three boxes, some box must hold at least three.",
+    "descriptionZh": "把 \\(N\\) 枚筹码分到 \\(k\\) 个盒子里，记第 \\(i\\) 盒的枚数为 \\(n_i\\)。装得最多的盒子至少要达到平均数 \\(N/k\\)。筹码数是整数，所以这个下限可以向上取整。七枚筹码分到三个盒子，总有一盒至少装三枚。",
+    "formula": "\\max_{1\\le i\\le k} n_i\\ \\ge\\ \\left\\lceil N/k\\right\\rceil",
+    "readingEn": "Each box starts with two green counters. Try the gold seventh counter in any box. The box with three can change, and even the most balanced arrangement still needs one.",
+    "readingZh": "每盒先放两枚绿色筹码，再试着把第七枚金色筹码放进不同的盒子。装三枚的可以是任意一盒，即使尽量均分，也总得有一盒装三枚。",
+    "source": {
+      "url": "https://math.libretexts.org/Bookshelves/Combinatorics_and_Discrete_Mathematics/Elementary_Foundations%3A_An_Introduction_to_Topics_in_Discrete_Mathematics_%28Sylvestre%29/20%3A_Counting/20.05%3A_Pigeonhole_Principle",
+      "en": "Sylvestre · Pigeonhole principle",
+      "zh": "Sylvestre · 抽屉原理"
+    },
+    "renderer": "pigeonhole-principle",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "planar-faces",
+    "concept": "connected-plane-graph-euler-characteristic",
+    "en": "A new edge makes a new face",
+    "zh": "多一条对角线，多一个面",
+    "descriptionEn": "Draw a finite connected graph in the plane with no edge crossings. Count vertices \\(V\\), edges \\(E\\) and faces \\(F\\), including the unbounded face outside. Start with a tree spanning all the vertices. It has \\(V-1\\) edges and just the outside face. Restoring each remaining edge splits one face in two, so \\(E\\) and \\(F\\) rise together.",
+    "descriptionZh": "在平面上画一个有限连通图，让各条边只在共同端点相遇。数出顶点数 \\(V\\)、边数 \\(E\\) 和面数 \\(F\\)，最外侧无界的区域也算一个面。先取一棵覆盖全部顶点的树，它有 \\(V-1\\) 条边，只有外侧一个面。沿原图逐条补回其余边，每次都会把一个面分为两个，边数与面数同步增加。",
+    "formula": "V-E+F=2",
+    "readingEn": "Start with the green pentagon and count its inside and outside as two faces. Each gold diagonal adds one bounded face while the five vertices stay fixed. With both diagonals there are seven edges and four faces.",
+    "readingZh": "先看绿色五边形，把内部与外部算作两个面。每添一条金色对角线，就多出一个有界面，顶点始终是五个。两条对角线都添上时，共有七条边、四个面。",
+    "source": {
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_planar.html",
+      "en": "Oscar Levin · Euler’s formula for plane graphs",
+      "zh": "奥斯卡·莱文 · 平面图的欧拉公式"
+    },
+    "renderer": "planar-faces",
+    "status": "ready",
+    "reviewedOn": "2026-12-06"
   }
 ]
