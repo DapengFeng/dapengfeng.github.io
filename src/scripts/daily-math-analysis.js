@@ -1,6 +1,9 @@
 // Independently testable models and constructions for calculus and approximation.
 // Coordinates belong to the shared mathematical canvas; no DOM or canvas state here.
-export const analysisRenderers = ['fundamental-calculus', 'trapezoid-error', 'simpson-exactness', 'secant-root', 'lagrange-interpolation', 'chebyshev-nodes', 'osculating-circle', 'arc-length'];
+export const analysisRenderers = [
+  'fundamental-calculus', 'trapezoid-error', 'simpson-exactness', 'secant-root', 'lagrange-interpolation', 'chebyshev-nodes', 'osculating-circle', 'arc-length',
+  'mean-value-tangent', 'improper-tail', 'central-difference', 'level-normal'
+];
 const GREEN = '#c5ec96', GOLD = '#e5bf82', CYAN = '#83bec8', FAINT = '#9ab79d45';
 function finite(...values) { if (!values.every(Number.isFinite)) throw new RangeError('Finite arguments required'); }
 function count(n, minimum = 1) { if (!Number.isInteger(n) || n < minimum) throw new RangeError('Invalid subdivision count'); }
@@ -68,6 +71,33 @@ export function parabolaArcLength(a, b, n) {
 }
 
 const samples = (fn, a, b, n = 60) => Array.from({length: n + 1}, (_, i) => fn(a + (b - a) * i / n));
+
+export function cubicMeanValue(b) {
+  finite(b);
+  if (b <= 0) throw new RangeError('A positive right endpoint is required');
+  return {contact: b / Math.sqrt(3), slope: b * b};
+}
+
+export function inverseSquareArea(cutoff) {
+  finite(cutoff);
+  if (cutoff < 1) throw new RangeError('Cutoff must be at least one');
+  const tail = 1 / cutoff;
+  return {area: 1 - tail, tail};
+}
+
+// Exact truncation errors at x=1 for f(x)=x³, evaluated without subtractive cancellation.
+export function cubicDifferenceErrors(h) {
+  finite(h);
+  if (h < 0) throw new RangeError('Spacing must be nonnegative');
+  return {forward: 3 * h + h * h, centered: h * h};
+}
+
+export function ellipseLevelFrame(angle) {
+  finite(angle);
+  const x = 2 * Math.cos(angle), y = Math.sin(angle);
+  return {point: [x, y], tangent: [-2 * Math.sin(angle), Math.cos(angle)], gradient: [2 * x, 8 * y]};
+}
+
 export function drawAnalysisConstruction({id, time, line, dot, label, curve, circle, progress}) {
   if (!analysisRenderers.includes(id)) return false;
   if (id === 'fundamental-calculus') {
@@ -144,6 +174,50 @@ export function drawAnalysisConstruction({id, time, line, dot, label, curve, cir
     dot(at(model.point), GREEN, 5); dot(at(model.center), CYAN, 3);
     label([-4.3, 2.4], 'y = x²', GREEN); label([1.8, 2.4], 'Rκ = 1', GOLD);
     label([-4.3, -2.35], `κ = ${model.curvature.toFixed(3)}`, GREEN); label([.65, -2.35], `R = ${model.radius.toFixed(3)}`, GOLD);
+  } else if (id === 'mean-value-tangent') {
+    const b = .8 + .8 * progress, {contact, slope} = cubicMeanValue(b);
+    const at = (x, y) => [-4 + 5 * x, -1.3 + .76 * y];
+    const tangent = x => contact ** 3 + slope * (x - contact);
+    line([at(0, 0), at(1.65, 0)], FAINT, 1);
+    curve(x => at(x, x ** 3), 0, 1.65, GREEN);
+    line([at(0, 0), at(b, b ** 3)], GOLD, 2);
+    line([at(.2 * b, tangent(.2 * b)), at(b, tangent(b))], CYAN, 2);
+    dot(at(0, 0), GOLD, 3); dot(at(b, b ** 3), GOLD, 4); dot(at(contact, contact ** 3), CYAN, 5);
+    label([-4, 2.4], 'y = x³', GREEN);
+    label([-4, -2.4], `b = ${b.toFixed(2)}`, GOLD); label([.5, -2.4], `c = ${contact.toFixed(2)}`, CYAN);
+  } else if (id === 'improper-tail') {
+    const cutoff = 1 + 6 * progress, {area, tail} = inverseSquareArea(cutoff);
+    const at = (x, y) => [-4 + x - 1, -.85 + 2.8 * y];
+    line([at(1, 0), at(9, 0)], FAINT, 1);
+    line([at(1, 0), ...samples(x => at(x, 1 / (x * x)), 1, cutoff), at(cutoff, 0)], FAINT, 1, '#c5ec9635');
+    curve(x => at(x, 1 / (x * x)), 1, 9, GREEN);
+    line([at(cutoff, 0), at(cutoff, 1 / (cutoff * cutoff))], GOLD, 2); dot(at(cutoff, 0), GOLD, 4);
+    const split = -4 + 8 * area;
+    line([[-4, -1.5], [split, -1.5]], GREEN, 5); line([[split, -1.5], [4, -1.5]], GOLD, 5);
+    label([-4, 2.45], `b = ${cutoff.toFixed(2)}`, GOLD);
+    label([-4, -2.3], `A = ${area.toFixed(3)}`, GREEN); label([.5, -2.3], `R = ${tail.toFixed(3)}`, GOLD);
+  } else if (id === 'central-difference') {
+    const at = (h, error) => [-4 + 8 * h, -1.6 + .82 * error];
+    line([at(0, 4.3), at(0, 0), at(1.03, 0)], FAINT, 1);
+    curve(h => at(h, cubicDifferenceErrors(h).forward), 0, 1, GOLD);
+    curve(h => at(h, cubicDifferenceErrors(h).centered), 0, 1, CYAN);
+    const h = .04 + .96 * progress, {forward, centered} = cubicDifferenceErrors(h);
+    line([at(h, 0), at(h, forward)], FAINT, 1.4);
+    dot(at(h, forward), GOLD, 4); dot(at(h, centered), CYAN, 4);
+    label([-4, 2.4], '3h + h²', GOLD); label([.5, 2.4], 'h²', CYAN);
+    label([-4, -2.3], '|D − f′|', GREEN); label([.5, -2.3], `h = ${h.toFixed(2)}`, GREEN);
+  } else if (id === 'level-normal') {
+    for (const level of [1, 4, 9]) {
+      const radius = Math.sqrt(level);
+      curve(a => [radius * Math.cos(a), radius * Math.sin(a) / 2], 0, 2 * Math.PI, level === 4 ? GREEN : FAINT);
+    }
+    const {point, tangent, gradient} = ellipseLevelFrame(time * .32);
+    const offset = (v, length) => point.map((coordinate, i) => coordinate + length * v[i] / Math.hypot(...v));
+    line([offset(tangent, -.75), offset(tangent, .75)], CYAN, 2);
+    line([point, offset(gradient, .75)], GOLD, 2); dot(offset(gradient, .75), GOLD, 3);
+    dot(point, GREEN, 4);
+    label([-4, 2.4], 'F = x² + 4y²', GREEN);
+    label([-4, -2.3], '∇F', GOLD); label([.5, -2.3], '∇F · T = 0', CYAN);
   } else if (id === 'arc-length') {
     const n = [2, 4, 8, 16, 32][Math.floor(time / 8) % 5], model = parabolaArcLength(-1.5, 1.5, n), at = ([x, y]) => [2.3 * x, 2.3 * y - 1.2];
     curve(x => at([x, x * x / 2]), -1.5, 1.5, GREEN); line(model.points.map(at), GOLD, 1.6); model.points.forEach(p => dot(at(p), GOLD, 2.6));

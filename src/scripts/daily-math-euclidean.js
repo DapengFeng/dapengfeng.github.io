@@ -1,6 +1,9 @@
 const TAU = 2 * Math.PI;
 const GREEN = '#c5ec96', GOLD = '#e5bf82', CYAN = '#83bec8', FAINT = '#9ab79d45';
-export const euclideanRenderers = ['thales-angle', 'angle-bisector', 'intersecting-chords', 'viviani-distance', 'triangle-euler-line', 'parabola-focus', 'hyperbola-foci', 'sine-rule'];
+export const euclideanRenderers = [
+  'thales-angle', 'angle-bisector', 'intersecting-chords', 'viviani-distance', 'triangle-euler-line', 'parabola-focus', 'hyperbola-foci', 'sine-rule',
+  'varignon-midpoints', 'heron-reflection', 'incircle-area', 'simson-line'
+];
 
 const add = (a, b) => a.map((x, i) => x + b[i]);
 const sub = (a, b) => a.map((x, i) => x - b[i]);
@@ -81,6 +84,24 @@ export function sineRuleValues(A, B, C) {
     return Math.abs(cross(u, w)) / (norm(u) * norm(w));
   });
   return {sides, sines, ratios: sides.map((side, i) => side / sines[i]), radius: triangleCenters(A, B, C).radius};
+}
+
+export function sideMidpoints(vertices) {
+  return vertices.map((v, i) => mul(add(v, vertices[(i + 1) % vertices.length]), .5));
+}
+
+export function shortestMirrorPath(A, B) {
+  if (![A, B].every(finitePoint) || A[1] <= 0 || B[1] <= 0) throw new RangeError('Both endpoints must lie above the mirror');
+  const image = [B[0], -B[1]];
+  const fraction = A[1] / (A[1] + B[1]);
+  return {image, contact: [A[0] + fraction * (B[0] - A[0]), 0]};
+}
+
+export function triangleIncircle(A, B, C) {
+  triangle(A, B, C);
+  const a = distance(B, C), b = distance(C, A), c = distance(A, B), perimeter = a + b + c;
+  const center = mul(add(add(mul(A, a), mul(B, b)), mul(C, c)), 1 / perimeter);
+  return {center, radius: distance(center, perpendicularFoot(center, A, B)), semiperimeter: perimeter / 2};
 }
 
 export function drawEuclideanConstruction({id, time, line, dot, label, curve, circle}) {
@@ -183,6 +204,54 @@ export function drawEuclideanConstruction({id, time, line, dot, label, curve, ci
     line([[x, -2.55], [x + d2 * scale, -2.55]], GOLD, 6);
     line([[x + d2 * scale, -2.55], [x + d1 * scale, -2.55]], CYAN, 3);
     label([-1.8, 2.55], '|PF₁ − PF₂| = 2a', CYAN);
+  } else if (id === 'varignon-midpoints') {
+    const vertices = [[-3, -1.4], [1, -1.6], [2.1 + .65 * Math.cos(time * .38), 1.15 + .45 * Math.sin(time * .38)], [-1.65, 1.9]];
+    polygon(vertices);
+    line([vertices[0], vertices[2]], '#c5ec9666', 1);
+    line([vertices[1], vertices[3]], '#e5bf8266', 1);
+    const mids = sideMidpoints(vertices);
+    mids.forEach((p, i) => {
+      line([p, mids[(i + 1) % 4]], i % 2 ? GOLD : GREEN, 2.5);
+      dot(p, CYAN, 3);
+    });
+    dot(vertices[2], '#fff', 4);
+    label(add(vertices[0], [-.3, -.45]), 'A', GREEN);
+    label(add(vertices[2], [.15, .3]), 'C', GREEN);
+  } else if (id === 'heron-reflection') {
+    const A = [-2.9, 1.8], B = [1.65, 1.3], {image, contact} = shortestMirrorPath(A, B);
+    const trial = [contact[0] + 1.8 * Math.sin(time * .35), 0];
+    line([[-3.9, 0], [3, 0]], FAINT); line([B, image], FAINT);
+    line([A, image], CYAN, 1.6); line([A, contact, B], GREEN, 2);
+    line([A, trial, B], GOLD, 1.8);
+    dot(A, GREEN); dot(B, GREEN); dot(image, CYAN);
+    dot(contact, GREEN, 4); dot(trial, GOLD, 4);
+    label(add(A, [-.2, .3]), 'A', GREEN); label(add(B, [.15, .25]), 'B', GREEN);
+    label(add(image, [.15, -.25]), 'B′', CYAN);
+  } else if (id === 'incircle-area') {
+    const vertices = [[-3.3, -1.35], [1.2, -1.35], [-1.25 + .85 * Math.sin(time * .35), 1.7 + .48 * Math.cos(time * .35)]];
+    const {center, radius, semiperimeter} = triangleIncircle(...vertices);
+    polygon(vertices, CYAN);
+    circle(center, radius, GOLD, 1.8);
+    vertices.forEach((v, i) => {
+      line([center, v], FAINT);
+      const foot = perpendicularFoot(center, v, vertices[(i + 1) % 3]);
+      line([center, foot], GREEN, 2); dot(foot, GOLD, 3);
+    });
+    dot(center, '#fff', 3);
+    label([1.7, 1], 'r = ' + radius.toFixed(2), GREEN);
+    label([1.7, .2], 's = ' + semiperimeter.toFixed(2), CYAN);
+    label([1.7, -.6], 'rs = ' + (radius * semiperimeter).toFixed(2), GOLD);
+  } else if (id === 'simson-line') {
+    const radius = 1.5, pointAt = a => [radius * Math.cos(a), radius * Math.sin(a)];
+    const vertices = [.85, 2.8, 4.9].map(pointAt), P = pointAt(time * .29 + .3);
+    circle([0, 0], radius, FAINT); polygon(vertices, CYAN);
+    const feet = vertices.map((v, i) => {
+      const next = vertices[(i + 1) % 3], F = perpendicularFoot(P, v, next);
+      line([v, F, next], FAINT, 1); line([P, F], '#c5ec9688', 1.2);
+      return F;
+    });
+    line(feet, GOLD, 2.5); feet.forEach(F => dot(F, GOLD, 4));
+    dot(P, GREEN, 5); label(add(P, [.18, .3]), 'P', GREEN);
   } else if (id === 'sine-rule') {
     const center = [-1.8, 0], radius = 1.8, angles = [.9 + .35 * Math.sin(time * .35), 2.8, 4.8];
     const vertices = angles.map(a => add(center, [radius * Math.cos(a), radius * Math.sin(a)]));

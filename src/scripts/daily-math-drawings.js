@@ -5,9 +5,16 @@ import {drawEuclideanConstruction} from './daily-math-euclidean.js';
 import {drawAnalysisConstruction} from './daily-math-analysis.js';
 import {drawProbabilityConstruction} from './daily-math-probability.js';
 import {drawDiscreteConstruction} from './daily-math-discrete.js';
+import {drawClassicalGeometry} from './daily-math-classical-geometry.js';
+import {drawStatistics} from './daily-math-statistics.js';
+import {drawCombinatorics} from './daily-math-combinatorics.js';
+import {drawApplied} from './daily-math-applied.js';
 import {taylorSine,convolution,lerp,bezier,normal,uniformSumDensity,poissonPMF,binomialPMF,betaPDF,randomWalk} from './daily-math-models.js';
 const TAU=Math.PI*2,GREEN='#c5ec96',GOLD='#e5bf82',CYAN='#83bec8',FAINT='#9ab79d45';
 const walks=Array.from({length:8},(_,i)=>randomWalk(41+i*97));
+const constructionGroups=[drawGeometryConstruction,drawDynamicsConstruction,drawEuclideanConstruction,
+ drawAnalysisConstruction,drawProbabilityConstruction,drawDiscreteConstruction,drawClassicalGeometry,
+ drawStatistics,drawCombinatorics,drawApplied];
 // Draw in a shared mathematical coordinate system; equal units stay equal on both axes.
 export function drawDailyConstruction(ctx,w,h,id,time){
  const scale=Math.min(w/13,h/7),cx=w/2,cy=h/2;
@@ -124,8 +131,6 @@ export function drawDailyConstruction(ctx,w,h,id,time){
   label([-4,-2.2],'0');label([4,-2.2],'1');
  }
  const helpers={id,time,line,dot,label,curve,circle,axes,plot,phase,progress};
- if(!drawGeometryConstruction(helpers)&&!drawDynamicsConstruction(helpers)&&
-    !drawEuclideanConstruction(helpers)&&!drawAnalysisConstruction(helpers)&&
-    !drawProbabilityConstruction(helpers))drawDiscreteConstruction(helpers);
+ constructionGroups.some(draw=>draw(helpers));
  ctx.restore();
 }

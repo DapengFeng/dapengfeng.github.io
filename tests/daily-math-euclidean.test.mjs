@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {sideMidpoints, shortestMirrorPath, triangleIncircle} from '../src/scripts/daily-math-euclidean.js';
 import {semicircleTriangle, angleBisectorPoint, circleChordThrough, perpendicularFoot, vivianiDistances, triangleCenters, parabolaFocusPoint, hyperbolaFocusPoint, sineRuleValues, euclideanRenderers, drawEuclideanConstruction} from '../src/scripts/daily-math-euclidean.js';
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
@@ -111,6 +112,51 @@ test('extended sine law matches the circumcircle for acute, obtuse and right tri
   assert.throws(() => sineRuleValues([0, 0], [1, 1], [2, 2]), RangeError);
 });
 
+test('successive side midpoints inherit the half-diagonals in either orientation', () => {
+  for (const points of [[[0, 0], [3, 0], [4, 2], [1, 3]], [[-2, 1], [0, 5], [4, 1], [1, -3]]]) {
+    const mids = sideMidpoints(points);
+    for (let i = 0; i < 4; i++) {
+      const edge = sub(mids[(i + 1) % 4], mids[i]);
+      const diagonal = sub(points[(i + 2) % 4], points[i]);
+      edge.forEach((value, j) => close(2 * value, diagonal[j]));
+    }
+  }
+});
+
+test('unfolding the reflected route minimizes the broken-line distance', () => {
+  const A = [-2, 3];
+  for (const B of [[4, 1], [-2, 1], [-4, 3]]) {
+    const {image, contact} = shortestMirrorPath(A, B);
+    close(contact[1], 0); close(image[1], -B[1]);
+    close(distance(A, contact) + distance(contact, B), distance(A, image));
+    for (const offset of [-1, -.3, .4, 1.7]) {
+      const trial = [contact[0] + offset, 0];
+      assert.ok(distance(A, trial) + distance(trial, B) > distance(A, image));
+    }
+  }
+  assert.throws(() => shortestMirrorPath(A, [1, -2]), RangeError);
+});
+
+test('inradius times semiperimeter agrees with the determinant area', () => {
+  for (const vertices of [[[0, 0], [4, 0], [0, 3]], [[-4, 0], [0, 1], [1, 0]]]) {
+    const {center, radius, semiperimeter} = triangleIncircle(...vertices);
+    const [A, B, C] = vertices;
+    close(radius * semiperimeter, Math.abs(cross(sub(B, A), sub(C, A))) / 2);
+    vertices.forEach((v, i) => close(distance(center, perpendicularFoot(center, v, vertices[(i + 1) % 3])), radius));
+  }
+});
+
+test('perpendicular feet of circumcircle points are collinear even beyond a side', () => {
+  const vertices = [[0, 0], [3, 0], [.4, 1.5]];
+  const {O, radius} = triangleCenters(...vertices);
+  for (let i = 0; i < 90; i++) {
+    const t = 2 * Math.PI * i / 90;
+    const P = [O[0] + radius * Math.cos(t), O[1] + radius * Math.sin(t)];
+    const [U, V, W] = vertices.map((v, j) => perpendicularFoot(P, v, vertices[(j + 1) % 3]));
+    close(cross(sub(V, U), sub(W, U)), 0);
+  }
+});
+
 function frame(id, time) {
   const points = [];
   const point = p => {
@@ -123,7 +169,7 @@ function frame(id, time) {
   return points.flat();
 }
 
-test('all eight constructions stay finite and visible, animate continuously, and do not stop', () => {
+test('all Euclidean constructions stay finite and visible, animate continuously, and do not stop', () => {
   for (const id of euclideanRenderers) {
     for (let step = 0; step <= 200; step++) frame(id, step * .31);
     for (const t of [0, 5, 17, 63, 180, 3600]) {

@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {accumulatedArea, compositeTrapezoid, simpsonPanel, secantStep, secantSequence, lagrangeValue, interpolationNodes, rungeInterpolation, parabolaCurvature, parabolaArcLength, analysisRenderers, drawAnalysisConstruction} from '../src/scripts/daily-math-analysis.js';
+import {cubicMeanValue, inverseSquareArea, cubicDifferenceErrors, ellipseLevelFrame} from '../src/scripts/daily-math-analysis.js';
 const near = (a, b, tolerance = 1e-10) => assert.ok(Math.abs(a - b) < tolerance, `${a} differs from ${b}`);
 
 test('accumulated area starts at zero and its numerical derivative equals the integrand', () => {
@@ -96,6 +97,49 @@ test('nested polygonal lengths increase to the integral and agree with analytic 
   }
   near(parabolaArcLength(0, 2, 1).length, Math.sqrt(8));
   assert.throws(() => parabolaArcLength(0, 1, 1.5), RangeError);
+});
+
+test('the mean-value tangent touches the cubic inside the interval with the endpoint slope', () => {
+  for (const b of [.8, 1, 1.18, 1.6]) {
+    const {contact, slope} = cubicMeanValue(b);
+    assert.ok(contact > 0 && contact < b);
+    near(3 * contact ** 2, slope);
+    near(b ** 3 / b, slope);
+  }
+  assert.throws(() => cubicMeanValue(0), RangeError);
+});
+
+test('inverse-square area gains exactly what the infinite tail loses on doubling the cutoff', () => {
+  for (const b of [1, 1.7, 3, 7]) {
+    const {area, tail} = inverseSquareArea(b), next = inverseSquareArea(2 * b);
+    near(area + tail, 1);
+    near(next.tail, tail / 2);
+    near(next.area - area, 1 / b - 1 / (2 * b));
+  }
+  near(inverseSquareArea(1).area, 0);
+  assert.throws(() => inverseSquareArea(.5), RangeError);
+});
+
+test('forward and centered error curves match cubic difference quotients and their rates', () => {
+  for (const h of [.04, .125, .5, .875, 1]) {
+    const {forward, centered} = cubicDifferenceErrors(h);
+    near(forward, ((1 + h) ** 3 - 1) / h - 3);
+    near(centered, ((1 + h) ** 3 - (1 - h) ** 3) / (2 * h) - 3);
+    near(centered / cubicDifferenceErrors(h / 2).centered, 4);
+  }
+  assert.throws(() => cubicDifferenceErrors(-1), RangeError);
+});
+
+test('the analytic ellipse gradient is perpendicular to a tangent that stays on the level', () => {
+  for (const angle of [0, .3, .8, 1.6, 3, 5.4]) {
+    const {point: [x, y], tangent, gradient} = ellipseLevelFrame(angle);
+    near(x * x + 4 * y * y, 4);
+    near(gradient[0], 2 * x); near(gradient[1], 8 * y);
+    near(gradient[0] * tangent[0] + gradient[1] * tangent[1], 0);
+    const next = ellipseLevelFrame(angle + 1e-6).point;
+    near((next[0] - x) / 1e-6, tangent[0], .000002);
+    near((next[1] - y) / 1e-6, tangent[1], .000002);
+  }
 });
 
 test('every analysis drawing stays finite in frame and has changing mathematical marks', () => {

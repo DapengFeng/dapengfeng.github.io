@@ -19,6 +19,7 @@ The homepage publishes one reviewed mathematical topic for each scheduled date i
 | `src/scripts/daily-math-discrete.js` | Counting, graph theory and integer arithmetic drawings.<br>计数、图论与整数运算图示。 |
 | `src/scripts/daily-math-geometry.js`, `src/scripts/daily-math-dynamics.js` | Geometry, probability and dynamics constructions with independently testable numerical functions.<br>几何、概率与动力学图示，以及可独立测试的数值函数。 |
 | `src/scripts/daily-math-euclidean.js`, `src/scripts/daily-math-analysis.js`, `src/scripts/daily-math-probability.js` | Euclidean and conic constructions, calculus and numerical methods, and probability models; each module has independent numerical tests.<br>欧氏几何与圆锥曲线、微积分与数值方法、概率模型；各模块均有独立的数值测试。 |
+| `src/scripts/daily-math-classical-geometry.js`, `src/scripts/daily-math-statistics.js`, `src/scripts/daily-math-combinatorics.js`, `src/scripts/daily-math-applied.js` | Classical constructions and loci, statistical reasoning, discrete structures, and applied mathematics including linear maps and signals.<br>古典几何作图与轨迹、统计推断、离散结构，以及线性映射和信号等应用数学。 |
 
 ## Add and schedule a topic / 新增与排期
 

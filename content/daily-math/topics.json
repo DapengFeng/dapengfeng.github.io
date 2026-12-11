@@ -1635,5 +1635,1464 @@
     "renderer": "planar-faces",
     "status": "ready",
     "reviewedOn": "2026-12-06"
+  },
+  {
+    "id": "varignon-midpoints",
+    "concept": "quadrilateral-side-midpoints-parallelogram",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "varignon-midpoints",
+    "source": {
+      "url": "https://mathworld.wolfram.com/VarignonsTheorem.html",
+      "en": "MathWorld · Varignon’s theorem",
+      "zh": "MathWorld · 瓦里尼翁定理"
+    },
+    "en": "The four midpoints inside a quadrilateral",
+    "zh": "四边形的四个中点围成什么",
+    "descriptionEn": "Join the side midpoints of a convex quadrilateral in order. Each new edge joins midpoints in one triangle, so it is parallel to a diagonal and half as long. Opposite new edges inherit the same direction and length, forming a parallelogram.",
+    "descriptionZh": "顺次连接凸四边形各边的中点。每条新边都是某个三角形的中位线，与原四边形的一条对角线平行，长度恰为它的一半。两组对边分别平行且等长，四个中点就围成了平行四边形。",
+    "formula": "\\overrightarrow{M_1M_2}=\\tfrac12\\overrightarrow{AC}=\\overrightarrow{M_4M_3}",
+    "readingEn": "The blue dots \\(M_1,M_2,M_3,M_4\\) mark successive midpoints, starting on the bottom edge. Follow the moving white vertex \\(C\\). The two green edges stay parallel to diagonal \\(AC\\) and half its length. The gold pair follows the other diagonal.",
+    "readingZh": "从底边开始逆时针看，四个青点依次是中点 \\(M_1,M_2,M_3,M_4\\)。白色顶点 \\(C\\) 移动时，两条绿色边始终与对角线 \\(AC\\) 平行，长度恰好是它的一半。金色的两条边对应另一条对角线。"
+  },
+  {
+    "id": "mean-value-tangent",
+    "concept": "cubic-instantaneous-slope-equals-interval-average",
+    "en": "Where the tangent matches the chord",
+    "zh": "哪一点的切线与弦平行？",
+    "descriptionEn": "A curve continuous on a closed interval and differentiable in its interior attains its average slope somewhere inside. For the cubic on \\([0,b]\\) with \\(b>0\\), the chord rises by \\(b^3\\) over a run of \\(b\\). Equating the tangent slope to the chord slope locates the point exactly.",
+    "descriptionZh": "函数在闭区间上连续且在区间内部可导，就一定能在内部找到一点，使切线斜率等于整段的平均斜率。对 \\([0,b]\\) 上的三次函数 \\(y=x^3\\)，取 \\(b>0\\)。两端之间横向移动 \\(b\\)，纵向升高 \\(b^3\\)，据此可求出切点的位置。",
+    "formula": "3c^2=\\frac{b^3-0}{b-0}=b^2,\\qquad c=\\frac b{\\sqrt3}",
+    "compactFormula": "\\begin{aligned}3c^2&=b^2\\\\ c&=b/\\sqrt3\\end{aligned}",
+    "readingEn": "The gold chord joins the endpoints of the green cubic arc. As the right endpoint moves, the cyan point follows the interior contact. Its tangent stays parallel to the chord throughout.",
+    "readingZh": "金色弦段连着绿色三次曲线上的两个端点。右端点移动时，青色切点也沿曲线移动，青色切线始终与弦平行。",
+    "source": {
+      "url": "https://openstax.org/books/calculus-volume-1/pages/4-4-the-mean-value-theorem",
+      "en": "OpenStax · The Mean Value Theorem",
+      "zh": "OpenStax · 微分中值定理"
+    },
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "mean-value-tangent"
+  },
+  {
+    "id": "birthday-collision",
+    "concept": "distinct-birthday-complement-product",
+    "en": "How many people before two share a birthday?",
+    "zh": "多少个人聚在一起，生日才容易撞上？",
+    "descriptionEn": "Suppose each birthday is an independent draw from 365 equally likely days. If the first 22 birthdays are distinct, the next person has 343 days left to keep them distinct. Multiplying the successive chances gives the probability of no match. Its complement first exceeds one half at 23 people.",
+    "descriptionZh": "假设每个人的生日独立，且一年中的 365 天等可能。若前 22 个人的生日都不同，第 23 个人只有落在剩下的 343 天里，才能继续保持人人不同。把每个人避开已有生日的概率依次相乘，再用一减去乘积，就得到至少一对同生日的概率。人数达到 23 时，这个概率首次过半。",
+    "formula": "P_n=1-\\prod_{j=0}^{n-1}\\left(1-\\frac{j}{365}\\right)",
+    "readingEn": "Each dot shows the exact probability of a match for a group of 1 through 60 people. The gold line marks one half. The gold dot at 23 sits just above it. The green cursor selects successive whole group sizes and reports their probabilities.",
+    "readingZh": "从左到右，各点给出 1 到 60 人的小组中至少两人同生日的精确概率。金色横线位于二分之一处，23 人的金点刚好越过横线。绿色游标依次选中各个整数人数，底部随之显示其对应概率。",
+    "source": {
+      "en": "Siegrist · The birthday problem",
+      "zh": "Siegrist · 生日问题",
+      "url": "https://www.randomservices.org/random/urn/Birthday.html"
+    },
+    "renderer": "birthday-collision",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "heron-reflection",
+    "concept": "reflection-shortest-broken-path-via-line",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "heron-reflection",
+    "source": {
+      "url": "https://www.math.clarku.edu/~djoyce/java/elements/bookI/propI20.html",
+      "en": "Euclid’s Elements · I.20, application to reflection",
+      "zh": "欧几里得《几何原本》· I.20 注解中的反射问题"
+    },
+    "en": "A shortest path with one stop on a line",
+    "zh": "经直线中转的最短路",
+    "descriptionEn": "Pick a point P on a line and travel from A through P to B, with both endpoints on the same side. Reflect B across the line to B′. The second leg keeps its length after reflection. The total is smallest when A, P and B′ lie on one straight segment.",
+    "descriptionZh": "在直线同一侧取两点 \\(A,B\\)，要求从 \\(A\\) 到 \\(B\\) 的路线在直线上的某点 \\(P\\) 中转。把 \\(B\\) 关于直线反射到 \\(B'\\)，第二段的长度保持不变。当 \\(A,P,B'\\) 依次落在同一条线段上时，展开的路线最短。",
+    "formula": "AP+PB=AP+PB'\\ge AB'",
+    "readingEn": "The gold route tries different contact points on the horizontal line. The green route touches it exactly where the blue segment from A to the reflected endpoint B′ crosses the line. The two routes coincide whenever the moving gold point reaches that crossing.",
+    "readingZh": "金色路线在水平线上尝试不同的中转点。青线从 A 连到镜像点 B′，它与水平线的交点就是绿色路线的中转点。移动的金点经过这个交点时，两条路线重合。"
+  },
+  {
+    "id": "improper-tail",
+    "concept": "inverse-square-integral-infinite-tail-mass",
+    "en": "Finite area on an infinite interval",
+    "zh": "无限长的区间，有限的面积",
+    "descriptionEn": "The area under \\(1/x^2\\) from 1 to a finite cutoff \\(b\\) is \\(1-1/b\\). Sending the cutoff to infinity gives total area 1. The exact area still beyond the cutoff is \\(1/b\\), so doubling the cutoff captures half of what was left.",
+    "descriptionZh": "从 1 到截点 \\(b\\)，曲线 \\(y=1/x^2\\) 下的面积为 \\(1-1/b\\)。把截点不断向右推，面积趋于 1。截点以右还剩 \\(1/b\\) 的面积，每把截点坐标加倍一次，就能再收进剩余面积的一半。",
+    "formula": "\\int_1^b \\frac{dx}{x^2}=1-\\frac1b,\\qquad \\int_b^\\infty\\frac{dx}{x^2}=\\frac1b",
+    "compactFormula": "\\begin{aligned} A(b)&=1-1/b\\\\R(b)&=1/b\\end{aligned}",
+    "readingEn": "The gold marker sets the cutoff. The shaded region from 1 to the marker contributes the green part of the bar below. The gold part measures the entire remaining tail, including the part of the curve beyond the drawing.",
+    "readingZh": "金点标出积分截点，从 1 到金点的阴影对应下方长条的绿色部分。长条的金色部分表示余下的全部面积，也计入画面右侧之外的部分。",
+    "source": {
+      "url": "https://openstax.org/books/calculus-volume-2/pages/3-7-improper-integrals",
+      "en": "OpenStax · Improper Integrals",
+      "zh": "OpenStax · 反常积分"
+    },
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "improper-tail"
+  },
+  {
+    "id": "absorbing-walk",
+    "concept": "fair-walk-first-exit-boundary-probability",
+    "en": "Which end will a fair walk reach first?",
+    "zh": "随机游走先到哪一端？",
+    "descriptionEn": "An independent fair coin moves a walker one unit left or right. The walk stops on reaching 0 or \\(N\\). Let \\(h_k\\) be the probability of stopping at \\(N\\) from \\(k\\). After the first step the two neighboring positions are equally likely, so each interior value is the average of its neighbors. The successive differences must be equal. With endpoint values 0 and 1, this gives \\(h_k=k/N\\).",
+    "descriptionZh": "每次独立抛一枚公平硬币，决定向左或向右走一格，碰到 0 或 \\(N\\) 就停下。从 \\(k\\) 出发先到 \\(N\\) 的概率记作 \\(h_k\\)。第一步到左右邻点的机会相等，所以每个内点的概率恰好是两侧概率的平均值，相邻两项之差处处相同。两端的概率分别为 0 和 1，逐格均分就得到 \\(h_k=k/N\\)。",
+    "formula": "h_k=\\frac{h_{k-1}+h_{k+1}}{2},\\qquad h_k=\\frac{k}{N}",
+    "compactFormula": "\\begin{aligned}h_k&=\\frac{h_{k-1}+h_{k+1}}{2}\\\\h_k&=\\frac{k}{N}\\end{aligned}",
+    "readingEn": "All the probability starts at 3. After each toss, each interior bar gives half its mass to either neighbor. The animation blends consecutive steps. Mass accumulates at the ends, approaching the pale marks at 5/8 on the left and 3/8 on the right.",
+    "readingZh": "起初，概率全部集中在第 3 格。每抛一次硬币，各内格把自身的一半概率交给左邻，另一半交给右邻，动画在相邻步之间平滑过渡。两端只接收概率，左端的柱子逐渐逼近 5/8 的浅色刻线，右端的柱子逐渐逼近 3/8。",
+    "source": {
+      "en": "Columbia University · Gambler’s ruin",
+      "zh": "哥伦比亚大学 · 赌徒破产问题",
+      "url": "https://www.columbia.edu/~ks20/FE-Notes/4700-07-Notes-GR.pdf"
+    },
+    "renderer": "absorbing-walk",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "incircle-area",
+    "concept": "triangle-area-inradius-times-semiperimeter",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "incircle-area",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Inradius.html",
+      "en": "MathWorld · Inradius",
+      "zh": "MathWorld · 内切圆半径"
+    },
+    "en": "One radius gives three triangles the same height",
+    "zh": "一条内切圆半径，三个相等的高",
+    "descriptionEn": "Join a triangle’s incenter to its three vertices. The resulting triangles use the original sides as bases. The perpendicular from the incenter to each side is a radius of the incircle, so adding the three areas gives the inradius times half the perimeter.",
+    "descriptionZh": "将三角形的内心与三个顶点相连，得到的三个小三角形分别以原三角形的三条边为底。从内心向每条边作垂线，垂足都是切点，高都等于内切圆半径。三个面积相加，恰好是半径与半周长的乘积。",
+    "formula": "\\Delta=rs,\\qquad s=\\frac{a+b+c}{2}",
+    "readingEn": "The top vertex moves and the gold circle remains tangent to all three sides. The three green radii give the heights of the subdivisions. The readouts track the radius r, semiperimeter s and area rs as the triangle changes.",
+    "readingZh": "上方顶点移动时，金色圆始终与三边相切。三条绿色半径分别是三个小三角形的高。右侧的读数给出形状变化时的半径 r、半周长 s 和面积 rs。"
+  },
+  {
+    "id": "central-difference",
+    "concept": "symmetric-difference-cancellation-of-first-order-error",
+    "en": "Why sample both sides of a derivative?",
+    "zh": "为什么从两侧取样来估计导数？",
+    "descriptionEn": "At \\(x=1\\), the cubic \\(f(x)=x^3\\) has slope 3. Sampling at 1 and \\(1+h\\) gives a forward slope whose excess is \\(3h+h^2\\). Sampling at \\(1-h\\) and \\(1+h\\) cancels the even-power terms in the numerator. The centered slope exceeds 3 by exactly \\(h^2\\).",
+    "descriptionZh": "在 \\(x=1\\) 处，\\(f(x)=x^3\\) 的导数是 3。从 1 和 \\(1+h\\) 两点计算斜率，比真值大 \\(3h+h^2\\)。改取 \\(1-h\\) 和 \\(1+h\\) 这两个对称点，分子相减时偶次项抵消，所得斜率比真值只大 \\(h^2\\)。",
+    "formula": "\\frac{(1+h)^3-(1-h)^3}{2h}=3+h^2",
+    "readingEn": "The horizontal coordinate is the sample spacing and the vertical coordinate is absolute slope error. Gold shows forward differences and cyan shows centered differences. As the two dots move left, halving the spacing divides the cyan dot’s height by four.",
+    "readingZh": "横轴是采样间距，纵轴是估算斜率的绝对误差。金线表示前向差分，青线表示中心差分。两个点向左移动时，间距每减半一次，青点的高度就降至原来的四分之一。",
+    "source": {
+      "url": "https://fncbook.com/fd-converge/",
+      "en": "Driscoll & Braun · Convergence of finite differences",
+      "zh": "Driscoll 与 Braun · 有限差分的收敛性"
+    },
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "central-difference"
+  },
+  {
+    "id": "benford-digits",
+    "concept": "logarithmic-mantissa-first-digit-frequencies",
+    "en": "Why can a leading 1 be more common than a 9?",
+    "zh": "首位数字为什么更容易是 1？",
+    "descriptionEn": "Suppose the fractional part \\(U\\) of a positive number’s base-ten logarithm is uniform on \\([0,1)\\). Its first significant digit is \\(d\\) whenever \\(10^U\\) lies between \\(d\\) and \\(d+1\\), including the lower endpoint. The logarithmic interval from 1 to 2 covers about 30.1% of a decade. The interval from 9 to 10 covers about 4.6%.",
+    "descriptionZh": "假设正随机变量的常用对数有一个均匀分布在 \\([0,1)\\) 上的小数部分 \\(U\\)。当 \\(10^U\\) 落在 \\([d,d+1)\\) 内，首个有效数字就是 \\(d\\)。在对数刻度上，从 1 到 2 占了整个十倍区间的约 30.1%，从 9 到 10 只占约 4.6%，这就给出了首位数出现的概率。",
+    "formula": "\\Pr(D=d)=\\log_{10}\\!\\left(1+\\frac1d\\right),\\quad d=1,\\ldots,9",
+    "compactFormula": "\\begin{aligned}\\Pr(D=d)&=\\log_{10}\\!\\left(1+\\frac1d\\right)\\\\d&=1,\\ldots,9\\end{aligned}",
+    "readingEn": "The dot moves at constant speed along one unit of logarithmic scale. It spends longer in the wide first segment than in the narrow ninth. Each lower bar shows the width of its segment as a probability. Gold pairs the current segment with its first digit.",
+    "readingZh": "圆点在上方一单位长的对数刻度上匀速移动，在宽阔的第一段停留较久，穿过第九段只需一瞬。下面九根柱子的高度分别表示九段的宽度，即首位数的概率。金色标出圆点所在的区间和对应数字。",
+    "source": {
+      "en": "Wolfram MathWorld · Benford’s law",
+      "zh": "Wolfram MathWorld · 本福特定律",
+      "url": "https://mathworld.wolfram.com/BenfordsLaw.html"
+    },
+    "renderer": "benford-digits",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "simson-line",
+    "concept": "circumcircle-pedal-feet-collinearity",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "simson-line",
+    "source": {
+      "url": "https://mathworld.wolfram.com/SimsonLine.html",
+      "en": "MathWorld · Simson line",
+      "zh": "MathWorld · 西姆松线"
+    },
+    "en": "Three perpendicular feet on one line",
+    "zh": "西姆松线上的三个垂足",
+    "descriptionEn": "Start from a point P on the circumcircle of a triangle. Drop a perpendicular to the line containing each side, extending the side if necessary. The three feet lie on one line, so the triangle formed by those feet has zero area.",
+    "descriptionZh": "从三角形外接圆上的一点 P 向三边所在的直线分别作垂线，必要时延长边。三个垂足总落在同一直线上，所以将这三个点看作三角形的顶点时，其面积为零。",
+    "formula": "[F_1F_2F_3]=0",
+    "readingEn": "The green point moves around the circumcircle of the blue triangle. Each pale green segment ends at a gold perpendicular foot. Watch the gold line turn while passing through all three feet \\(F_1,F_2,F_3\\), including those that fall beyond a vertex.",
+    "readingZh": "绿点沿青色三角形的外接圆移动，每根浅绿色线段都落在一个金色垂足上。金线随之转动，却一直穿过这三个垂足 \\(F_1,F_2,F_3\\)，包括那些落在边的延长线上的垂足。"
+  },
+  {
+    "id": "level-normal",
+    "concept": "gradient-orthogonality-to-regular-level-curve",
+    "en": "Across a contour and along it",
+    "zh": "横穿等值线与沿线而行",
+    "descriptionEn": "Walk along one contour of a differentiable function and its value stays constant. The chain rule expresses this zero rate of change as the dot product of the gradient and the tangent velocity. Where both vectors are nonzero, they must be perpendicular.",
+    "descriptionZh": "沿着可微函数的一条等值线走，函数值始终相同。根据链式法则，沿途函数值的变化率等于梯度与切向速度的点积。变化率为零，所以只要这两个向量都非零，它们就互相垂直。",
+    "formula": "F(\\mathbf r(t))=4\\quad\\Longrightarrow\\quad \\nabla F(\\mathbf r(t))\\cdot\\mathbf r'(t)=0",
+    "compactFormula": "\\begin{aligned} F(\\mathbf r(t))&=4\\\\ \\nabla F(\\mathbf r(t))\\cdot\\mathbf r'(t)&=0\\end{aligned}",
+    "readingEn": "The ellipses are contours of \\(F=x^2+4y^2\\). The moving point follows the green contour at level 4. The cyan segment shows the tangent and the gold segment extends outward along the gradient. Both are drawn to fixed lengths to show their directions.",
+    "readingZh": "椭圆是函数 \\(F=x^2+4y^2\\) 的等值线。动点沿函数值为 4 的绿色椭圆绕行。青色线段沿切向延伸，金色线段沿梯度向外伸出。两条线段各自保持固定长度，以便观察方向。",
+    "source": {
+      "url": "https://openstax.org/books/calculus-volume-3/pages/4-6-directional-derivatives-and-the-gradient",
+      "en": "OpenStax · Directional Derivatives and the Gradient",
+      "zh": "OpenStax · 方向导数与梯度"
+    },
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "level-normal"
+  },
+  {
+    "id": "buffon-needle",
+    "concept": "uniform-orientation-short-needle-crossing-probability",
+    "en": "How often does a needle cross a line?",
+    "zh": "一根针落下，碰线的机会有多大？",
+    "descriptionEn": "Drop a needle of length \\(\\ell\\le d\\) onto parallel lines spaced \\(d\\) apart. Assume its center is uniform across one spacing and its orientation is independently uniform. At angle \\(\\theta\\) to the lines the perpendicular projection spans \\(\\ell\\sin\\theta\\), giving the width of the strip of centers that produce a crossing. Averaging this fraction over acute orientations gives Buffon’s formula.",
+    "descriptionZh": "平行线相距 \\(d\\)，针长 \\(\\ell\\le d\\)。设针的中点在一个线距内均匀落下，朝向独立且均匀。若针与线的夹角为 \\(\\theta\\)，它在垂直方向上的投影长为 \\(\\ell\\sin\\theta\\)。针的中点只要落在线两侧总宽等于这个投影的带内，针就会碰线。把带宽占线距的比例按角度取平均，便得到布丰投针公式。",
+    "formula": "\\Pr(\\mathrm{cross})=\\frac{2}{\\pi}\\int_0^{\\pi/2}\\frac{\\ell\\sin\\theta}{d}\\,d\\theta=\\frac{2\\ell}{\\pi d}",
+    "compactFormula": "\\begin{aligned}\\Pr(\\mathrm{cross})&=\\frac{2}{\\pi}\\int_0^{\\pi/2}\\frac{\\ell}{d}\\sin\\theta\\,d\\theta\\\\&=\\frac{2\\ell}{\\pi d}\\end{aligned}",
+    "readingEn": "The needle turns about a fixed center. It turns green when the cyan strip widens enough to include that center. On the right the dot traces the crossing probability at each angle from zero to a right angle. The gold line gives its angular mean for a needle three quarters as long as the spacing.",
+    "readingZh": "针绕固定中点旋转。青色带随角度伸缩，中点进入带内时针变绿，表示已经碰线。右图的点沿曲线描出夹角从零增至直角时的碰线概率。金色横线表示角度平均值，此处针长取线距的四分之三。",
+    "source": {
+      "en": "S. Lototsky · About the Buffon needle",
+      "zh": "S. Lototsky · 布丰投针问题",
+      "url": "https://dornsife.usc.edu/sergey-lototsky/wp-content/uploads/sites/211/2023/06/BuffonNeedle.pdf"
+    },
+    "renderer": "buffon-needle",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "apollonius-locus",
+    "concept": "fixed-distance-ratio-circle",
+    "en": "The circle traced by a distance ratio",
+    "zh": "到两点的距离之比固定，会走出什么轨迹？",
+    "descriptionEn": "Keep the distance to A half the distance to B. Squaring that requirement gives a quadratic equation with equal coefficients on the two squared coordinates. Completing the square puts its center on the line through A and B. An equal-distance requirement instead gives the perpendicular bisector.",
+    "descriptionZh": "设动点到 A 的距离始终是到 B 的一半。把这个条件平方后，横纵坐标平方项的系数相同。配方就得到一个圆，圆心在 A、B 所在的直线上。如果把距离比改成 1，轨迹就变成了线段的垂直平分线。",
+    "readingEn": "With A at \\((-1,0)\\) and B at \\((2,0)\\), the cyan point runs around a circle of radius 2. Compare the green segment to the gold one as their lengths change.",
+    "readingZh": "A 在 \\((-1,0)\\)，B 在 \\((2,0)\\)。青点沿半径为 2 的圆移动。观察绿色和金色两条线段：它们都在伸缩，绿色始终只有金色的一半长。",
+    "formula": "(x+2)^2+y^2=4",
+    "source": {
+      "url": "https://mathworld.wolfram.com/ApolloniusCircle.html",
+      "en": "MathWorld · Apollonius circle",
+      "zh": "MathWorld · 阿波罗尼斯圆"
+    },
+    "renderer": "apollonius-locus",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "empirical-cdf",
+    "concept": "sample-cumulative-frequency-with-ties",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "empirical-cdf",
+    "en": "What makes an empirical CDF jump?",
+    "zh": "经验分布函数为何会跳两格？",
+    "formula": "F_n(x)=\\frac{\\#\\{i:x_i\\le x\\}}{n}",
+    "descriptionEn": "Move a threshold across the six observations \\(1,2,2,4,5,8\\). Each value it reaches adds one sixth to the fraction counted. At 2 it reaches two observations together, so the step is twice as high.",
+    "descriptionZh": "把一条阈值线扫过 \\(1,2,2,4,5,8\\) 六个观测值。每扫过一个数，已有观测所占的比例就增加六分之一。两个 2 落在同一位置，所以这一级台阶有两倍高。",
+    "readingEn": "The gold vertical line is the threshold. The green point gives the fraction at or below it. The blue dots mark the heights immediately after each jump.",
+    "readingZh": "金色竖线给出阈值，绿点的高度表示小于等于该阈值的观测比例。蓝点标出每次跳跃后那一级的高度。",
+    "source": {
+      "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html",
+      "en": "R · Empirical cumulative distribution function",
+      "zh": "R · 经验累积分布函数"
+    }
+  },
+  {
+    "id": "complex-product",
+    "concept": "polar-multiplication-scales-and-adds-arguments",
+    "en": "How far does a product turn?",
+    "zh": "乘上一个复数，向量转过多少度？",
+    "descriptionEn": "Take a point at distance \\(r\\) and angle \\(\\theta\\) from the positive real axis. Multiplying by a fixed complex number multiplies its radius by the modulus and adds the argument to its angle. Here the multiplier has modulus 1.7 and argument one sixth of a full turn.",
+    "descriptionZh": "设一个点到原点的距离为 \\(r\\)，与正实轴的夹角为 \\(\\theta\\)。乘上一个固定的非零复数后，原来的距离乘以它的模，原来的角度加上它的辐角。图中这个乘数把距离放大到 1.7 倍，同时让点逆时针转过六分之一圈。",
+    "formula": "wz=1.7r\\,e^{i(\\theta+\\pi/3)}",
+    "readingEn": "Follow the cyan endpoint around the inner circle. Its green image runs around the outer circle. The gold arc marks the angle between the two rays and keeps the same opening.",
+    "readingZh": "青点沿内圈运动，乘积对应的绿点沿外圈运动。观察两条射线之间的金色弧线：两点的方位都在变，夹角始终相同。",
+    "source": {
+      "url": "https://math.libretexts.org/Bookshelves/Linear_Algebra/Book%3A_Linear_Algebra_%28Schilling_Nachtergaele_and_Lankham%29/02%3A_Introduction_to_Complex_Numbers/2.03%3A_Polar_Form_and_Geometric_Interpretation",
+      "en": "Schilling et al. · Polar form and geometric interpretation",
+      "zh": "Schilling 等 · 极坐标形式与复数乘法"
+    },
+    "renderer": "complex-product",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "gray-code",
+    "concept": "reflected-gray-code-hypercube",
+    "en": "Can a counter change just one bit?",
+    "zh": "每次只翻一位，能数遍所有二进制串吗？",
+    "descriptionEn": "Add one in binary and a carry can flip several bits at once. To build a reflected Gray code, prefix the previous list with 0, then prefix its reverse with 1. The two middle words differ only in the prefix, and reversal preserves every one-bit step inside each half.",
+    "descriptionZh": "二进制数加一，进位可能让几位一起改变。构造格雷码时，先给原序列的每项添上前缀 0，再把原序列倒过来，给每项添上前缀 1，接在后面。两段交界处只差前缀，段内相邻两项也仍只差一位。",
+    "formula": "g(k)=k\\mathbin{\\oplus}\\lfloor k/2\\rfloor",
+    "readingEn": "Each cube edge flips one of three bits. Follow the gold point along the blue cycle. The two labels give the words at the ends of the active edge. All eight vertices appear before the point returns.",
+    "readingZh": "立方体的每条边对应翻转一个二进制位。金点沿青色路线绕行一圈，经过八个顶点才回到起点。图下的两个编码对应当前这条边的两端。",
+    "source": {
+      "en": "Wolfram MathWorld · Gray code",
+      "zh": "Wolfram MathWorld · 格雷码",
+      "url": "https://mathworld.wolfram.com/GrayCode.html"
+    },
+    "renderer": "gray-code",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "ptolemy-quadrilateral",
+    "concept": "cyclic-quadrilateral-diagonal-product",
+    "en": "Reading a product from four chords",
+    "zh": "四条弦怎样决定两条对角线的乘积？",
+    "descriptionEn": "Label four points A, B, C and D in order around a circle. Ptolemy’s theorem relates six lengths: multiply the opposite sides in pairs and add the products to obtain the product of the two diagonals. Moving a vertex keeps the equation true as long as it stays on the circle and preserves the order.",
+    "descriptionZh": "沿圆周依次取 A、B、C、D 四点。托勒密定理把六段长度联系起来：分别计算两组对边的长度乘积，再相加，就等于两条对角线长度的乘积。沿圆周移动顶点，只要四点的次序不变，等式就始终成立。",
+    "readingEn": "The green sides form one opposite pair and the gold sides form the other. Their products occupy adjacent portions of the upper bar. The cyan bar below measures the diagonal product on the same scale.",
+    "readingZh": "绿边和金边各自组成一对对边。右上方长条把两个乘积首尾相接；下方青条用同一比例尺画出对角线的乘积，两条总是一样长。",
+    "formula": "AC\\cdot BD=AB\\cdot CD+BC\\cdot DA",
+    "source": {
+      "url": "https://mathworld.wolfram.com/PtolemysTheorem.html",
+      "en": "MathWorld · Ptolemy’s theorem",
+      "zh": "MathWorld · 托勒密定理"
+    },
+    "renderer": "ptolemy-quadrilateral",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "median-resistance",
+    "concept": "sample-median-resistance-to-a-moving-extreme",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "median-resistance",
+    "en": "Which center moves with the largest observation?",
+    "zh": "最大值走远时，哪一种中心会跟着走？",
+    "formula": "\\bar x=(6+x)/5,\\qquad m=2",
+    "descriptionEn": "Keep the four numbers \\(0,1,2,3\\) fixed and move a fifth number \\(x\\) from 4 to 16. Increasing it by five units raises the mean by one. The third entry in sorted order stays 2, so the median stays there.",
+    "descriptionZh": "固定 \\(0,1,2,3\\) 四个数，让第五个数 \\(x\\) 从 4 增至 16。它每增大 5，五个数的均值就增大 1。排在第三位的数始终是 2，中位数因此保持不变。",
+    "readingEn": "Five dots sit on a number line. Gold marks the moving observation, the upper green tick follows the mean, and the lower blue tick marks the median.",
+    "readingZh": "数轴上的五个点中，金点是移动的最大值。上方绿色刻线跟随均值，下方蓝色刻线停在中位数上。",
+    "source": {
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm",
+      "en": "NIST · Measures of location",
+      "zh": "NIST · 位置度量"
+    }
+  },
+  {
+    "id": "noncommuting-shears",
+    "concept": "order-of-composition-of-shears",
+    "en": "Does the order of two shears matter?",
+    "zh": "两次错切，交换顺序会怎样？",
+    "descriptionEn": "The horizontal shear adds \\(ky\\) to the first coordinate. The vertical shear adds \\(kx\\) to the second. The second operation acts on a point already moved by the first. Follow the point that starts at (1, 0) to see where reversing the operations makes a difference.",
+    "descriptionZh": "水平错切把 \\(ky\\) 加到横坐标上，竖直错切把 \\(kx\\) 加到纵坐标上。第二次操作接手的是第一次移动后的点。从 (1, 0) 出发按两种顺序各算一遍，就能看出次序怎样改变终点。",
+    "formula": "VH e_1=(1,k),\\qquad HV e_1=(1+k^2,k)",
+    "compactFormula": "\\begin{aligned}VH e_1&=(1,k)\\\\ HV e_1&=(1+k^2,k)\\end{aligned}",
+    "readingEn": "The faint squares mark identical starting shapes. On the left apply horizontal then vertical shear. On the right reverse the order. Both gold dots start from the same corner in their own square.",
+    "readingZh": "两处浅色方框标出相同的初始形状。左图先水平错切再竖直错切，右图反过来。留意两图中原本位于右下角的金点，看它们最后分别落在哪里。",
+    "source": {
+      "url": "https://textbooks.math.gatech.edu/ila/matrix-multiplication.html",
+      "en": "Georgia Tech · Matrix multiplication",
+      "zh": "佐治亚理工学院 · 矩阵乘法"
+    },
+    "renderer": "noncommuting-shears",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "dyck-paths",
+    "concept": "catalan-balanced-parentheses",
+    "en": "Why do three pairs of parentheses have five nestings?",
+    "zh": "三对括号有几种合法的排法？",
+    "descriptionEn": "Read a left parenthesis as a rise of one unit and a right parenthesis as a fall. A balanced string ends at zero, and every prefix must stay at or above zero. Counting these walks with \\(n\\) pairs gives the Catalan number \\(C_n\\).",
+    "descriptionZh": "把左括号读作上行一步，把右括号读作下行一步。要使括号配对，终点须回到高度零，而且任何时候都不能走到零以下。满足这两个条件的路径数就是第 \\(n\\) 个卡特兰数。",
+    "formula": "C_n=\\frac{1}{n+1}\\binom{2n}{n}",
+    "readingEn": "The dot reads one six-step path at a time. Its height counts the opening parentheses still waiting for a match. The five strings shown in turn exhaust the paths for three pairs.",
+    "readingZh": "金点逐步读出六个括号，当下高度就是还未配对的左括号数。五条路线依次出现，列尽了三对括号的合法排法。",
+    "source": {
+      "en": "Wolfram MathWorld · Dyck path",
+      "zh": "Wolfram MathWorld · 戴克路径",
+      "url": "https://mathworld.wolfram.com/DyckPath.html"
+    },
+    "renderer": "dyck-paths",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "ceva-concurrency",
+    "concept": "triangle-cevian-concurrency-ratio-product",
+    "en": "When three lines through the vertices meet",
+    "zh": "三条顶点连线怎样恰好交于一点？",
+    "descriptionEn": "Mark D on BC, E on CA and F on AB, all strictly inside their sides. AD, BE and CF meet at one point exactly when the three consistently ordered side ratios multiply to one. Comparing subtriangle areas with equal altitudes turns each side ratio into an area ratio, and the factors cancel around the triangle.",
+    "descriptionZh": "在线段 BC、CA、AB 内部分别取 D、E、F。要让 AD、BE、CF 三线共点，沿三角形依次取的三个分段比之积必须等于 1，这个条件也足以保证共点。等高三角形的底边之比等于面积之比，绕三边将这些面积比相乘，分子与分母恰能抵消。",
+    "readingEn": "Follow the common white point. As it moves, each colored line cuts the opposite side in a new ratio. The three readouts show those ratios in matching colors, rounded individually. Their unrounded product is one.",
+    "readingZh": "白点是三线的交点。它一移动，三条彩线在对边上截出的分段比就随之改变。右侧三项读数按线条配色，分别取了近似值；三个精确分段比相乘始终等于 1。",
+    "formula": "\\frac{BD}{DC}\\,\\frac{CE}{EA}\\,\\frac{AF}{FB}=1",
+    "source": {
+      "url": "https://mathworld.wolfram.com/CevasTheorem.html",
+      "en": "MathWorld · Ceva’s theorem",
+      "zh": "MathWorld · 塞瓦定理"
+    },
+    "renderer": "ceva-concurrency",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "bessel-correction",
+    "concept": "unbiased-sample-variance-two-bernoulli-observations",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "bessel-correction",
+    "en": "Why divide the squared deviations by one for a pair?",
+    "zh": "只有两个观测值，样本方差为什么除以一？",
+    "formula": "E\\!\\left[\\sum_{i=1}^n(X_i-\\bar X)^2\\right]=(n-1)\\sigma^2",
+    "descriptionEn": "Take two independent Bernoulli observations with the same success probability \\(p\\). Equal results give zero squared deviation about their sample mean. Mixed pairs have a sum of squared deviations of one half and combined probability \\(2p(1-p)\\). Their expected sum already equals the population variance.",
+    "descriptionZh": "独立做两次成功概率同为 \\(p\\) 的伯努利试验。两次结果相同时，离均差平方和为零。结果一成一败时，平方和为二分之一，两种顺序的总概率为 \\(2p(1-p)\\)。因此平方和的期望已经等于总体方差。",
+    "readingEn": "The four bars on the left are pair probabilities. On the right, gold divides the squared sum by two and green by one, each averaged over all outcomes. Only green reaches the blue population-variance line as \\(p\\) changes.",
+    "readingZh": "左侧四根柱子分别表示四种结果的概率。右侧把平方和分别除以二和一，再对所有结果取期望。金柱对应除以二，绿柱对应除以一。随着 \\(p\\) 变化，绿柱始终抵达标出总体方差的蓝线。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/BesselsCorrection.html",
+      "en": "MathWorld · Bessel’s correction",
+      "zh": "MathWorld · 贝塞尔校正"
+    },
+    "compactFormula": "\\begin{aligned}Q&=\\sum_i(X_i-\\bar X)^2\\\\ E[Q]&=(n-1)\\sigma^2\\end{aligned}"
+  },
+  {
+    "id": "nullspace-fibers",
+    "concept": "affine-cosets-of-a-linear-map-kernel",
+    "en": "How many inputs have the same output?",
+    "zh": "哪些输入会得到同一个输出？",
+    "descriptionEn": "The linear map \\(T(x,y)=x+y\\) loses information about how the total was split. Adding a multiple of (1, −1) leaves the total fixed. Every possible output therefore has a whole line of inputs parallel to the kernel.",
+    "descriptionZh": "线性映射 \\(T(x,y)=x+y\\) 只留下两数之和。若给第一个数加上多少，就从第二个数减去多少，和便保持不变。使输出为零的输入组成一条直线，其他每个输出也各自对应一条与它平行的直线。",
+    "formula": "T(x+t,y-t)=x+y",
+    "readingEn": "Each moving dot on the left stays on its own line. Match its color to the stationary output on the right. The middle line consists entirely of inputs mapped to zero.",
+    "readingZh": "左图的三个点各沿一条线运动，右图中同色的输出点始终停在原处。中间那条金线上的每个输入都映到零。",
+    "source": {
+      "url": "https://textbooks.math.gatech.edu/ila/solution-sets.html",
+      "en": "Georgia Tech · Solution sets",
+      "zh": "佐治亚理工学院 · 线性方程组的解集"
+    },
+    "renderer": "nullspace-fibers",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "conjugate-partitions",
+    "concept": "ferrers-transposition-involution",
+    "en": "What changes when a partition is read by columns?",
+    "zh": "把整数拆分按列读，会得到什么？",
+    "descriptionEn": "Write a partition as left-aligned rows of dots in decreasing order of length. Reflect across their diagonal and the old column heights become the new row lengths. A second reflection restores the first partition, and both have the same sum.",
+    "descriptionZh": "把一个整数拆成若干个正整数，按从大到小的顺序画成左对齐的点阵。沿对角线翻过去，原来的列高就成了新的行长。点数始终相同，再翻一次就回到原来的拆分。",
+    "formula": "\\lambda'_j=\\#\\{i:\\lambda_i\\ge j\\}",
+    "readingEn": "The seven dots begin in rows of four, two and one. Track them across the diagonal. At the other end, read the new rows as three, two, one and one.",
+    "readingZh": "七个点先按四、二、一分成三行。沿细线追踪各点到达的位置，再从上往下数，四行分别有三、二、一、一个点。",
+    "source": {
+      "en": "Wolfram MathWorld · Conjugate partition",
+      "zh": "Wolfram MathWorld · 共轭拆分",
+      "url": "https://mathworld.wolfram.com/ConjugatePartition.html"
+    },
+    "renderer": "conjugate-partitions",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "napoleon-triangle",
+    "concept": "centers-of-outward-equilateral-triangles",
+    "en": "An equilateral triangle hidden outside three sides",
+    "zh": "把三个外侧正三角形的中心连起来",
+    "descriptionEn": "Build an equilateral triangle outwards on each side of any nondegenerate triangle. Each new center sits one third of the way from the base midpoint to its outer apex. Joining the three centers always produces an equilateral triangle, even though the original sides can all differ.",
+    "descriptionZh": "在任意非退化三角形的每条边外作一个正三角形。从底边中点向外侧顶点走全程的三分之一，就到达相应正三角形的中心。原三角形的三条边尽可以长短不一，三个中心连成的三角形却总是等边的。",
+    "readingEn": "The cyan triangle changes shape. Faint outlines show the three outward constructions and gold dots mark their centers. Watch the green triangle turn and resize while its three sides stay equal.",
+    "readingZh": "青色三角形随顶点移动而变形。浅色轮廓是向外作的三个正三角形，金点是它们的中心。绿色三角形会转动、改变大小，三条边始终相等。",
+    "formula": "|O_1O_2|=|O_2O_3|=|O_3O_1|",
+    "source": {
+      "url": "https://mathworld.wolfram.com/NapoleonsTheorem.html",
+      "en": "MathWorld · Napoleon’s theorem",
+      "zh": "MathWorld · 拿破仑定理"
+    },
+    "renderer": "napoleon-triangle",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "least-squares-residuals",
+    "concept": "slope-fit-by-squared-vertical-residuals",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "least-squares-residuals",
+    "en": "How costly is a small tilt in a fitted line?",
+    "zh": "把拟合直线转动一点，代价有多大？",
+    "formula": "Q(b)=\\sum_i(y_i-bx_i)^2",
+    "descriptionEn": "Fit a line through the origin to five points. For each point the vertical gap \\(y_i-bx_i\\) is its residual. Squaring and adding these gaps makes the loss a quadratic in the slope \\(b\\). For these five points its unique minimum is at \\(b=0.56\\).",
+    "descriptionZh": "用一条过原点的直线拟合五个点。每个点到直线的竖直差值 \\(y_i-bx_i\\) 是残差。把残差平方后相加，得到关于斜率 \\(b\\) 的二次函数。这五个点对应的损失在 \\(b=0.56\\) 处取得唯一最小值。",
+    "readingEn": "As the gold line pivots on the left, blue segments show the individual residuals. The moving point on the right reads their total squared length on the loss curve.",
+    "readingZh": "左边的金线绕原点转动，蓝线段显示逐点残差。右边的动点在损失曲线上标出这些线段长度的平方和。",
+    "source": {
+      "url": "https://www.itl.nist.gov/div898/handbook/pmd/section4/pmd431.htm",
+      "en": "NIST · Least squares",
+      "zh": "NIST · 最小二乘法"
+    }
+  },
+  {
+    "id": "gram-schmidt-basis",
+    "concept": "orthonormal-basis-by-successive-subtraction",
+    "en": "Making perpendicular coordinates from two directions",
+    "zh": "两条斜交的坐标轴怎样变成正交基？",
+    "descriptionEn": "Start with a unit vector and a second vector independent of it. Subtract the part of the second vector parallel to the first. The remainder is perpendicular and still spans the same plane together with the first vector. Normalizing it gives the second basis vector.",
+    "descriptionZh": "保留第一个单位向量。从第二个与它不共线的向量中，减去沿第一个方向的分量。余下的向量与第一个垂直，两者仍张成原来的平面。再把余量缩放到单位长度，就有了一组标准正交基。",
+    "formula": "u=v-(q_1^\\top v)q_1,\\qquad q_2=u/\\|u\\|",
+    "compactFormula": "\\begin{aligned}u&=v-(q_1^\\top v)q_1\\\\q_2&=u/\\|u\\|\\end{aligned}",
+    "readingEn": "The moving gold endpoint is the second input. Its green foot locates the component already accounted for. The cyan segment from the foot to the endpoint reappears at the origin. Its length is already one in this example.",
+    "readingZh": "金点是第二个输入向量的端点，绿色垂足标出它沿第一个方向的分量。从垂足到金点的青线平移回原点，就是余下的新方向。本例中余量的长度恰好为 1。",
+    "source": {
+      "url": "https://textbooks.math.gatech.edu/ila/orthogonal-sets.html",
+      "en": "Georgia Tech · Orthogonal sets and Gram–Schmidt",
+      "zh": "佐治亚理工学院 · 正交组与格拉姆–施密特过程"
+    },
+    "renderer": "gram-schmidt-basis",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "derangements",
+    "concept": "fixed-point-free-permutation-count",
+    "en": "Four envelopes, each with the wrong letter",
+    "zh": "四封信都装错，有几种装法？",
+    "descriptionEn": "A derangement assigns each letter to a different envelope and forbids its own envelope. For four letters, choose where the first goes. Its partner can complete a swap, leaving two letters to derange, or the first letter can be inserted into a derangement of the other three. These two cases give the recurrence below, with \\(D_0=1\\) and \\(D_1=0\\).",
+    "descriptionZh": "错排要求每封信恰好装进一个信封，而且谁都不能回到自己的信封。先为第一封信选去处。如果目的地的信与它互换，剩下两封必须错排。如果没有互换，把第一封从置换的循环中删去，剩下三封构成错排。这两个情形给出下面的递推式，初值为 \\(D_0=1\\) 和 \\(D_1=0\\)。",
+    "formula": "D_n=(n-1)(D_{n-1}+D_{n-2})",
+    "readingEn": "Each column pairs a letter above with its own envelope below. Follow the gold dots to their assigned envelopes. Every diagonal assignment avoids the faint vertical guides. The display runs through all nine derangements.",
+    "readingZh": "同一列上方的信和下方的信封原本相配。沿金点看实际去向，四条路线都绕开了代表原配的竖线。图中依次列出全部九种错排。",
+    "source": {
+      "en": "Wolfram MathWorld · Derangement",
+      "zh": "Wolfram MathWorld · 错排",
+      "url": "https://mathworld.wolfram.com/Derangement.html"
+    },
+    "renderer": "derangements",
+    "reviewedOn": "2026-12-11",
+    "status": "ready",
+    "compactFormula": "\\begin{aligned}D_n&=(n-1)\\\\&\\quad\\cdot(D_{n-1}+D_{n-2})\\end{aligned}"
+  },
+  {
+    "id": "nine-point-circle",
+    "concept": "nine-points-one-half-circumradius",
+    "en": "Nine points on a moving circle",
+    "zh": "哪九个点恰好在同一个圆上？",
+    "descriptionEn": "Take the three side midpoints, the feet of the three altitudes and the midpoints from the orthocenter H to the three vertices. One circle contains all nine. Its center N is halfway from H to the circumcenter O, and its radius is half the circumradius R.",
+    "descriptionZh": "取三边的中点、三条高的垂足，再取垂心 H 到三个顶点的线段中点。这九个点共圆。圆心 N 是垂心 H 与外心 O 的连线中点，半径恰好是外接圆半径 R 的一半。",
+    "readingEn": "The top vertex moves. Cyan dots bisect the sides, gold dots mark the perpendicular feet and green dots lie halfway between the white orthocenter and the vertices. The green circle passes through all three sets.",
+    "readingZh": "上方顶点移动时，观察三种标记。青点平分三边，金点标出垂足，绿点平分从白色垂心到各顶点的线段。绿色圆周同时经过这三组点。",
+    "formula": "N=\\tfrac12(H+O),\\qquad r_9=\\tfrac12R",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Nine-PointCircle.html",
+      "en": "MathWorld · Nine-point circle",
+      "zh": "MathWorld · 九点圆"
+    },
+    "renderer": "nine-point-circle",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "roc-threshold",
+    "concept": "binary-classification-rates-under-a-score-threshold",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "roc-threshold",
+    "en": "How a score threshold traces an ROC curve",
+    "zh": "一个分类阈值怎样画出 ROC 曲线？",
+    "formula": "(x,y)=\\left(\\frac{FP}{N},\\,\\frac{TP}{P}\\right)",
+    "descriptionEn": "Rank four positive and four negative examples by score. Classify scores at least \\(c\\) as positive. Lowering \\(c\\) past a positive example adds one quarter to the true-positive rate. Passing a negative example adds one quarter to the false-positive rate.",
+    "descriptionZh": "把四个正例和四个负例按分数排列，分数达到阈值 \\(c\\) 就预测为正。阈值向下越过一个正例，真正率增加四分之一；越过一个负例，假正率增加四分之一。",
+    "readingEn": "The gold threshold sweeps the scores on the left. Green dots represent actual positives and blue dots actual negatives. Larger dots pass the threshold. The gold point on the right moves up for a true positive and right for a false positive.",
+    "readingZh": "左侧金线扫过分数，绿色和蓝色分别表示实际正例和负例，较大的点达到阈值。右侧金点在计入真正例时向上一步，在计入假正例时向右一步。",
+    "source": {
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_curve.html",
+      "en": "scikit-learn · ROC curve",
+      "zh": "scikit-learn · ROC 曲线"
+    }
+  },
+  {
+    "id": "rayleigh-range",
+    "concept": "rayleigh-quotient-extremal-eigendirections",
+    "en": "Reading eigenvalue bounds from a rotating direction",
+    "zh": "一个方向怎样读出特征值的范围？",
+    "descriptionEn": "For the diagonal matrix with entries 1 and 3, the Rayleigh quotient along a unit vector is a weighted average of the two eigenvalues. The squared coordinates supply the weights and add to one. The horizontal and vertical directions attain the two extremes.",
+    "descriptionZh": "取对角元为 1 和 3 的矩阵。沿单位向量计算瑞利商，结果是两个特征值的加权平均：两个坐标的平方就是权重，和为 1。转到水平或竖直方向时，一个权重消失，瑞利商恰好取到最小值或最大值。",
+    "formula": "R(u)=\\cos^2\\theta+3\\sin^2\\theta",
+    "readingEn": "The cyan radius sweeps all directions. The gold marker on the scale moves between 1 and 3. Opposite directions give the same reading, so the marker makes two round trips per full turn.",
+    "readingZh": "青色半径扫过各个方向，右侧金点在 1 与 3 之间移动。一对相反方向的读数相同，所以半径转一圈，金点往返两次。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/RayleighQuotient.html",
+      "en": "MathWorld · Rayleigh quotient",
+      "zh": "MathWorld · 瑞利商"
+    },
+    "renderer": "rayleigh-range",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "necklace-orbits",
+    "concept": "burnside-fixed-rotations-necklace",
+    "en": "How many two-color necklaces have four beads?",
+    "zh": "四颗珠子用两种颜色，能串出几种项链？",
+    "descriptionEn": "Treat rotations of a four-bead ring as equivalent. Among the 16 labeled colorings, identity fixes all 16, a quarter turn fixes the two monochrome rings, and a half turn fixes four. The three-quarter turn fixes two as well. Burnside’s lemma counts the rotation classes by averaging these four fixed-coloring counts.",
+    "descriptionZh": "把旋转能重合的四珠项链归为一类。若先标记四个位置，有 16 种着色。保持原位时 16 种都不变。转四分之一圈时只有两种纯色不变。转半圈时有四种不变。转四分之三圈又只有两种。按伯恩赛德引理，把这四个计数取平均，就得到旋转等价类的个数。",
+    "formula": "N=\\frac{16+2+4+2}{4}=6",
+    "readingEn": "The six rings each represent one rotation class. As they turn together, compare the ring with two adjacent gold beads to the ring with alternating colors. Their color counts agree, but no rotation aligns them.",
+    "readingZh": "六个小环各代表一种旋转等价类。比较两颗金珠相邻的小环与金青相间的小环，无论怎样旋转，都无法让两种排列完全重合。",
+    "source": {
+      "en": "Wolfram MathWorld · Cauchy–Frobenius lemma",
+      "zh": "Wolfram MathWorld · 轨道计数引理",
+      "url": "https://mathworld.wolfram.com/Cauchy-FrobeniusLemma.html"
+    },
+    "renderer": "necklace-orbits",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "rectangle-flag",
+    "concept": "rectangle-opposite-squared-distance-sums",
+    "en": "Two equal sums inside a rectangle",
+    "zh": "长方形里两组相等的距离平方和",
+    "descriptionEn": "Connect an arbitrary point P to all four corners of a rectangle ABCD in cyclic order. Each squared distance is the sum of a horizontal and a vertical squared displacement. Each opposite-corner pair contributes exactly the same four squared terms.",
+    "descriptionZh": "把平面内一点 P 与长方形的四个顶点相连，顶点沿边依次记作 A、B、C、D。按勾股定理，每段距离的平方都能拆成水平、竖直两个分量的平方。各取一对相对的顶点，展开后出现的四项恰好相同。",
+    "readingEn": "The moving white point divides the rectangle horizontally and vertically. Green segments reach one opposite pair and gold segments reach the other. The readouts add the squared lengths in each color.",
+    "readingZh": "白点随两条浅色分割线在长方形内移动。绿色线段连着一对对角顶点，金色线段连着另一对。右侧分别将同色线段的长度平方相加，比较两组读数。",
+    "formula": "PA^2+PC^2=PB^2+PD^2",
+    "source": {
+      "url": "https://leanprover-community.github.io/mathlib4_docs/Mathlib/Geometry/Euclidean/BritishFlag.html",
+      "en": "Mathlib · British flag theorem",
+      "zh": "Mathlib · 英国国旗定理"
+    },
+    "renderer": "rectangle-flag",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "simpson-reversal",
+    "concept": "pooled-success-rate-reversal-by-group-weights",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "simpson-reversal",
+    "en": "Winning in both groups and losing overall",
+    "zh": "两组中都领先，总体为何会落后？",
+    "formula": "r=w r_{\\mathrm I}+(1-w)r_{\\mathrm{II}}",
+    "descriptionEn": "In group I the success rates for A and B are 90% and 80%. In group II they are 40% and 30%. The pooled rate weights groups by their size within each strategy. If A mostly encounters the harder group while B mostly encounters the easier one, their overall ordering reverses.",
+    "descriptionZh": "第一组中 A 和 B 的成功率分别为 90% 和 80%，第二组为 40% 和 30%。计算各自的总体成功率时，要按该方案内两组的人数占比加权。如果 A 多遇到困难的第二组、B 多遇到容易的第一组，总体排名就会反转。",
+    "readingEn": "The first two pairs of bars keep their group rates fixed. Green denotes A and gold B. Their shares in group I move from one half toward one tenth and nine tenths respectively. The rightmost pair compares the pooled results.",
+    "readingZh": "前两对柱子保持各组的成功率不动，绿色代表 A，金色代表 B。A 和 B 中属于第一组的比例都从一半出发，分别移向十分之一和十分之九，最右一对柱子给出总体结果。",
+    "source": {
+      "url": "https://plato.stanford.edu/entries/paradox-simpson/",
+      "en": "Stanford Encyclopedia of Philosophy · Simpson’s paradox",
+      "zh": "斯坦福哲学百科全书 · 辛普森悖论"
+    }
+  },
+  {
+    "id": "conditioning-gain",
+    "concept": "relative-sensitivity-of-a-linear-system",
+    "en": "When a small measurement error grows",
+    "zh": "同样的输入误差，为什么解会偏得更远？",
+    "descriptionEn": "Solve a diagonal system with right-hand side (1, 0). Adding 0.12 to the second measurement shifts the second component of the solution by \\(0.12/\\varepsilon\\). For positive \\(\\varepsilon\\le1\\), this choice attains the worst-case relative amplification in the Euclidean norm.",
+    "descriptionZh": "解一个对角方程组，右端取 (1, 0)。第二个观测值增加 0.12，解的第二个分量就增加 \\(0.12/\\varepsilon\\)。当 \\(0<\\varepsilon\\le1\\) 时，这组输入和扰动恰好达到了二范数条件数给出的相对误差放大上限。",
+    "formula": "A=\\mathrm{diag}(1,\\varepsilon),\\quad\\kappa_2(A)=1/\\varepsilon",
+    "compactFormula": "\\begin{aligned}A&=\\mathrm{diag}(1,\\varepsilon)\\\\\\kappa_2(A)&=1/\\varepsilon\\end{aligned}",
+    "readingEn": "Both bars share a baseline and scale. The cyan bar holds the input error fixed. As the small diagonal entry decreases, the green bar rises and the displayed condition number grows.",
+    "readingZh": "两个竖条共用基线和刻度。青条代表固定的输入误差；较小的对角元越接近零，代表解误差的绿条就越高，上方显示的条件数也越大。",
+    "source": {
+      "url": "https://fncbook.com/julia/condition-number/",
+      "en": "Driscoll & Braun · Conditioning of linear systems",
+      "zh": "Driscoll 与 Braun · 线性方程组的条件数"
+    },
+    "renderer": "conditioning-gain",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "hanoi-recurrence",
+    "concept": "hanoi-optimal-recursive-transfer",
+    "en": "What forces the seven moves in the Tower of Hanoi?",
+    "zh": "三层汉诺塔为何至少要走七步？",
+    "descriptionEn": "To move the largest disk directly to the target peg, all \\(n-1\\) smaller disks must first occupy the spare peg. After the large disk moves, the smaller stack must be moved onto it. These two smaller transfers are unavoidable in an optimal solution. The same reasoning applies at each smaller size.",
+    "descriptionZh": "要把最大圆盘直接移到目标柱，必须先把上方的 \\(n-1\\) 个圆盘全部移到备用柱。最大盘移好后，还要把那一叠小盘搬到它上面。最短走法包含这两次小规模搬运，中间只需移动一次最大盘。",
+    "formula": "T_n=2T_{n-1}+1=2^n-1",
+    "readingEn": "Watch the three disks transfer from left to right. On move four, the largest disk can finally cross. Moves one through three clear its way, and moves five through seven rebuild the stack.",
+    "readingZh": "三层圆盘从左柱移到右柱。前三步为最大盘让路，第四步它终于可以直接跨过去，后三步再把两只小盘依次叠到它上面。",
+    "source": {
+      "en": "Wolfram MathWorld · Tower of Hanoi",
+      "zh": "Wolfram MathWorld · 汉诺塔",
+      "url": "https://mathworld.wolfram.com/TowerofHanoi.html"
+    },
+    "renderer": "hanoi-recurrence",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "arbelos-area",
+    "concept": "arbelos-area-equal-altitude-disk",
+    "en": "A disk with the area between three semicircles",
+    "zh": "三个半圆之间的面积，等于哪个圆的面积？",
+    "descriptionEn": "Split a diameter into lengths a and b and draw three semicircles on the same side. Subtracting the two small semicircle areas from the large one leaves \\(\\pi ab/4\\). The perpendicular height h from the split to the outer arc satisfies \\(h^2=ab\\), so a disk of diameter h has exactly the remaining area.",
+    "descriptionZh": "把一条直径分成长为 a、b 的两段，在同侧分别以整条直径和两个小段为直径作半圆。大半圆扣去两个小半圆，余下面积为 \\(\\pi ab/4\\)。分割点到大圆弧的垂直高度 h 满足 \\(h^2=ab\\)，因此以 h 为直径的圆恰好与剩余部分等面积。",
+    "readingEn": "The notch slides along the baseline. The green region lies between the three arcs. Copy its gold vertical segment to the disk on the right as a diameter and compare how the two regions grow and shrink.",
+    "readingZh": "分割点沿底边滑动，三条圆弧之间围出绿色区域。把分割点处的金色竖线平移到右侧，用作青色圆的直径。两块图形形状不同，面积却同步变化。",
+    "formula": "A=\\frac{\\pi ab}{4}=\\pi\\!\\left(\\frac h2\\right)^2",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Arbelos.html",
+      "en": "MathWorld · Arbelos",
+      "zh": "MathWorld · 阿基米德鞋刀形"
+    },
+    "renderer": "arbelos-area",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "hypergeometric-draw",
+    "concept": "without-replacement-marked-count",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "hypergeometric-draw",
+    "en": "Counting marked objects without replacement",
+    "zh": "不放回地抽四个球，能抽中几个金球？",
+    "formula": "P(X=k)=\\frac{\\binom{4}{k}\\binom{6}{4-k}}{\\binom{10}{4}}",
+    "descriptionEn": "An urn holds four gold balls and six blue ones. Draw four uniformly without replacement. To get exactly \\(k\\) gold balls, choose \\(k\\) from the four gold and the remaining balls from the six blue. Divide this count by all equally likely four-ball selections.",
+    "descriptionZh": "袋中有四个金球、六个蓝球，等概率不放回地抽出四个。恰好抽到 \\(k\\) 个金球时，要从四个金球中挑出 \\(k\\) 个，再从六个蓝球中补齐。把符合条件的组合数除以所有四球组合数，就得到概率。",
+    "readingEn": "The left panel shows the complete urn. The five bars on the right are the probabilities of zero through four gold balls in a draw. The moving cursor picks out one of those counts and displays its probability.",
+    "readingZh": "左边画出袋中全部十个球。右边五根柱子依次表示抽中零至四个金球的概率。游标依次选中五种可能的个数，下方显示对应概率。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/HypergeometricDistribution.html",
+      "en": "MathWorld · Hypergeometric distribution",
+      "zh": "MathWorld · 超几何分布"
+    },
+    "compactFormula": "P(X=k)=\\frac{\\binom4k\\binom6{4-k}}{\\binom{10}4}"
+  },
+  {
+    "id": "norm-balls",
+    "concept": "directional-radii-of-unit-norm-balls",
+    "en": "Three meanings of one unit of distance",
+    "zh": "同样走一个单位，能到达哪里？",
+    "descriptionEn": "Measure a displacement by adding the absolute coordinate changes, by its straight-line length, or by its largest coordinate change. Setting each of these three distances to one gives a diamond, a circle, and a square. They touch on the axes and separate along a diagonal.",
+    "descriptionZh": "把横向和纵向的路程相加、量起终点间的直线距离、只取两个坐标改变量中较大的一个，这三种量法分别对应一范数、二范数和无穷范数。离原点恰好一个单位的点分别围成菱形、圆和正方形。",
+    "formula": "\\|u\\|_1=|x|+|y|,\\quad \\|u\\|_\\infty=\\max(|x|,|y|)",
+    "compactFormula": "\\begin{aligned}\\|u\\|_1&=|x|+|y|\\\\\\|u\\|_\\infty&=\\max(|x|,|y|)\\end{aligned}",
+    "readingEn": "Follow the three points on the rotating ray. They coincide each time it meets an axis. At a diagonal the point on the gold square is twice as far from the origin as the point on the green diamond.",
+    "readingZh": "转动射线上的三个点，分别标出与三条边界的交点。沿坐标轴时三点重合，沿对角线时金色方框上的点到原点的距离恰好是绿色菱形上那个点的两倍。",
+    "source": {
+      "url": "https://fncbook.com/norms/",
+      "en": "Driscoll & Braun · Vector and matrix norms",
+      "zh": "Driscoll 与 Braun · 向量范数和矩阵范数"
+    },
+    "renderer": "norm-balls",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "josephus-halving",
+    "concept": "josephus-step-two-survivor",
+    "en": "Which counter stays in the circle?",
+    "zh": "隔一个取走一个，哪枚筹码会留下？",
+    "descriptionEn": "Number the counters clockwise from 1, count 1 on the first counter, and remove every second remaining counter. On an even circle the first pass removes all even labels, leaving the same problem on the odd labels. The resulting recurrence gives survivor \\(2r+1\\) when \\(n=2^m+r\\) with \\(0\\le r<2^m\\).",
+    "descriptionZh": "从 1 起顺时针给筹码编号，在 1 号上报一，每数到二就移走当下的筹码。若总数为偶数，第一轮恰好移走全部偶数号，给余下的奇数号重新编号，便得到规模减半的问题。递推可得，若 \\(n=2^m+r\\) 且 \\(0\\le r<2^m\\)，最后留下的是 \\(2r+1\\) 号。",
+    "formula": "n=11=8+3,\\qquad J(11)=7",
+    "readingEn": "Start at the top of the ring. The gold outline selects counters in elimination order, and removed labels fade. When only one remains, the outline identifies counter 7.",
+    "readingZh": "从圆环顶端的 1 号开始。金圈依次选中要移走的筹码，先前移走的号码随之变淡。最后只剩一枚时，金圈落在 7 号。",
+    "source": {
+      "en": "Wolfram MathWorld · Josephus problem",
+      "zh": "Wolfram MathWorld · 约瑟夫问题",
+      "url": "https://mathworld.wolfram.com/JosephusProblem.html"
+    },
+    "renderer": "josephus-halving",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "reuleaux-width",
+    "concept": "reuleaux-support-line-distance-invariant",
+    "en": "A rounded triangle of constant width",
+    "zh": "三角形的轮廓也能处处等宽吗？",
+    "descriptionEn": "Start with an equilateral triangle of side s. From each corner draw the radius-s arc joining the other two. A pair of parallel supporting lines touches opposite sides of this curved shape. In each orientation one contact can be chosen at a corner and the other on an arc centered there, so the gap is s.",
+    "descriptionZh": "给定边长为 s 的正三角形，以每个顶点为圆心、以 s 为半径作弧，连接另外两个顶点。用一对平行直线从两侧恰好夹住这个弧边三角形。无论朝哪个方向夹，一侧可取一个顶点为接触点，另一侧的接触点就在以它为圆心的弧上，间距恰等于 s。",
+    "readingEn": "The green outline stays fixed while two cyan support lines rotate. Gold dots mark opposite contacts. Their connecting segment is perpendicular to the supports and retains its length as it switches from one corner to the next.",
+    "readingZh": "绿色轮廓静止，两条青色夹线绕它转动。金点是一对接触点，金线段垂直于两条夹线。负责支撑的顶点会换，金线段的长度始终不变。",
+    "formula": "w(\\theta)=s\\qquad(0\\leq\\theta<\\pi)",
+    "source": {
+      "url": "https://mathworld.wolfram.com/ReuleauxTriangle.html",
+      "en": "MathWorld · Reuleaux triangle",
+      "zh": "MathWorld · 勒洛三角形"
+    },
+    "renderer": "reuleaux-width",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "negative-binomial-wait",
+    "concept": "trial-number-of-third-bernoulli-success",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "negative-binomial-wait",
+    "en": "Which trial delivers the third success?",
+    "zh": "第几次试验才会迎来第三次成功？",
+    "formula": "P(T=t)=\\binom{t-1}{2}p^3(1-p)^{t-3}",
+    "descriptionEn": "In independent trials with success probability \\(p\\), the third success arrives at trial \\(t\\) exactly when the first \\(t-1\\) trials contain two successes and trial \\(t\\) succeeds. The expected waiting time is three times the mean wait for one success.",
+    "descriptionZh": "每次试验独立，成功概率为 \\(p\\)。第三次成功恰好落在第 \\(t\\) 次，意味着前 \\(t-1\\) 次中恰好成功两次，最后一次又成功。平均等待次数等于等待一次成功的平均次数的三倍。",
+    "readingEn": "Bars show arrival probabilities from trials 3 through 15. The distribution continues to the right. As \\(p\\) rises the bars shift toward earlier trials and the green mean marker moves toward 3.",
+    "readingZh": "柱子显示第三次成功落在第 3 至第 15 次的概率，更晚的情况延伸到画外。\\(p\\) 上升时，概率向较早的试验次数集中，表示均值的绿线也向 3 靠近。",
+    "source": {
+      "url": "https://www.randomservices.org/random/bernoulli/NegativeBinomial.html",
+      "en": "Random Services · Negative binomial distribution",
+      "zh": "Random Services · 负二项分布"
+    }
+  },
+  {
+    "id": "soft-threshold",
+    "concept": "absolute-value-penalty-soft-thresholding",
+    "en": "Why a penalty sets small coefficients exactly to zero",
+    "zh": "一项惩罚怎样把小系数直接压到零？",
+    "descriptionEn": "Balance the squared distance to an observation against a charge proportional to the magnitude of the estimate. For the objective \\((z-x)^2/2+\\lambda|z|\\), the minimizing estimate moves toward zero by the threshold amount. It stops at zero whenever the observation lies within the threshold.",
+    "descriptionZh": "拟合读数时，一方面希望估计值接近观测，另一方面要按估计值的绝对值付出代价。把两项写成 \\((z-x)^2/2+\\lambda|z|\\)。求最小值时，大读数向零缩短一个阈值，小于或等于阈值的绝对读数则直接归零。",
+    "formula": "S_\\lambda(x)=\\operatorname{sgn}(x)\\max(|x|-\\lambda,0)",
+    "readingEn": "The cyan point gives the input on the horizontal axis. Its gold output follows the green graph. Watch the input keep moving while the output height stays at zero across the flat middle section.",
+    "readingZh": "青点标出横轴上的输入，金点在绿线上给出对应输出。青点穿过中间那段区间时仍在移动，金点的高度却一直为零。",
+    "source": {
+      "url": "https://web.stanford.edu/~boyd/papers/pdf/prox_algs.pdf#page=70",
+      "en": "Parikh & Boyd · Proximal Algorithms, §6.5.2",
+      "zh": "Parikh 与 Boyd · 近端算法，第 6.5.2 节"
+    },
+    "renderer": "soft-threshold",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "prime-sieve",
+    "concept": "eratosthenes-least-prime-factor",
+    "en": "Why can a prime sieve start crossing at the square?",
+    "zh": "筛去合数，为什么可以从质数的平方开始？",
+    "descriptionEn": "When the sieve reaches a prime \\(p\\), every smaller multiple \\(kp\\) with \\(1<k<p\\) already has a smaller prime factor. New crossings can therefore start at \\(p^2\\). Every composite up to \\(N\\) has a prime factor at most \\(\\sqrt N\\), which sets the stopping point.",
+    "descriptionZh": "筛到质数 \\(p\\) 时，凡是 \\(kp\\) 且 \\(1<k<p\\) 的倍数，都带有比 \\(p\\) 更小的质因子，早已被划去。因此新一轮从 \\(p^2\\) 开始。每个不超过 \\(N\\) 的合数至少有一个质因子不超过 \\(\\sqrt N\\)，这就确定了何时可以停手。",
+    "formula": "n=ab,\\ 1<a\\le b\\ \\Longrightarrow\\ a\\le\\sqrt n",
+    "readingEn": "In the table through 30, gold travels from the active prime to the next previously unmarked multiple. Faded entries have been crossed off. The only sieving primes needed here are 2, 3 and 5.",
+    "readingZh": "在截至 30 的数表中，金点从当前质数移向下一个尚未标出的倍数。已经划去的数会变淡。这里只用到 2、3 和 5 三轮筛选。",
+    "source": {
+      "en": "Wolfram MathWorld · Sieve of Eratosthenes",
+      "zh": "Wolfram MathWorld · 埃拉托色尼筛法",
+      "url": "https://mathworld.wolfram.com/SieveofEratosthenes.html"
+    },
+    "renderer": "prime-sieve",
+    "reviewedOn": "2026-12-11",
+    "status": "ready",
+    "compactFormula": "\\begin{aligned}n&=ab,\\quad1<a\\le b\\\\a&\\le\\sqrt n\\end{aligned}"
+  },
+  {
+    "id": "chord-sagitta",
+    "concept": "circle-minor-arc-chord-height",
+    "en": "How high does an arc rise above its chord?",
+    "zh": "圆弧比弦高出多少？",
+    "descriptionEn": "A chord of length c cuts off a minor arc in a circle of radius R. Its perpendicular bisector passes through the center and the arc midpoint. The half-chord and the distance from the center to the chord form the two legs of a right triangle with hypotenuse R. Subtract that distance from R to get the rise h.",
+    "descriptionZh": "在半径为 R 的圆内，一条长度为 c 的弦截出一段劣弧。弦的中垂线同时经过圆心和弧中点。半弦与圆心到弦的距离构成直角三角形的两条直角边，斜边就是半径。用半径减去圆心到弦的距离，得到弓高 h。",
+    "readingEn": "The cyan chord widens and narrows. The short gold segment measures the rise from its midpoint to the arc. The faint triangle connects the center to one chord endpoint and the midpoint.",
+    "readingZh": "青色弦在伸缩，短金线段量出弦中点到弧中点的高度。浅色直角三角形由圆心、弦中点和弦的一端围成，右侧数字给出弦长和弓高。",
+    "formula": "h=R-\\sqrt{R^2-(c/2)^2}",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Sagitta.html",
+      "en": "MathWorld · Sagitta",
+      "zh": "MathWorld · 弓高"
+    },
+    "renderer": "chord-sagitta",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "coupon-collector",
+    "concept": "expected-wait-by-number-of-missing-types",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "coupon-collector",
+    "en": "Why does the last collectible take so long?",
+    "zh": "为什么最后一种往往等得最久？",
+    "formula": "E[T]=\\sum_{k=0}^{n-1}\\frac{n}{n-k}",
+    "descriptionEn": "Draw independently from \\(n\\) equally likely collectible types. After seeing \\(k\\) kinds, the next draw is new with probability \\((n-k)/n\\). The mean wait for the next new kind is its reciprocal. Add the waits for all stages to get the mean completion time.",
+    "descriptionZh": "每次从 \\(n\\) 种等可能的款式中独立抽取一件。已收集 \\(k\\) 种时，下次抽到新品的概率是 \\((n-k)/n\\)，其倒数就是等到下一种新品的平均抽数。把各阶段的平均抽数相加，就得到集齐所需的平均抽数。",
+    "readingEn": "Six blocks run from the first new type to the last. Their widths are proportional to the mean stage waits and their heights show those same waits. The green line crosses the last block for six times as long as it crosses the first.",
+    "readingZh": "六块区域依次代表收集第一种到第六种新品。每块的宽和高都正比于该阶段的平均抽数。绿线扫过最后一块所需的时间是第一块的六倍。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/CouponCollectorsProblem.html",
+      "en": "MathWorld · Coupon collector’s problem",
+      "zh": "MathWorld · 集齐问题"
+    }
+  },
+  {
+    "id": "harmonic-orthogonality",
+    "concept": "distinct-sine-modes-zero-integrated-product",
+    "en": "When two vibrations cancel in an inner product",
+    "zh": "两种振动的内积为什么等于零？",
+    "descriptionEn": "Multiply two sine waves point by point, one completing one cycle while the other completes two. The integral of that product measures their overlap. Over one full period, opposite-signed regions have exactly equal areas, making the two modes orthogonal.",
+    "descriptionZh": "把一个周期内振动一次和振动两次的两条正弦波逐点相乘，再求乘积的积分，就能量出这两个模式的内积。图上有的区间贡献正面积，有的贡献负面积。走完一个周期，两种贡献恰好抵消。",
+    "formula": "\\int_0^{2\\pi}\\sin t\\,\\sin(2t)\\,dt=0",
+    "readingEn": "The curve shows the product, with its sign encoded by position above or below the baseline. Follow the dot as the shaded interval grows. The running integral below returns to zero at the right endpoint.",
+    "readingZh": "曲线的高度就是两个瞬时振幅的乘积。在横轴上方时累积绿色面积，在下方时扣除青色面积。金点扫到最右端，底部的累计积分回到零。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/FourierSeries.html",
+      "en": "MathWorld · Fourier series and orthogonality",
+      "zh": "MathWorld · 傅里叶级数与正交性"
+    },
+    "renderer": "harmonic-orthogonality",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "chinese-remainders",
+    "concept": "coprime-remainder-pair-bijection",
+    "en": "Two remainders locate one integer in fifteen",
+    "zh": "两个余数能锁定哪个数？",
+    "descriptionEn": "Arrange 0 through 14 by their remainders modulo 5 and 3. If two numbers shared both remainders, their difference would be divisible by both coprime moduli and hence by 15. The 15 numbers therefore fill the 15 possible pairs exactly once. Write the remainders modulo 5 and 3 as \\(a\\) and \\(b\\), respectively.",
+    "descriptionZh": "把 0 到 14 按除以 5 和 3 的余数排成一张表。若两个数的两个余数都相同，它们的差就同时是 5 和 3 的倍数。这两个模数互质，因此差也是 15 的倍数。在这十五个连续整数中，每对余数便恰好对应一个数。",
+    "formula": "x\\equiv 6a+10b\\pmod{15}",
+    "readingEn": "Columns run through the residues modulo 5 from left to right. Rows run through the residues modulo 3 from top to bottom. The ring visits the numbers in order. Its coordinates are the pair shown underneath, with column first.",
+    "readingZh": "从左到右五列对应除以 5 的余数，从上到下三行对应除以 3 的余数，均由零起数。金圈依数字顺序逐格指认。下方的数对依次给出列余数和行余数，也就是公式中的 a、b。",
+    "source": {
+      "en": "Wolfram MathWorld · Chinese remainder theorem",
+      "zh": "Wolfram MathWorld · 中国剩余定理",
+      "url": "https://mathworld.wolfram.com/ChineseRemainderTheorem.html"
+    },
+    "renderer": "chinese-remainders",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "astroid-envelope",
+    "concept": "fixed-length-sliding-ladder-envelope",
+    "en": "The curve grazed by a sliding ladder",
+    "zh": "梯子滑过时，哪条曲线始终与它相切？",
+    "descriptionEn": "Let the ends of a rigid segment of length L slide on perpendicular axes. When its intercepts are \\(L\\cos t\\) and \\(L\\sin t\\), the point with coordinates \\(L\\cos^3t\\) and \\(L\\sin^3t\\) lies on the segment and has a trajectory tangent to it. In the first quadrant the contact traces one branch of an astroid.",
+    "descriptionZh": "把长度为 L 的梯子两端分别放在水平轴与竖直轴上滑动。两端截距分别为 \\(L\\cos t\\) 和 \\(L\\sin t\\) 时，坐标为 \\(L\\cos^3t\\)、\\(L\\sin^3t\\) 的点恰落在梯子上，它的运动方向也与梯子平行。这个切点在第一象限描出星形线的一段。",
+    "readingEn": "Faint segments retain a few ladder positions. The gold segment is the current ladder. Its white contact moves along the green envelope, approaching the wall or floor as the ladder becomes steeper or flatter.",
+    "readingZh": "浅色线段留下梯子的若干位置，金色线段是当下的梯子。白色切点沿绿色包络线移动，梯子逐渐竖起或放平时，切点就向墙或地面靠近。",
+    "formula": "x^{2/3}+y^{2/3}=L^{2/3}",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Astroid.html",
+      "en": "MathWorld · Astroid",
+      "zh": "MathWorld · 星形线"
+    },
+    "renderer": "astroid-envelope",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "monty-hall-switch",
+    "concept": "switch-wins-exactly-when-first-door-misses",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "monty-hall-switch",
+    "en": "Why switching doors wins twice as often",
+    "zh": "为什么换门获胜的概率是坚持原选的两倍？",
+    "formula": "P(\\mathrm{switch\\ wins})=1-\\tfrac13=\\tfrac23",
+    "descriptionEn": "A prize is equally likely behind any of three doors. Pick door 1. The host knows where the prize is, always opens another empty door and always offers a switch. Switching wins precisely when the first choice missed, which happens in two of the three possible prize positions.",
+    "descriptionZh": "奖品等可能藏在三扇门后。先选 1 号门，知道答案的主持人每次都会打开另一扇空门，并给你换门的机会。只要初选落空，剩下那扇未打开的门就有奖。因此三个等可能的藏奖位置中有两个能靠换门获胜。",
+    "readingEn": "Each row is one prize position, shown by a gold dot. A slash marks the door opened by the host. The green underline marks the switch. If both other doors are empty, the drawing opens the lower-numbered door. The moving green marker visits the three rows in turn.",
+    "readingZh": "每一行代表一种藏奖位置，金点标出奖品。斜线标出主持人打开的门，绿下划线标出换过去的门。若两扇备选门都空着，图中打开编号较小的一扇。左侧绿点依次指向三种情形。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/MontyHallProblem.html",
+      "en": "MathWorld · Monty Hall problem",
+      "zh": "MathWorld · 三门问题"
+    },
+    "compactFormula": "P_{\\mathrm{switch}}=1-1/3=2/3"
+  },
+  {
+    "id": "signal-shift",
+    "concept": "time-shift-and-fourier-coefficient-phase",
+    "en": "A delay rotates the Fourier coefficient",
+    "zh": "波形晚到一些，频谱怎样变化？",
+    "descriptionEn": "Delay a periodic signal of period one by a fraction of a cycle. In its Fourier series, each coefficient picks up a phase proportional to its frequency and the delay. The multiplying factor has modulus one, so the magnitude of every coefficient stays fixed.",
+    "descriptionZh": "一个周期为 1 的信号整体延迟一段时间后，每个傅里叶系数的相位都要减去一项，大小正比于频率和延迟量。乘上的复数模长为 1，因此各频率分量的幅度都保持原值。",
+    "formula": "c_k(\\tau)=c_k(0)e^{-2\\pi i k\\tau}",
+    "readingEn": "On the left a cosine peak slides across the original pale wave. On the right the normalized first coefficient rotates clockwise around a circle. A delay of half a period puts its tip on the opposite side.",
+    "readingZh": "左边的绿色余弦波沿浅色原波形向右移。右边将第一频率分量的复系数归一化，画出它在单位圆上的位置。延迟半个周期，青点恰好转到圆的另一侧。",
+    "source": {
+      "url": "https://www.dsprelated.com/freebooks/mdft/Shift_Theorem.html",
+      "en": "Julius O. Smith · Fourier shift theorem",
+      "zh": "Julius O. Smith · 傅里叶平移定理"
+    },
+    "renderer": "signal-shift",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "divisor-lattice",
+    "concept": "prime-exponent-box-divisor-count",
+    "en": "Why does 72 have twelve positive divisors?",
+    "zh": "72 为什么恰有十二个正因数？",
+    "descriptionEn": "A divisor of \\(72=2^3\\,3^2\\) chooses an exponent of 2 from 0 through 3 and an exponent of 3 from 0 through 2. Unique prime factorization makes the choices independent and their products distinct, giving four columns times three rows.",
+    "descriptionZh": "要构造 \\(72=2^3\\,3^2\\) 的一个正因数，先从 0 到 3 中选 2 的指数，再从 0 到 2 中选 3 的指数。由质因数分解的唯一性，每种搭配都给出不同的因数，所有因数也都能这样得到。",
+    "formula": "\\tau(72)=(3+1)(2+1)=12",
+    "readingEn": "The bottom-left vertex is 1. One horizontal step right doubles the value, and one vertical step up triples it. The gold point snakes through all twelve vertices and then returns along the same route.",
+    "readingZh": "从左下角的 1 出发，向右一格就乘 2，向上一格就乘 3。金点逐行走遍十二个点，再沿原路返回，各个节点的数字就是 72 的全部正因数。",
+    "source": {
+      "en": "Wolfram MathWorld · Divisor function",
+      "zh": "Wolfram MathWorld · 因数函数",
+      "url": "https://mathworld.wolfram.com/DivisorFunction.html"
+    },
+    "renderer": "divisor-lattice",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "ellipse-reflection",
+    "concept": "ellipse-normal-reflects-one-focus-to-other",
+    "en": "Why an elliptical mirror aims at the other focus",
+    "zh": "椭圆镜为什么把光送到另一个焦点？",
+    "descriptionEn": "On an ellipse the total distance to the two foci is constant. Its gradient is the sum of the two unit directions from those foci and points along the normal. The normal therefore bisects their angle. Reflection reverses the incoming normal component while keeping the tangent component, directing the ray toward the other focus.",
+    "descriptionZh": "沿椭圆移动，到两焦点的距离之和不变。这个距离和的梯度等于两个从焦点指向动点的单位向量之和，因此沿法线平分两者的夹角。光线反射时法向分量反向，切向分量保留，恰好转向另一个焦点。",
+    "readingEn": "Follow the gold segment from the left focus to the green point and the cyan segment back to the right focus. The short green line is the normal at the mirror. Moving the point changes the reflection site but preserves the equal-angle condition.",
+    "readingZh": "从左侧焦点沿金线到达绿色反射点，再沿青线到达右侧焦点。短绿线是镜面在该点的法线。反射点沿镜面移动，入射角和反射角依然相等。",
+    "formula": "\\theta_{\\rm in}=\\theta_{\\rm out}",
+    "source": {
+      "url": "https://mathworld.wolfram.com/ReflectionProperty.html",
+      "en": "MathWorld · Reflection property",
+      "zh": "MathWorld · 圆锥曲线的反射性质"
+    },
+    "renderer": "ellipse-reflection",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "system-reliability",
+    "concept": "independent-series-and-parallel-survival",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "system-reliability",
+    "en": "What does one redundant component buy?",
+    "zh": "多一条备用通路，可靠度会变多少？",
+    "formula": "R_s=r^2,\\qquad R_p=1-(1-r)^2",
+    "descriptionEn": "Suppose two components survive a given interval independently, each with probability \\(r\\). A series system needs both to survive, so multiply the survival probabilities. A parallel system fails only when both fail, so subtract the product of the failure probabilities from one.",
+    "descriptionZh": "设两个部件在给定时段内独立工作，每个部件完好的概率都是 \\(r\\)。串联系统需要两者都完好，可靠度等于两个完好概率的乘积。并联系统只有在两者都失效时才停机，所以要从一中减去两个失效概率的乘积。",
+    "readingEn": "The two circuits on the left show a single chain and two parallel branches. On the right, the green and blue dots track their reliabilities at the same component reliability, from zero to one.",
+    "readingZh": "左边的两种连接分别只有一条通路和两条并行通路。右边让部件可靠度在零与一之间变化，绿色与蓝色动点分别标出两种连接在同一条件下的系统可靠度。",
+    "source": {
+      "url": "https://www.itl.nist.gov/div898/handbook/apr/section1/apr183.htm",
+      "en": "NIST · Parallel or redundant model",
+      "zh": "NIST · 并联冗余模型"
+    }
+  },
+  {
+    "id": "low-pass-gain",
+    "concept": "sinusoidal-steady-state-of-a-first-order-filter",
+    "en": "How a low-pass filter follows a sine wave",
+    "zh": "低通滤波器能跟上多快的振动？",
+    "descriptionEn": "A first-order filter satisfies \\(\\tau y'+y=x\\). For a sinusoidal input in steady state, its gain is the modulus of the transfer function and its phase lag is the angle \\(\\arctan(\\omega\\tau)\\). At unit normalized frequency the output amplitude is about 71% of the input and lags by one eighth of a cycle.",
+    "descriptionZh": "一阶滤波器满足 \\(\\tau y'+y=x\\)。给它持续输入正弦波，待初始瞬态衰减后，传递函数的模给出振幅比，滞后角为 \\(\\arctan(\\omega\\tau)\\)。当角频率与时间常数的乘积为 1，输出振幅约为输入的 71%，波峰晚到八分之一个周期。",
+    "formula": "H(i\\omega)=\\frac{1}{1+i\\omega\\tau}",
+    "readingEn": "Each frame shows two input periods, allowing different frequencies to share the same horizontal span. Compare the cyan input peaks with the green output peaks as the normalized frequency increases.",
+    "readingZh": "横轴在每一帧都容纳两个输入周期，方便在同一画幅比较不同频率。观察青色输入和绿色输出：频率升高时，绿色波峰变矮，峰位也进一步向右移。",
+    "source": {
+      "url": "https://people.ohio.edu/williams/html/PDF/NotesBook3550.pdf#page=168",
+      "en": "Ohio University · First-order RC filters",
+      "zh": "俄亥俄大学 · 一阶 RC 滤波器"
+    },
+    "renderer": "low-pass-gain",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "digit-sum-nine",
+    "concept": "decimal-place-values-modulo-nine",
+    "en": "Why does the digit sum remember a remainder?",
+    "zh": "各位数字之和为什么记得原数的余数？",
+    "descriptionEn": "Every power of 10 has remainder 1 modulo 9. In a decimal expansion, replacing each place value by 1 therefore leaves the remainder unchanged. For 472, the digits add to 13 and both numbers have remainder 4.",
+    "descriptionZh": "10 除以 9 余 1，它的每个非负整数次幂除以 9 也都余 1。把十进制展开式里的百位、十位、个位权重各换成 1，整个数除以 9 的余数仍然相同。比如 472 的各位相加为 13，两者都余 4。",
+    "formula": "472\\equiv 4+7+2\\equiv4\\pmod9",
+    "readingEn": "Nine points form a clock numbered from 0. Starting at 0, the marker advances four places, then seven, then two. A full turn adds nine and brings it back to the same remainder.",
+    "readingZh": "九个点构成从 0 起数的钟面。金点从 0 向前走四格，再走七格，最后走两格。绕完一周恰好加九，落点仍表示同一个余数。",
+    "source": {
+      "en": "Wolfram MathWorld · Divisibility tests",
+      "zh": "Wolfram MathWorld · 整除判别法",
+      "url": "https://mathworld.wolfram.com/DivisibilityTests.html"
+    },
+    "renderer": "digit-sum-nine",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "agnesi-construction",
+    "concept": "agnesi-curve-circle-tangent-projection",
+    "en": "A bell curve built with a circle and a tangent",
+    "zh": "用一个圆和一条切线画出箕舌线",
+    "descriptionEn": "Place a circle of diameter d above the horizontal axis, touching it at the origin. A line from the origin meets the circle again at Q and the top horizontal tangent at B. Take the horizontal coordinate of B and the height of Q. Varying the line traces the witch of Agnesi, highest above the origin and tending to the baseline in either direction.",
+    "descriptionZh": "把直径为 d 的圆放在横轴上方，使它与横轴相切于原点。过原点作一条直线，再次交圆于 Q，交圆顶的水平切线于 B。取 B 的横坐标和 Q 的纵坐标，便得到箕舌线上的一点。曲线在原点正上方最高，向两侧延伸时逐渐贴近横轴。",
+    "readingEn": "The cyan line meets the upper horizontal line and the circle. Gold guides combine the two intersection coordinates. The gold point runs along the green curve as the cyan line pivots.",
+    "readingZh": "青线转动，分别与上方水平线和圆相交。金色辅助线取出一个交点的横坐标、另一个的纵坐标，交汇处的金点就沿绿色曲线来回移动。",
+    "formula": "y=\\frac{d^3}{x^2+d^2}",
+    "source": {
+      "url": "https://mathworld.wolfram.com/WitchofAgnesi.html",
+      "en": "MathWorld · Witch of Agnesi",
+      "zh": "MathWorld · 阿涅西箕舌线"
+    },
+    "renderer": "agnesi-construction",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "lorenz-gini",
+    "concept": "lorenz-area-and-income-transfers",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "lorenz-gini",
+    "en": "What area does the Gini coefficient measure?",
+    "zh": "基尼系数衡量的是哪块面积？",
+    "formula": "G=1-2\\int_0^1L(u)\\,du",
+    "descriptionEn": "Order households from poorest to richest. The Lorenz curve \\(L(u)\\) gives the share of total income held by the bottom share \\(u\\) of households. Equal incomes give a diagonal. The Gini coefficient is twice the area between that diagonal and the curve.",
+    "descriptionZh": "按收入从低到高排列各户，洛伦兹曲线 \\(L(u)\\) 给出排在最前面、户数占比为 \\(u\\) 的家庭所拥有的收入份额。收入完全相同时，曲线沿对角线延伸。基尼系数等于对角线与曲线之间面积的两倍。",
+    "readingEn": "Five bars begin with two units apiece. A transfer from the first household to the fifth preserves their total of ten. On the right the green curve sags, and the shaded gap records the growing inequality.",
+    "readingZh": "五户起初各有两单位收入。第一户逐渐向第五户转移收入，收入之和始终为十。右边绿色曲线向下弯，阴影面积随分配差距一起增大。",
+    "source": {
+      "url": "https://ourworldindata.org/what-is-the-gini-coefficient",
+      "en": "Our World in Data · Measuring inequality",
+      "zh": "Our World in Data · 衡量不平等"
+    }
+  },
+  {
+    "id": "parseval-energy",
+    "concept": "parseval-mean-square-as-modal-energy",
+    "en": "Two changing notes with a fixed mean square",
+    "zh": "两种谐波此消彼长，什么量保持不变？",
+    "descriptionEn": "Mix two sine waves with amplitudes \\(a\\) and \\(b\\), one at the fundamental frequency and one at twice that frequency. Squaring and averaging over a period removes the cross term. Under the constraint \\(a^2+b^2=1\\), very different waveforms have the same mean square.",
+    "descriptionZh": "用振幅分别为 \\(a,b\\) 的基频与二次谐波合成一个信号。将信号平方并在一个周期上取平均，两谐波正交使交叉项消失。只要 \\(a^2+b^2=1\\)，合成波的形状可以很不相同，均方值却始终为二分之一。",
+    "formula": "\\langle f^2\\rangle=\\tfrac12(a^2+b^2)",
+    "readingEn": "Watch one peak split into two as amplitude passes to the second harmonic. Each color below represents one harmonic’s share of the mean square. The dividing point moves while the combined length stays fixed.",
+    "readingZh": "上方的波形逐渐由单峰变为双峰。下方色条把均方值分给两个谐波，青色对应基频，金色对应二次谐波。分界点在移动，总长始终相同。",
+    "source": {
+      "url": "https://mathworld.wolfram.com/ParsevalsTheorem.html",
+      "en": "MathWorld · Parseval’s theorem",
+      "zh": "MathWorld · 帕塞瓦尔定理"
+    },
+    "renderer": "parseval-energy",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "eulerian-trail",
+    "concept": "euler-trail-odd-degree-endpoints",
+    "en": "When can a graph be drawn in one stroke?",
+    "zh": "一笔画的起点和终点由什么决定？",
+    "descriptionEn": "On an undirected graph, entering and leaving a vertex uses edges in pairs. A trail that uses every edge once and ends somewhere else can therefore have odd degree only at its two endpoints. Conversely, a finite connected graph with exactly two odd-degree vertices has such a trail.",
+    "descriptionZh": "在无向图中，沿边走进一个顶点再离开，会成对地用掉两条边。如果每条边恰走一次，而且起终点不同，那么只有起点和终点的度数为奇数。反过来，有限连通图若恰有两个奇度顶点，也一定有这样的一笔画。",
+    "formula": "\\#\\{v:\\deg(v)\\text{ odd}\\}=2",
+    "readingEn": "The two gold corners each meet three edges. The moving point starts at the left one and ends at the right one. Blue records edges already traversed, including the diagonals across the house. Their crossing is not a vertex.",
+    "readingZh": "下方两枚金色顶点各连着三条边。动点从左下出发，走完八条边后停在右下，经过的边逐渐变青。两条斜线在中途交叉，只有画出圆点的位置才算顶点。",
+    "source": {
+      "en": "Wolfram MathWorld · Eulerian path",
+      "zh": "Wolfram MathWorld · 欧拉迹",
+      "url": "https://mathworld.wolfram.com/EulerianPath.html"
+    },
+    "renderer": "eulerian-trail",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "tractrix-tangent",
+    "concept": "tractrix-constant-tangent-to-asymptote",
+    "en": "The taut string that draws a tractrix",
+    "zh": "拖着一根绷紧的线，会留下什么轨迹？",
+    "descriptionEn": "Move one end of a taut string along a straight line. Suppose the other end moves exactly toward the pulling end at every instant. The tangent to its path then reaches the pulling line after exactly one string length. This constant tangent segment characterizes the tractrix.",
+    "descriptionZh": "沿着直线拉动一根绷紧的定长细线。假设另一端每一瞬间都朝拉线的一端移动，它的瞬时速度就沿着细线。因此从轨迹上该点沿切线走到牵引直线，距离总等于线长。这条轨迹称为曳物线。",
+    "readingEn": "The gold point follows the horizontal pulling line. The green point sits on the tractrix, one string length away. Compare the gold string with the local direction of the green curve as they slide.",
+    "readingZh": "金点沿水平牵引线移动，绿点位于曳物线上，两点相距一个线长。观察金色细线移动时的方向，它始终与绿色轨迹在绿点处的切向一致。",
+    "formula": "|P(t)T(t)|=\\ell",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Tractrix.html",
+      "en": "MathWorld · Tractrix",
+      "zh": "MathWorld · 曳物线"
+    },
+    "renderer": "tractrix-tangent",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "weibull-hazard",
+    "concept": "weibull-shape-and-instantaneous-failure-rate",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "weibull-hazard",
+    "en": "Can survival fall while the failure rate falls too?",
+    "zh": "存活概率和瞬时失效率能同时下降吗？",
+    "formula": "S(t)=e^{-t^k},\\qquad h(t)=kt^{k-1}",
+    "descriptionEn": "For a unit-scale Weibull lifetime the survival curve is \\(S(t)\\). The hazard \\(h(t)\\) is the instantaneous failure rate among units still alive. Survival decreases for every positive shape \\(k\\). The hazard falls for \\(k<1\\), stays constant at 1, and rises for \\(k>1\\).",
+    "descriptionZh": "把威布尔寿命分布的尺度设为一，\\(S(t)\\) 表示活到时刻 \\(t\\) 之后的概率，\\(h(t)\\) 是以当时仍然存活为条件的瞬时失效率。任意正形状参数 \\(k\\) 都使存活概率随时间下降。失效率则随 \\(k\\) 小于、等于或大于一而分别下降、保持不变或上升。",
+    "readingEn": "Read the left survival curves and right hazard curves at the six moving dots, which share one age. Blue uses shape 0.7, gold uses 1 and green uses 1.7. The plots start at a positive age of 0.12.",
+    "readingZh": "同一时刻的六个动点分别落在左边的存活曲线和右边的失效率曲线上。蓝、金、绿三色的形状参数依次为 0.7、1 和 1.7。图从正时刻 0.12 开始。",
+    "source": {
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda3668.htm",
+      "en": "NIST · Weibull distribution",
+      "zh": "NIST · 威布尔分布"
+    }
+  },
+  {
+    "id": "telescoping-sum",
+    "concept": "cancellation-of-consecutive-reciprocals",
+    "en": "An infinite sum with only two surviving terms",
+    "zh": "加到最后，为什么只剩首尾两项？",
+    "descriptionEn": "Split each summand into the difference of consecutive reciprocals. The negative part of one summand cancels the positive part of the next, leaving only the two endpoints. The omitted tail after \\(n\\) terms has length exactly \\(1/(n+1)\\).",
+    "descriptionZh": "把每一项拆成两个相邻倒数的差，上一项减去的数正是下一项要加回的数。中间的量依次抵消，只留下首尾两个端点。取前 \\(n\\) 项后，距离极限 1 还差 \\(1/(n+1)\\)。",
+    "formula": "\\sum_{k=1}^n\\frac{1}{k(k+1)}=1-\\frac1{n+1}",
+    "readingEn": "Each horizontal step spans one difference on the same number line. Thin vertical joins show matching endpoints. The gold bar builds their total length from right to left, reaching each partial sum when a step is complete.",
+    "readingZh": "每一级横线的长度是两个相邻倒数之差，细竖线把对齐的端点连起来。下方金条从右向左逐段累加，每走完一级，就得到对应的部分和。",
+    "source": {
+      "url": "https://openstax.org/books/calculus-volume-2/pages/5-2-infinite-series",
+      "en": "OpenStax · Infinite series",
+      "zh": "OpenStax · 无穷级数"
+    },
+    "renderer": "telescoping-sum",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "odd-cycle-coloring",
+    "concept": "bipartite-odd-cycle-obstruction",
+    "en": "Why does a fifth edge defeat two colors?",
+    "zh": "为什么五边形没法把相邻顶点涂成不同的两色？",
+    "descriptionEn": "Across every edge of a properly two-colored graph the color changes. Following an odd cycle would require a color change after returning to the starting vertex, which is impossible. A graph admits such a coloring exactly when it contains no odd cycle.",
+    "descriptionZh": "要用两种颜色给相邻顶点涂上不同颜色，每跨过一条边就要换色。沿奇数条边绕回起点，颜色会被迫同出发时相反，从而产生矛盾。图能够这样二染色，当且仅当图中没有奇环。",
+    "formula": "\\chi(C_4)=2,\\qquad\\chi(C_5)=3",
+    "readingEn": "Both circuits begin at their top vertex. Watch the moving dots traverse alternating colors. On the pentagon the final gold edge joins two green vertices, showing exactly where a third color is needed.",
+    "readingZh": "从两个环的顶点开始，顺时针查看交替出现的两色。五边形最后那条金色边连起了两个绿色顶点，第三种颜色正是在这里派上用场。",
+    "source": {
+      "en": "Wolfram MathWorld · Bipartite graph",
+      "zh": "Wolfram MathWorld · 二分图",
+      "url": "https://mathworld.wolfram.com/BipartiteGraph.html"
+    },
+    "renderer": "odd-cycle-coloring",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "cissoid-construction",
+    "concept": "cissoid-secant-excess-copied-from-origin",
+    "en": "Copy a chord’s remaining length to draw a cusp",
+    "zh": "把割线上剩余的一段移到起点",
+    "descriptionEn": "Set a circle on a horizontal diameter of length d with its left endpoint at the origin. A sloping ray from the origin crosses the circle at Q and the vertical tangent at the far end at T. Mark P on the ray so that OP equals QT. If the slope is t, then \\(x=dt^2/(1+t^2)\\) and \\(y=tx\\), giving a cusp at the origin.",
+    "descriptionZh": "让圆的水平直径长为 d，左端与原点重合。从原点引射线，交圆于另一点 Q，再交直径右端的竖直切线于 T。沿射线从原点量出与 QT 等长的一段，就得到 P。记射线斜率为 t，由 \\(x=dt^2/(1+t^2)\\) 与 \\(y=tx\\) 可见，曲线在原点收成一个尖点。",
+    "readingEn": "The cyan segment lies between the second circle intersection and the vertical line. Its gold copy starts at the white origin. The far end of the gold segment follows the green cissoid on either side of the axis.",
+    "readingZh": "青色线段位于射线与圆的第二个交点和竖直切线之间。从白色原点沿射线复制这段长度，便得到金线段。它的远端在横轴上下描出绿色蔓叶线。",
+    "formula": "y^2(d-x)=x^3",
+    "source": {
+      "url": "https://mathworld.wolfram.com/CissoidofDiocles.html",
+      "en": "MathWorld · Cissoid of Diocles",
+      "zh": "MathWorld · 戴奥克勒斯蔓叶线"
+    },
+    "renderer": "cissoid-construction",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "quantile-loss",
+    "concept": "asymmetric-absolute-loss-selects-a-quantile",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "quantile-loss",
+    "en": "Which forecast minimizes an asymmetric penalty?",
+    "zh": "低估更贵时，该报哪个数？",
+    "formula": "\\rho_\\tau(e)=\\max\\{\\tau e,(\\tau-1)e\\}",
+    "descriptionEn": "Let \\(e=y-q\\) be the observed value minus a forecast. At \\(\\tau=0.75\\), each unit of underprediction costs three times a unit of overprediction. For five observations 1, 2, 3, 5 and 8, the mean penalty decreases until the forecast reaches 5 and increases afterward. This picks out an empirical 75th percentile.",
+    "descriptionZh": "把观测值减去预测值得到误差 \\(e=y-q\\)。取 \\(\\tau=0.75\\)，每低估一单位的代价相当于高估一单位的三倍。对 1、2、3、5、8 五个观测值，平均损失在预测值升至 5 前持续下降，超过 5 后开始上升。最低点选出了这组数据的一个经验 75% 分位数。",
+    "readingEn": "Gold ticks along the baseline locate the five observations. The moving gold dot tests forecasts along the piecewise-linear loss curve. Its corners occur at observations, and the green dot identifies the minimum.",
+    "readingZh": "底边五个金点标出观测值，移动的金点沿折线依次检验不同预测值的平均损失。折线在观测值处转折，绿点标出最低位置。",
+    "source": {
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_pinball_loss.html",
+      "en": "scikit-learn · Mean pinball loss",
+      "zh": "scikit-learn · 分位数损失"
+    }
+  },
+  {
+    "id": "alternating-bracket",
+    "concept": "alternating-series-next-term-bound",
+    "en": "How the next term bounds the error",
+    "zh": "为什么下一项就能给出误差上限？",
+    "descriptionEn": "In the alternating harmonic series the terms change sign and shrink in magnitude to zero. The even partial sums rise and the odd partial sums fall, trapping the limit between consecutive sums. Their distance equals the magnitude of the next term.",
+    "descriptionZh": "交错调和级数逐项改变符号，各项的绝对值递减到零。偶数项部分和从下方上升，奇数项部分和从上方下降，极限夹在相邻的两个部分和之间。两者相差的正是下一项的绝对值，这便给出了截断误差的上限。",
+    "formula": "|S-S_n|\\leq\\frac{1}{n+1}",
+    "readingEn": "The zigzag connects successive partial sums. The cyan horizontal line gives their limit, the natural logarithm of two. The highlighted pair straddles that line in an ever narrower vertical interval.",
+    "readingZh": "折线依次连接各个部分和，青色水平线标出它们的极限，即 2 的自然对数。观察两枚绿色端点夹住的高度范围，项数增加时，这个范围越来越窄。",
+    "source": {
+      "url": "https://openstax.org/books/calculus-volume-2/pages/5-5-alternating-series",
+      "en": "OpenStax · Alternating series",
+      "zh": "OpenStax · 交错级数"
+    },
+    "renderer": "alternating-bracket",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "augmenting-path",
+    "concept": "alternating-matching-augmentation",
+    "en": "How can rearranging old pairs create one more?",
+    "zh": "拆开两对，为什么反而能多配成一对？",
+    "descriptionEn": "A matching uses edges without shared endpoints. On an augmenting path, the two endpoints are free and its edges alternate between unused and matched, starting and ending unused. Swapping the two sets keeps one matched edge at every interior vertex and pairs both endpoints.",
+    "descriptionZh": "匹配中的各条边不能共用顶点。增广路的两个端点原先都未配对，沿路依次经过未选边、已选边，最后也是未选边。把整条路上边的入选状态翻转，中间每个顶点依旧只占用一条边，两个端点却都能配上。",
+    "formula": "|M\\mathbin{\\triangle}E(P)|=|M|+1",
+    "readingEn": "Blue marks the matched edges of the zigzag. Follow the gold point from one free endpoint to the other while two blue edges are present. The highlight then switches to the three complementary edges so that all six vertices are paired.",
+    "readingZh": "折线上的青色粗边代表已配成的对。先沿金点从一个空闲端点走到另一个，途中有两条粗边。随后两条粗边换成其余三条，六个顶点便全部配成对。",
+    "source": {
+      "en": "Wolfram MathWorld · Augmenting path",
+      "zh": "Wolfram MathWorld · 增广路",
+      "url": "https://mathworld.wolfram.com/AugmentingPath.html"
+    },
+    "renderer": "augmenting-path",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "lemniscate-product",
+    "concept": "two-foci-constant-product-figure-eight",
+    "en": "A figure eight determined by two distances",
+    "zh": "两个距离的乘积怎样画出双纽线？",
+    "descriptionEn": "Place two foci \\(2c\\) apart. Ask for all points whose distances to the foci have product \\(c^2\\). The midpoint satisfies the condition because both lengths equal c. As a point moves closer to one focus its distance from the other must increase proportionally to the reciprocal, producing two loops that meet at the midpoint.",
+    "descriptionZh": "设两焦点相距 \\(2c\\)，寻找与两焦点的距离之积等于 \\(c^2\\) 的所有点。中点到两焦点的距离都是 c，正好满足条件。一段距离缩短时，另一段必须按倒数关系增大，轨迹便形成在中点相交的两个环。",
+    "readingEn": "The white point travels through both loops. Its cyan and gold distances to the marked foci change continuously. Here the foci are four units apart, so multiplying the two segment lengths always gives four.",
+    "readingZh": "白点沿双纽线经过左右两个环。青线和金线分别量出它到两焦点的距离。图中两焦点相距 4 个单位，所以两段长度的乘积也恰为 4。",
+    "formula": "|PF_1|\\,|PF_2|=c^2",
+    "source": {
+      "url": "https://mathworld.wolfram.com/Lemniscate.html",
+      "en": "MathWorld · Lemniscate of Bernoulli",
+      "zh": "MathWorld · 伯努利双纽线"
+    },
+    "renderer": "lemniscate-product",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "bootstrap-mean",
+    "concept": "exact-bootstrap-distribution-of-the-mean",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "bootstrap-mean",
+    "en": "How many means can one tiny sample generate?",
+    "zh": "三个观测值能产生哪些自助样本均值？",
+    "formula": "P^*(\\bar X^*=s/3)=N_s/27",
+    "descriptionEn": "Treat the three observed values 0, 1 and 2 as equally likely. Redraw three values independently with replacement and take their mean. Each of the 27 ordered triples has probability one twenty-seventh. Counting triples with sum \\(s\\) gives the exact bootstrap distribution of the mean for this sample.",
+    "descriptionZh": "把已经观测到的 0、1、2 看作三个等可能的取值，独立、有放回地重新抽三次，再求均值。每个有序三元组的概率都是二十七分之一。数出元素之和为 \\(s\\) 的三元组个数，就得到这个样本的均值自助分布。",
+    "readingEn": "The left panel cycles through all 27 triples. The seven bars on the right show their mean frequencies, from 0 to 2 in steps of one third. Gold marks the bin that contains the current triple’s mean.",
+    "readingZh": "左边依次列出 27 个三元组。右边七根柱子给出各均值的相对频数，均值从 0 到 2，每隔三分之一取一个值。金柱标出当前三元组的均值落在哪一档。",
+    "source": {
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html",
+      "en": "SciPy · Bootstrap resampling",
+      "zh": "SciPy · 自助重采样"
+    }
+  },
+  {
+    "id": "euler-stability",
+    "concept": "explicit-euler-decay-stability-threshold",
+    "en": "When a decay calculation starts to grow",
+    "zh": "明明在衰减，计算结果怎么会越跳越高？",
+    "descriptionEn": "Advance the decay equation \\(y'=-y\\) by an explicit Euler step of length \\(h\\). Each step multiplies the previous value by the same factor. For steps between one and two the signs alternate and the magnitudes decay. At two the magnitude is constant, and above two it grows.",
+    "descriptionZh": "用步长 \\(h\\) 对衰减方程 \\(y'=-y\\) 作显式欧拉迭代，每一步都乘同一个因子。步长在 1 与 2 之间时，算出的值一正一负，绝对值逐步缩小。步长恰为 2 时绝对值不变，再增大就会越跳越高。",
+    "formula": "y_{k+1}=(1-h)y_k",
+    "readingEn": "Each dot is one computed value, with step number increasing to the right. As the chosen step length crosses two, compare the heights on either side of the baseline. The readout shows the per-step amplification in magnitude.",
+    "readingZh": "横轴是步数，每个点是一次迭代的值。步长经过 2 时，比较基线上下的峰高怎样变化。上方的绝对值读数给出从一个点到下一个点的振幅倍率。",
+    "source": {
+      "url": "https://fncbook.com/chapter11/",
+      "en": "Driscoll & Braun · Absolute stability",
+      "zh": "Driscoll 与 Braun · 绝对稳定性"
+    },
+    "renderer": "euler-stability",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "tree-leaf-pruning",
+    "concept": "leaf-deletion-tree-edge-count",
+    "en": "How many links hold a tree together?",
+    "zh": "把一棵树连起来需要多少条边？",
+    "descriptionEn": "A finite tree with at least two vertices has a leaf. Removing that leaf and its incident edge leaves the other vertices connected and creates no cycle. Each removal takes away exactly one vertex and one edge, until one vertex and zero edges remain.",
+    "descriptionZh": "有至少两个顶点的有限树一定有叶子。摘下一片叶子和与它相连的边，余下的顶点仍然连通，图中也不会出现环。这样反复摘取，每次少一个顶点、一条边，最后只剩一个顶点、零条边。",
+    "formula": "|E|=|V|-1",
+    "readingEn": "The gold point follows the edge that will disappear with the next leaf. Track the two counts underneath. They fall together from seven vertices and six edges to one vertex and zero edges.",
+    "readingZh": "金点沿着即将随叶子一起移除的那条边移动。观察下方顶点数和边数，从七个顶点、六条边开始，两者同步减少，直到只剩一个顶点。",
+    "source": {
+      "en": "Wolfram MathWorld · Tree",
+      "zh": "Wolfram MathWorld · 树",
+      "url": "https://mathworld.wolfram.com/Tree.html"
+    },
+    "renderer": "tree-leaf-pruning",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
+  },
+  {
+    "id": "spherical-excess",
+    "concept": "great-circle-triangle-area-angle-excess",
+    "en": "A triangle whose angles add up to more than π",
+    "zh": "球面三角形的内角和多出了多少？",
+    "descriptionEn": "Two meridians meet at the north pole at angle \\(\\theta\\) and cross the equator at right angles. The enclosed triangle spans the fraction \\(\\theta/(2\\pi)\\) of the northern hemisphere, so its area on a sphere of radius R is \\(R^2\\theta\\). Its angles exceed a straight angle by precisely that same \\(\\theta\\) in radians. This example illustrates Girard’s area formula for spherical triangles.",
+    "descriptionZh": "两条经线在北极成 \\(\\theta\\) 角，又都与赤道垂直。它们同赤道围出的三角形占北半球面积的 \\(\\theta/(2\\pi)\\)，球半径为 R 时面积就是 \\(R^2\\theta\\)。两个底角各为直角，三个内角之和超过平角的部分恰好也是 \\(\\theta\\) 弧度。这给出了球面三角形面积公式的直观特例。",
+    "readingEn": "One edge stays on a fixed meridian while the other sweeps across the globe. The colored patch follows the spherical surface. The readouts give its pole angle in radians and its surface area for radius 2.",
+    "readingZh": "一条经线固定，另一条经线往返扫过球面，绿色区域随之伸缩。右侧显示北极处夹角的弧度值，以及半径取 2 时这块球面的面积。",
+    "formula": "A=R^2(\\alpha+\\beta+\\gamma-\\pi)",
+    "source": {
+      "url": "https://mathworld.wolfram.com/SphericalTriangle.html",
+      "en": "MathWorld · Spherical triangle",
+      "zh": "MathWorld · 球面三角形"
+    },
+    "renderer": "spherical-excess",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "binomial-likelihood",
+    "concept": "binomial-likelihood-maximizer-for-fixed-observations",
+    "status": "ready",
+    "reviewedOn": "2026-12-11",
+    "renderer": "binomial-likelihood",
+    "en": "Which success probability best fits seven out of ten?",
+    "zh": "十次成功七次，哪个概率最符合这组计数？",
+    "formula": "L(p)=\\binom{10}{7}p^7(1-p)^3",
+    "descriptionEn": "Hold fixed the observation of seven successes in ten independent trials with common success probability \\(p\\). For each candidate \\(p\\), compute the probability of observing exactly that count. Viewed as a function of the candidate, this is the likelihood. Its maximum occurs at the observed success fraction, 0.7.",
+    "descriptionZh": "十次相互独立且成功概率相同的试验中，已经观察到七次成功。固定这个结果，逐个代入候选概率 \\(p\\)，计算恰好得到七次成功的概率。把结果看作 \\(p\\) 的函数，就得到似然函数。它在观测成功比例 0.7 处达到最大值。",
+    "readingEn": "The blue curve is scaled so that its peak has height one. Green marks the best-fitting probability. The moving gold dot tests a candidate, and the number beneath the graph reports its unscaled likelihood.",
+    "readingZh": "蓝色曲线把峰高归一化为一，绿点固定在拟合最好的概率处。金点沿曲线尝试各个候选概率，下方读数给出缩放前的似然值。",
+    "source": {
+      "url": "https://statproofbook.github.io/P/bin-mle.html",
+      "en": "The Book of Statistical Proofs · Binomial maximum likelihood",
+      "zh": "统计证明手册 · 二项分布的极大似然估计"
+    }
+  },
+  {
+    "id": "slope-field",
+    "concept": "direction-field-selects-integral-curves",
+    "en": "Reading a differential equation one slope at a time",
+    "zh": "只给每一点的斜率，曲线会怎样走？",
+    "descriptionEn": "At each point the equation assigns a slope using just its coordinates. A solution must be tangent to that prescribed direction everywhere it passes. Changing the initial height chooses a different curve from the same family, while every curve still obeys the same local rule.",
+    "descriptionZh": "方程给平面上每一点指定一个斜率。解曲线经过某点时，切线必须与那里指定的方向一致。改变起始高度，就会选中同一家族中的另一条曲线，它们沿途都遵守同一条局部规则。",
+    "formula": "y'=x-y,\\qquad y=x-1+Ce^{-x}",
+    "readingEn": "The short strokes give the direction field. The colored curves start at three different heights. Follow the gold tangent on the middle curve and compare its tilt with the strokes nearby.",
+    "readingZh": "浅色短线段构成方向场，三条彩色曲线从不同高度出发。金点沿中间的绿线移动，比较金色切线与附近短线段的倾角，就能读出解怎样服从这个方程。",
+    "source": {
+      "url": "https://openstax.org/books/calculus-volume-2/pages/4-2-direction-fields-and-numerical-methods",
+      "en": "OpenStax · Direction fields and numerical methods",
+      "zh": "OpenStax · 方向场与数值方法"
+    },
+    "renderer": "slope-field",
+    "status": "ready",
+    "reviewedOn": "2026-12-11"
+  },
+  {
+    "id": "hamming-balls",
+    "concept": "minimum-distance-repetition-error-correction",
+    "en": "How can three noisy bits identify one clean bit?",
+    "zh": "把一位重复三次，怎样纠正一次翻转？",
+    "descriptionEn": "Encode 0 as 000 and 1 as 111. These codewords differ in three positions. A received word within one bit flip of either codeword is at least two flips from the other. Their radius-one Hamming balls are disjoint, so nearest-codeword decoding corrects any single-bit error.",
+    "descriptionZh": "把 0 编成 000，把 1 编成 111，两种码字有三位不同。若收到的串与某个码字至多相差一位，它与另一个码字就至少差两位。两个以码字为中心、半径为一的汉明球互不相交，因此选择较近的码字即可纠正一次翻转。",
+    "formula": "t=\\left\\lfloor\\frac{d_{\\min}-1}{2}\\right\\rfloor=1",
+    "readingEn": "The three upper bits form a received word. Follow their votes toward the decoded codeword below. The two distances count disagreements with 000 and 111, respectively. Whichever number is smaller wins.",
+    "readingZh": "上方三位是实际收到的比特串，三个点向下汇聚，表示每位投一票。底部两个距离分别统计与 000、111 不同的位置数，距离较小的码字就是译码结果。",
+    "source": {
+      "en": "Error Correction Zoo · Repetition code",
+      "zh": "Error Correction Zoo · 重复码",
+      "url": "https://errorcorrectionzoo.org/c/repetition"
+    },
+    "renderer": "hamming-balls",
+    "reviewedOn": "2026-12-11",
+    "status": "ready"
   }
 ]

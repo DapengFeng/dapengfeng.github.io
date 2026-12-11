@@ -4,8 +4,14 @@ import {euclideanRenderers} from './daily-math-euclidean.js';
 import {analysisRenderers} from './daily-math-analysis.js';
 import {probabilityRenderers} from './daily-math-probability.js';
 import {discreteRenderers} from './daily-math-discrete.js';
+import {classicalGeometryRenderers} from './daily-math-classical-geometry.js';
+import {statisticsRenderers} from './daily-math-statistics.js';
+import {combinatoricsRenderers} from './daily-math-combinatorics.js';
+import {appliedRenderers} from './daily-math-applied.js';
 // The registry is shared by publication validation and the canvas renderer.
-export const renderers=['fourier','lissajous','standing','heat','saddle','mobius','phyllotaxis','euler','taylor','beats','gibbs','convolution','gaussian','aliasing','bezier','cycloid','spiral','ellipse','involute','determinant','eigenvectors','svd','gradient','newton','bisection','riemann','divergence','curl','walk','clt','poisson','bayes',...geometryRenderers,...dynamicsRenderers,...euclideanRenderers,...analysisRenderers,...probabilityRenderers,...discreteRenderers];
+export const renderers=['fourier','lissajous','standing','heat','saddle','mobius','phyllotaxis','euler','taylor','beats','gibbs','convolution','gaussian','aliasing','bezier','cycloid','spiral','ellipse','involute','determinant','eigenvectors','svd','gradient','newton','bisection','riemann','divergence','curl','walk','clt','poisson','bayes',
+ ...geometryRenderers,...dynamicsRenderers,...euclideanRenderers,...analysisRenderers,...probabilityRenderers,...discreteRenderers,
+ ...classicalGeometryRenderers,...statisticsRenderers,...combinatoricsRenderers,...appliedRenderers];
 export function factorial(n){let v=1;for(let i=2;i<=n;i++)v*=i;return v;}
 export function choose(n,k){let v=1;for(let i=1;i<=k;i++)v*= (n-i+1)/i;return v;}
 export function taylorSine(x,n){let v=0;for(let k=0;k<n;k++)v+=(-1)**k*x**(2*k+1)/factorial(2*k+1);return v;}

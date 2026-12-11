@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {birthdayCollision, absorbingWalkDistributions, benfordInterval, buffonCrossingAtAngle} from '../src/scripts/daily-math-probability.js';
 import {bernoulliRunningMeans, bernoulliMeanVariance, chebyshevBound, standardizedUniformTail, conditionalProbability, covarianceStatistics, gaussianDensity, gaussianMixtureDensity, uniformMaximumCDF, uniformMaximumDensity, uniformMaximumMean, triangularCDF, triangularQuantile, bernoulliKL, probabilityRenderers, drawProbabilityConstruction} from '../src/scripts/daily-math-probability.js';
 const near = (a, b, tolerance = 1e-10) => assert.ok(Math.abs(a - b) <= tolerance, `${a} differs from ${b}`);
 const integrate = (f, a, b, n = 4000) => { const h = (b - a) / n; let sum = f(a) + f(b); for (let i = 1; i < n; i++) sum += (i % 2 ? 4 : 2) * f(a + h * i); return sum * h / 3; };
@@ -76,6 +77,55 @@ test('Bernoulli KL is nonnegative, directed, and handles zero-probability suppor
   assert.equal(bernoulliKL(.2, 0), Infinity); assert.equal(bernoulliKL(.8, 1), Infinity);
   near(bernoulliKL(.5, .25), .5 * Math.log(4 / 3));
   assert.throws(() => bernoulliKL(.3, NaN), RangeError);
+});
+
+test('birthday collisions match exhaustive small calendars and the 23-person threshold', () => {
+  let matches = 0;
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) for (let c = 0; c < 5; c++) {
+    if (new Set([a, b, c]).size < 3) matches++;
+  }
+  near(birthdayCollision(3, 5), matches / 125);
+  assert.ok(birthdayCollision(22) < .5);
+  near(birthdayCollision(23), .507297234323985);
+  assert.equal(birthdayCollision(366), 1);
+  assert.equal(birthdayCollision(0), 0);
+});
+
+test('fair absorbing walk conserves total mass and mean while its endpoints accumulate probability', () => {
+  const rows = absorbingWalkDistributions(8, 3, 400);
+  near(rows[1][2], .5); near(rows[1][4], .5);
+  rows.forEach((row, step) => {
+    near(row.reduce((sum, p) => sum + p, 0), 1);
+    near(row.reduce((sum, p, k) => sum + k * p, 0), 3);
+    if (step) for (const k of [0, 8]) assert.ok(row[k] >= rows[step - 1][k]);
+  });
+  near(rows.at(-1)[8], 3 / 8);
+  near(rows.at(-1)[0], 5 / 8);
+  assert.deepEqual(absorbingWalkDistributions(2, 2, 1), [[0, 0, 1], [0, 0, 1]]);
+});
+
+test('Benford intervals tile one log decade and decode to the corresponding first digit', () => {
+  let previous = 0, total = 0;
+  for (let d = 1; d <= 9; d++) {
+    const [low, high] = benfordInterval(d);
+    near(low, previous); near(high - low, Math.log10(1 + 1 / d));
+    assert.equal(Math.floor(10 ** ((low + high) / 2)), d);
+    previous = high;
+    total += high - low;
+  }
+  near(total, 1); near(benfordInterval(1)[1], .3010299957);
+  assert.throws(() => benfordInterval(0), RangeError);
+});
+
+test('Buffon crossing probability equals the angle average of the perpendicular projection', () => {
+  const halfTurn = Math.PI / 2;
+  for (const length of [0, .25, 1.5, 2]) {
+    const chance = angle => buffonCrossingAtAngle(angle, length, 2);
+    near(chance(0), 0); near(chance(halfTurn), length / 2);
+    near(integrate(chance, 0, halfTurn) / halfTurn, length / Math.PI);
+    near(chance(.7), chance(.7 + Math.PI));
+  }
+  assert.throws(() => buffonCrossingAtAngle(0, 3, 2), RangeError);
 });
 
 test('probability renderers remain finite, in frame, and moving throughout repeated cycles', () => {

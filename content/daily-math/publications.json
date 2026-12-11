@@ -398,5 +398,385 @@
     "date": "2026-12-24",
     "id": "planar-faces",
     "concept": "connected-plane-graph-euler-characteristic"
+  },
+  {
+    "date": "2026-12-25",
+    "id": "varignon-midpoints",
+    "concept": "quadrilateral-side-midpoints-parallelogram"
+  },
+  {
+    "date": "2026-12-26",
+    "id": "mean-value-tangent",
+    "concept": "cubic-instantaneous-slope-equals-interval-average"
+  },
+  {
+    "date": "2026-12-27",
+    "id": "birthday-collision",
+    "concept": "distinct-birthday-complement-product"
+  },
+  {
+    "date": "2026-12-28",
+    "id": "heron-reflection",
+    "concept": "reflection-shortest-broken-path-via-line"
+  },
+  {
+    "date": "2026-12-29",
+    "id": "improper-tail",
+    "concept": "inverse-square-integral-infinite-tail-mass"
+  },
+  {
+    "date": "2026-12-30",
+    "id": "absorbing-walk",
+    "concept": "fair-walk-first-exit-boundary-probability"
+  },
+  {
+    "date": "2026-12-31",
+    "id": "incircle-area",
+    "concept": "triangle-area-inradius-times-semiperimeter"
+  },
+  {
+    "date": "2027-01-01",
+    "id": "central-difference",
+    "concept": "symmetric-difference-cancellation-of-first-order-error"
+  },
+  {
+    "date": "2027-01-02",
+    "id": "benford-digits",
+    "concept": "logarithmic-mantissa-first-digit-frequencies"
+  },
+  {
+    "date": "2027-01-03",
+    "id": "simson-line",
+    "concept": "circumcircle-pedal-feet-collinearity"
+  },
+  {
+    "date": "2027-01-04",
+    "id": "level-normal",
+    "concept": "gradient-orthogonality-to-regular-level-curve"
+  },
+  {
+    "date": "2027-01-05",
+    "id": "buffon-needle",
+    "concept": "uniform-orientation-short-needle-crossing-probability"
+  },
+  {
+    "date": "2027-01-06",
+    "id": "apollonius-locus",
+    "concept": "fixed-distance-ratio-circle"
+  },
+  {
+    "date": "2027-01-07",
+    "id": "empirical-cdf",
+    "concept": "sample-cumulative-frequency-with-ties"
+  },
+  {
+    "date": "2027-01-08",
+    "id": "complex-product",
+    "concept": "polar-multiplication-scales-and-adds-arguments"
+  },
+  {
+    "date": "2027-01-09",
+    "id": "gray-code",
+    "concept": "reflected-gray-code-hypercube"
+  },
+  {
+    "date": "2027-01-10",
+    "id": "ptolemy-quadrilateral",
+    "concept": "cyclic-quadrilateral-diagonal-product"
+  },
+  {
+    "date": "2027-01-11",
+    "id": "median-resistance",
+    "concept": "sample-median-resistance-to-a-moving-extreme"
+  },
+  {
+    "date": "2027-01-12",
+    "id": "noncommuting-shears",
+    "concept": "order-of-composition-of-shears"
+  },
+  {
+    "date": "2027-01-13",
+    "id": "dyck-paths",
+    "concept": "catalan-balanced-parentheses"
+  },
+  {
+    "date": "2027-01-14",
+    "id": "ceva-concurrency",
+    "concept": "triangle-cevian-concurrency-ratio-product"
+  },
+  {
+    "date": "2027-01-15",
+    "id": "bessel-correction",
+    "concept": "unbiased-sample-variance-two-bernoulli-observations"
+  },
+  {
+    "date": "2027-01-16",
+    "id": "nullspace-fibers",
+    "concept": "affine-cosets-of-a-linear-map-kernel"
+  },
+  {
+    "date": "2027-01-17",
+    "id": "conjugate-partitions",
+    "concept": "ferrers-transposition-involution"
+  },
+  {
+    "date": "2027-01-18",
+    "id": "napoleon-triangle",
+    "concept": "centers-of-outward-equilateral-triangles"
+  },
+  {
+    "date": "2027-01-19",
+    "id": "least-squares-residuals",
+    "concept": "slope-fit-by-squared-vertical-residuals"
+  },
+  {
+    "date": "2027-01-20",
+    "id": "gram-schmidt-basis",
+    "concept": "orthonormal-basis-by-successive-subtraction"
+  },
+  {
+    "date": "2027-01-21",
+    "id": "derangements",
+    "concept": "fixed-point-free-permutation-count"
+  },
+  {
+    "date": "2027-01-22",
+    "id": "nine-point-circle",
+    "concept": "nine-points-one-half-circumradius"
+  },
+  {
+    "date": "2027-01-23",
+    "id": "roc-threshold",
+    "concept": "binary-classification-rates-under-a-score-threshold"
+  },
+  {
+    "date": "2027-01-24",
+    "id": "rayleigh-range",
+    "concept": "rayleigh-quotient-extremal-eigendirections"
+  },
+  {
+    "date": "2027-01-25",
+    "id": "necklace-orbits",
+    "concept": "burnside-fixed-rotations-necklace"
+  },
+  {
+    "date": "2027-01-26",
+    "id": "rectangle-flag",
+    "concept": "rectangle-opposite-squared-distance-sums"
+  },
+  {
+    "date": "2027-01-27",
+    "id": "simpson-reversal",
+    "concept": "pooled-success-rate-reversal-by-group-weights"
+  },
+  {
+    "date": "2027-01-28",
+    "id": "conditioning-gain",
+    "concept": "relative-sensitivity-of-a-linear-system"
+  },
+  {
+    "date": "2027-01-29",
+    "id": "hanoi-recurrence",
+    "concept": "hanoi-optimal-recursive-transfer"
+  },
+  {
+    "date": "2027-01-30",
+    "id": "arbelos-area",
+    "concept": "arbelos-area-equal-altitude-disk"
+  },
+  {
+    "date": "2027-01-31",
+    "id": "hypergeometric-draw",
+    "concept": "without-replacement-marked-count"
+  },
+  {
+    "date": "2027-02-01",
+    "id": "norm-balls",
+    "concept": "directional-radii-of-unit-norm-balls"
+  },
+  {
+    "date": "2027-02-02",
+    "id": "josephus-halving",
+    "concept": "josephus-step-two-survivor"
+  },
+  {
+    "date": "2027-02-03",
+    "id": "reuleaux-width",
+    "concept": "reuleaux-support-line-distance-invariant"
+  },
+  {
+    "date": "2027-02-04",
+    "id": "negative-binomial-wait",
+    "concept": "trial-number-of-third-bernoulli-success"
+  },
+  {
+    "date": "2027-02-05",
+    "id": "soft-threshold",
+    "concept": "absolute-value-penalty-soft-thresholding"
+  },
+  {
+    "date": "2027-02-06",
+    "id": "prime-sieve",
+    "concept": "eratosthenes-least-prime-factor"
+  },
+  {
+    "date": "2027-02-07",
+    "id": "chord-sagitta",
+    "concept": "circle-minor-arc-chord-height"
+  },
+  {
+    "date": "2027-02-08",
+    "id": "coupon-collector",
+    "concept": "expected-wait-by-number-of-missing-types"
+  },
+  {
+    "date": "2027-02-09",
+    "id": "harmonic-orthogonality",
+    "concept": "distinct-sine-modes-zero-integrated-product"
+  },
+  {
+    "date": "2027-02-10",
+    "id": "chinese-remainders",
+    "concept": "coprime-remainder-pair-bijection"
+  },
+  {
+    "date": "2027-02-11",
+    "id": "astroid-envelope",
+    "concept": "fixed-length-sliding-ladder-envelope"
+  },
+  {
+    "date": "2027-02-12",
+    "id": "monty-hall-switch",
+    "concept": "switch-wins-exactly-when-first-door-misses"
+  },
+  {
+    "date": "2027-02-13",
+    "id": "signal-shift",
+    "concept": "time-shift-and-fourier-coefficient-phase"
+  },
+  {
+    "date": "2027-02-14",
+    "id": "divisor-lattice",
+    "concept": "prime-exponent-box-divisor-count"
+  },
+  {
+    "date": "2027-02-15",
+    "id": "ellipse-reflection",
+    "concept": "ellipse-normal-reflects-one-focus-to-other"
+  },
+  {
+    "date": "2027-02-16",
+    "id": "system-reliability",
+    "concept": "independent-series-and-parallel-survival"
+  },
+  {
+    "date": "2027-02-17",
+    "id": "low-pass-gain",
+    "concept": "sinusoidal-steady-state-of-a-first-order-filter"
+  },
+  {
+    "date": "2027-02-18",
+    "id": "digit-sum-nine",
+    "concept": "decimal-place-values-modulo-nine"
+  },
+  {
+    "date": "2027-02-19",
+    "id": "agnesi-construction",
+    "concept": "agnesi-curve-circle-tangent-projection"
+  },
+  {
+    "date": "2027-02-20",
+    "id": "lorenz-gini",
+    "concept": "lorenz-area-and-income-transfers"
+  },
+  {
+    "date": "2027-02-21",
+    "id": "parseval-energy",
+    "concept": "parseval-mean-square-as-modal-energy"
+  },
+  {
+    "date": "2027-02-22",
+    "id": "eulerian-trail",
+    "concept": "euler-trail-odd-degree-endpoints"
+  },
+  {
+    "date": "2027-02-23",
+    "id": "tractrix-tangent",
+    "concept": "tractrix-constant-tangent-to-asymptote"
+  },
+  {
+    "date": "2027-02-24",
+    "id": "weibull-hazard",
+    "concept": "weibull-shape-and-instantaneous-failure-rate"
+  },
+  {
+    "date": "2027-02-25",
+    "id": "telescoping-sum",
+    "concept": "cancellation-of-consecutive-reciprocals"
+  },
+  {
+    "date": "2027-02-26",
+    "id": "odd-cycle-coloring",
+    "concept": "bipartite-odd-cycle-obstruction"
+  },
+  {
+    "date": "2027-02-27",
+    "id": "cissoid-construction",
+    "concept": "cissoid-secant-excess-copied-from-origin"
+  },
+  {
+    "date": "2027-02-28",
+    "id": "quantile-loss",
+    "concept": "asymmetric-absolute-loss-selects-a-quantile"
+  },
+  {
+    "date": "2027-03-01",
+    "id": "alternating-bracket",
+    "concept": "alternating-series-next-term-bound"
+  },
+  {
+    "date": "2027-03-02",
+    "id": "augmenting-path",
+    "concept": "alternating-matching-augmentation"
+  },
+  {
+    "date": "2027-03-03",
+    "id": "lemniscate-product",
+    "concept": "two-foci-constant-product-figure-eight"
+  },
+  {
+    "date": "2027-03-04",
+    "id": "bootstrap-mean",
+    "concept": "exact-bootstrap-distribution-of-the-mean"
+  },
+  {
+    "date": "2027-03-05",
+    "id": "euler-stability",
+    "concept": "explicit-euler-decay-stability-threshold"
+  },
+  {
+    "date": "2027-03-06",
+    "id": "tree-leaf-pruning",
+    "concept": "leaf-deletion-tree-edge-count"
+  },
+  {
+    "date": "2027-03-07",
+    "id": "spherical-excess",
+    "concept": "great-circle-triangle-area-angle-excess"
+  },
+  {
+    "date": "2027-03-08",
+    "id": "binomial-likelihood",
+    "concept": "binomial-likelihood-maximizer-for-fixed-observations"
+  },
+  {
+    "date": "2027-03-09",
+    "id": "slope-field",
+    "concept": "direction-field-selects-integral-curves"
+  },
+  {
+    "date": "2027-03-10",
+    "id": "hamming-balls",
+    "concept": "minimum-distance-repetition-error-correction"
   }
 ]

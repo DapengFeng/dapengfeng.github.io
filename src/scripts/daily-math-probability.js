@@ -1,5 +1,9 @@
 // Probability constructions: every displayed quantity comes from these pure models.
-export const probabilityRenderers = ['law-large-numbers', 'chebyshev-bound', 'conditional-probability', 'covariance-correlation', 'mixture-density', 'uniform-maximum', 'inverse-cdf', 'kl-divergence'];
+export const probabilityRenderers = [
+  'law-large-numbers', 'chebyshev-bound', 'conditional-probability', 'covariance-correlation',
+  'mixture-density', 'uniform-maximum', 'inverse-cdf', 'kl-divergence',
+  'birthday-collision', 'absorbing-walk', 'benford-digits', 'buffon-needle'
+];
 const GREEN = '#c5ec96', GOLD = '#e5bf82', CYAN = '#83bec8', FAINT = '#9ab79d45';
 function finite(...values) { if (!values.every(Number.isFinite)) throw new RangeError('Finite values required'); }
 function probability(p) { finite(p); if (p < 0 || p > 1) throw new RangeError('Probability must be in [0, 1]'); }
@@ -69,6 +73,49 @@ export function bernoulliKL(p, q) {
   return Math.max(0, first + second); // Avoid a negative rounding residue at equality.
 }
 
+export function birthdayCollision(people, days = 365) {
+  count(days);
+  if (!Number.isSafeInteger(people) || people < 0) throw new RangeError('Nonnegative group size required');
+  if (people > days) return 1;
+  let distinct = 1;
+  for (let i = 1; i < people; i++) distinct *= (days - i) / days;
+  return 1 - distinct;
+}
+
+// One row per completed step. Mass reaching either endpoint stays there.
+export function absorbingWalkDistributions(goal, start, steps) {
+  count(goal);
+  if (!Number.isSafeInteger(start) || start < 0 || start > goal) throw new RangeError('Invalid starting state');
+  if (!Number.isSafeInteger(steps) || steps < 0) throw new RangeError('Invalid step count');
+  const initial = Array(goal + 1).fill(0);
+  initial[start] = 1;
+  const rows = [initial];
+  for (let step = 0; step < steps; step++) {
+    const current = rows[step], next = Array(goal + 1).fill(0);
+    next[0] = current[0];
+    next[goal] = current[goal];
+    for (let k = 1; k < goal; k++) {
+      next[k - 1] += current[k] / 2;
+      next[k + 1] += current[k] / 2;
+    }
+    rows.push(next);
+  }
+  return rows;
+}
+
+export function benfordInterval(digit) {
+  if (!Number.isInteger(digit) || digit < 1 || digit > 9) throw new RangeError('First digit must be 1 to 9');
+  return [Math.log10(digit), Math.log10(digit + 1)];
+}
+
+export function buffonCrossingAtAngle(angle, length, spacing) {
+  finite(angle, length, spacing);
+  if (spacing <= 0 || length < 0 || length > spacing) throw new RangeError('Needle length must be between zero and positive spacing');
+  return (length / spacing) * Math.abs(Math.sin(angle));
+}
+
+const BIRTHDAY_CURVE = Array.from({length: 60}, (_, i) => birthdayCollision(i + 1));
+const WALK_DISTRIBUTIONS = absorbingWalkDistributions(8, 3, 80);
 const MEAN_PATHS = [11, 102, 3033].map(seed => bernoulliRunningMeans(256, .5, seed));
 const CLOUD = Array.from({length: 32}, (_, i) => {
   const theta = 2 * Math.PI * i / 32;
@@ -145,6 +192,64 @@ export function drawProbabilityConstruction({id, time, phase, progress, line, do
     line([at(0, u), at(q, u), at(q, 0)], GOLD, 2); dot(at(q, u), GOLD, 5); dot(at(q, 0), CYAN, 4);
     label([-4.3, 2.5], `u = ${u.toFixed(2)}`, GOLD); label([.8, 2.5], 'F(x) = x²', GREEN);
     label([-4.3, -2.5], '0'); label([.3, -2.5], `√u=${q.toFixed(3)}`, CYAN);
+  } else if (id === 'birthday-collision') {
+    const position = 1 + 59 * progress, people = Math.floor(position);
+    const x = n => -4.1 + 8.2 * (n - 1) / 59, y = p => -1.55 + 3.3 * p;
+    line([[x(1), y(0)], [x(60), y(0)]], FAINT, 1);
+    line([[x(1), y(.5)], [x(60), y(.5)]], GOLD, 1);
+    BIRTHDAY_CURVE.forEach((p, i) => dot([x(i + 1), y(p)], CYAN, 2.2));
+    dot([x(23), y(BIRTHDAY_CURVE[22])], GOLD, 4.5);
+    line([[x(position), y(0)], [x(position), y(1)]], GREEN, 1);
+    dot([x(people), y(BIRTHDAY_CURVE[people - 1])], GREEN, 4);
+    label([-4.3, 2.45], '365', CYAN); label([.4, 2.45], 'n = 23', GOLD);
+    label([-4.3, -2.4], `n = ${people}`, GREEN);
+    label([.4, -2.4], `P = ${BIRTHDAY_CURVE[people - 1].toFixed(3)}`, GREEN);
+  } else if (id === 'absorbing-walk') {
+    const position = (time * 3) % 80, step = Math.floor(position), fraction = position - step;
+    const x = k => k - 4, y = p => -1.55 + 3.4 * p;
+    line([[-4.4, y(0)], [4.4, y(0)]], FAINT, 1);
+    WALK_DISTRIBUTIONS[step].forEach((mass, k) => {
+      const height = mass + fraction * (WALK_DISTRIBUTIONS[step + 1][k] - mass);
+      const color = k === 0 ? CYAN : k === 8 ? GOLD : GREEN;
+      rect(x(k) - .28, x(k) + .28, y(0), y(height), color, color + '45');
+    });
+    for (const [k, limit] of [[0, 5 / 8], [8, 3 / 8]]) {
+      line([[x(k) - .46, y(limit)], [x(k) + .46, y(limit)]], '#f0eee6', 1.5);
+    }
+    label([-4.3, 2.45], `n = ${step}`, GREEN); label([1.2, 2.45], 'k₀ = 3', GREEN);
+    label([-4.2, -2.25], '0', CYAN); label([3.9, -2.25], '8', GOLD);
+  } else if (id === 'benford-digits') {
+    const u = (time * .11) % 1, digit = Math.min(9, Math.floor(10 ** u));
+    const x = v => -4.25 + 8.5 * v;
+    for (let d = 1; d <= 9; d++) {
+      const [low, high] = benfordInterval(d);
+      const color = d === digit ? GOLD : CYAN;
+      rect(x(low), x(high), .92, 1.5, color, color + '35');
+      const center = -3.8 + (d - 1) * .95;
+      rect(center - .28, center + .28, -1.55, -1.55 + 6.5 * (high - low), color, color + '45');
+      label([center - .12, -2.15], String(d), color);
+    }
+    dot([x(u), 1.23], GOLD, 4);
+    label([-4.25, 2.4], `u = ${u.toFixed(2)}`, CYAN);
+    label([.85, 2.4], `D = ${digit}`, GOLD);
+  } else if (id === 'buffon-needle') {
+    const angle = Math.PI / 2 * progress, length = 1.5, spacing = 2;
+    const chance = buffonCrossingAtAngle(angle, length, spacing);
+    const dx = length * Math.cos(angle) / 2, dy = chance * spacing / 2;
+    for (const y of [-2, 0, 2]) line([[-4.3, y], [-.65, y]], FAINT, 1.5);
+    rect(-4.3, -.65, -dy, dy, '#83bec859', '#83bec828');
+    const center = [-2.45, .42];
+    const needleColor = dy >= center[1] ? GREEN : GOLD;
+    line([[center[0] - dx, center[1] - dy], [center[0] + dx, center[1] + dy]], needleColor, 3);
+    dot(center, needleColor, 3);
+    const at = (theta, p) => [.15 + 2.5 * theta, -1.5 + 3.4 * p];
+    line([at(0, 1), at(0, 0), at(Math.PI / 2, 0)], FAINT, 1);
+    curve(theta => at(theta, buffonCrossingAtAngle(theta, length, spacing)), 0, Math.PI / 2, CYAN);
+    const mean = 2 * length / (Math.PI * spacing);
+    line([at(0, mean), at(Math.PI / 2, mean)], GOLD, 1.5);
+    dot(at(angle, chance), GREEN, 4.5);
+    label([-4.3, 2.55], 'ℓ/d = ¾', CYAN);
+    label([.25, -2.25], `P = ${mean.toFixed(3)}`, GOLD);
   } else if (id === 'kl-divergence') {
     const p = .3, q = .04 + .92 * progress, at = (q, value) => [-4.3 + 8.6 * q, -1.7 + 1.8 * value];
     line([at(0, 0), at(1, 0)], FAINT, 1);
