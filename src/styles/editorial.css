@@ -61,6 +61,42 @@ html[data-language="both"] .section-heading h2 .i18n > [data-lang="zh"] { font-s
 .article-author:hover { color: var(--lime); }
 .article-heading h1 { text-wrap: balance; }
 .article-technical .article-heading { max-width: 1000px; }
+.article-page:has(.nc-article) > .breadcrumbs { padding-block:18px; }
+.article-page:has(.nc-article) > .article-heading {
+  position:relative; isolation:isolate; max-width:none; padding:4px 42% 24px 0;
+}
+.article-page:has(.nc-article) > .article-heading::before {
+  content:""; position:absolute; z-index:-1; inset:-14px 0 4px 56%; pointer-events:none;
+  background:url("/assets/content/learning-chip/cover.jpg") center 51% / cover no-repeat;
+  mask-image:radial-gradient(ellipse 61% 60% at 51% 50%,black 40%, transparent 83%);
+}
+.article-page:has(.nc-article) > .article-heading h1 {
+  font-size:clamp(30px,3.1vw,46px); line-height:1.25; margin-block:0 12px;
+}
+.article-page:has(.nc-article) > .article-heading p { margin:12px 0; }
+.article-page:has(.nc-article) > .article-heading :is(.article-byline,.article-tags) { margin-top:12px; }
+.article-page:has(.nc-article) > .reading-layout { padding-top:26px; }
+/* Mark the link on each stage name, leaving the input and output legible. */
+#article-content .nc-article :is(.nc-block,.nc-stop,.nc-parallel a)[href] {
+  color:var(--nc-copy); text-decoration:none;
+}
+#article-content .nc-article .nc-block b { color:var(--ink); }
+#article-content .nc-article :is(.nc-block,.nc-stop,.nc-parallel a)[href] b {
+  text-decoration:underline; text-decoration-color:color-mix(in srgb,currentColor 48%,transparent);
+  text-underline-offset:4px; text-decoration-thickness:1px;
+}
+#article-content .nc-article :is(.nc-block,.nc-stop,.nc-parallel a)[href]:is(:hover,:focus-visible) b {
+  text-decoration-color:currentColor; text-decoration-thickness:2px;
+}
+#article-content .nc-article .nc-block:is(:hover,:focus-visible) { background:#20392e; }
+#article-content .nc-article .nc-retry a { color:var(--nc-fail); text-decoration-color:#a47566; }
+#article-content .nc-article .nc-end { color:var(--tone); text-decoration-color:var(--nc-line); }
+@media(max-width:900px) {
+  .article-page:has(.nc-article) > .article-heading { padding:0 0 18px; }
+  .article-page:has(.nc-article) > .article-heading::before { display:none; }
+  .article-page:has(.nc-article) > .article-heading .article-tags { display:none; }
+  .article-page:has(.nc-article) > .article-heading h1 { font-size:clamp(27px,8.3vw,32px); }
+}
 .article-technical #article-content :is(figure, .equation, .interactive-lab) { scroll-margin-top: 32px; }
 /* Roadster leads with its accessible engineering figure in the article body. */
 @supports selector(:has(*)) {
@@ -88,17 +124,17 @@ html[data-language="both"] .section-heading h2 .i18n > [data-lang="zh"] { font-s
 /* Keep engineering and deployment-economics figures wide on tablets and small laptops. */
 @supports selector(:has(*)) {
  @media (max-width: 1023px) {
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) > .reading-layout { grid-template-columns: minmax(0,1fr); gap: 28px; }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc { position: relative; top: 0; max-height: none; border: 1px solid var(--border); border-radius: 5px; padding: 16px; }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc summary { display: flex; align-items: center; gap: 10px; margin: 0; }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc summary::after { content: '+'; margin-left: auto; font: 22px/1 var(--mono); color: var(--muted); }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc details[open] summary { margin-bottom: 14px; }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc details[open] summary::after { content: '−'; }
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .toc-bottom { display: none; }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) > .reading-layout { grid-template-columns: minmax(0,1fr); gap: 28px; }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc { position: relative; top: 0; max-height: none; border: 1px solid var(--border); border-radius: 5px; padding: 16px; }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc summary { display: flex; align-items: center; gap: 10px; margin: 0; }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc summary::after { content: '+'; margin-left: auto; font: 22px/1 var(--mono); color: var(--muted); }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc details[open] summary { margin-bottom: 14px; }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc details[open] summary::after { content: '−'; }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .toc-bottom { display: none; }
  }
  @media (max-width: 560px) {
-  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article)) .article-toc nav { grid-template-columns: minmax(0,1fr); }
+  .article-page:has(:is(.rc-article,.rg-article,.dr-article,.rv-article,.rt-article,.kr-article,.smc-article,.fs-article,.nc-article)) .article-toc nav { grid-template-columns: minmax(0,1fr); }
  }
 }
 .article-travel .article-heading { max-width: 860px; margin-inline: auto; }

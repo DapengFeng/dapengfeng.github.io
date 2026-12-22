@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The chip design workflow, from model to silicon</title>
+<script type="application/json" id="article-metadata">{
+  "titleEn": "The chip design workflow, from model to silicon",
+  "title": "芯片设计流程与工具链",
+  "descriptionEn": "Follow one 8-bit weight update from Python to a circuit. See how the tools exchange data, where FPGA and ASIC flows split and what to check at each handoff.",
+  "description": "神经元的权重已是 127，再加 1 会怎样？沿着流程图，看这次更新如何从 Python 模型走到 FPGA 原型和 ASIC 版图。",
+  "cardDescriptionEn": "Four diagrams trace an 8-bit update through verification, FPGA prototyping and ASIC layout, with a guide to choosing the tools.",
+  "cardDescription": "从一条权重更新规则到 FPGA 原型和 ASIC 版图，用四张图看懂工具分工、文件传递和出错时的排查路径。",
+  "date": "2026-12-22",
+  "category": "systems",
+  "tags": ["Neuromorphic", "EDA", "SystemVerilog", "FPGA", "ASIC"],
+  "art": "gpu",
+  "cover": "/assets/content/learning-chip/cover.jpg"
+}</script>
+<style>
+.nc-article{--nc-jade:#93dec4;--nc-gold:#f3c785;--nc-line:#34473d;--nc-copy:#c4d1c9;counter-reset:nc}
+.nc-article [hidden]{display:none!important}
+.nc-article section{margin-top:54px;counter-increment:nc}
+.nc-article section:first-child{margin-top:0}
+.nc-article section:not(:first-child)::before{display:block;content:counter(nc,decimal-leading-zero);font:16px/1.45 var(--mono);color:var(--nc-jade);letter-spacing:.1em;padding-top:24px;border-top:1px solid var(--nc-line);margin-bottom:10px}
+.nc-article section h2{margin:0 0 16px}
+.nc-article section p{margin:16px 0}
+.nc-article section .nc-group{margin:36px 0}
+.nc-article section .nc-group h3{margin:0 0 12px;scroll-margin-top:16px}
+.nc-article section .nc-group p{margin:12px 0 18px}
+.nc-article .nc-products,.nc-article .nc-picker{container-type:inline-size;font:17px/1.78 var(--font)}
+.nc-article .nc-row{display:grid;grid-template-columns:minmax(124px,.48fr) 1fr 1fr;gap:clamp(16px,3cqi,30px);padding:17px 0;border-bottom:1px solid var(--nc-line)}
+.nc-article .nc-cols{padding:10px 0;color:var(--nc-jade);border-top:1px solid var(--nc-line);font:16px/1.6 var(--font)}
+.nc-article .nc-name{font-weight:600;overflow-wrap:anywhere}
+.nc-article .nc-when{color:var(--nc-copy)}
+.nc-article :is(.nc-job,.nc-when)>[data-lang]{display:block}
+.nc-article :is(.nc-job,.nc-when)>[data-lang=en]{margin-block-end:6px}
+.nc-article :is(.nc-cols,.nc-pick-head,.nc-result b,.nc-sr) [data-lang=en]::after{content:' '}
+.nc-article .nc-picker{border:1px solid #3a5148;border-radius:10px;padding:clamp(16px,2.5vw,30px);margin:24px 0 30px;background:linear-gradient(135deg,#152923,#101915 70%)}
+.nc-article .nc-pick-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 18px;padding-bottom:20px;border-bottom:1px solid #415349}
+.nc-article .nc-picker select{appearance:auto;min-width:0;width:100%;max-width:100%;height:46px;padding:6px 10px;border:1px solid #577469;border-radius:5px;font:17px/1.4 var(--font);color:var(--ink);background:#101916;cursor:pointer;text-overflow:ellipsis;color-scheme:dark}
+.nc-article .nc-picker select:hover{border-color:var(--nc-jade)}
+.nc-article .nc-picker select:focus-visible{outline:2px solid var(--nc-gold);outline-offset:4px}
+.nc-article .nc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:24px 0}
+.nc-article .nc-side{--nc-tone:var(--nc-jade);padding-right:26px}
+.nc-article .nc-side+.nc-side{--nc-tone:var(--nc-gold);padding:0 0 0 26px;border-left:1px solid #415349}
+.nc-article .nc-side label{display:flex;align-items:center;gap:14px}
+.nc-article .nc-side label>span:first-child{font:italic 32px/1 var(--display);color:var(--nc-tone)}
+.nc-article .nc-side select{font:600 20px/1.4 var(--font);border-color:color-mix(in srgb,var(--nc-tone) 55%,#101915)}
+.nc-article .nc-result b{display:block;font:16px/1.6 var(--font);color:var(--nc-tone);margin:18px 0 4px}
+.nc-article .nc-result .nc-name{margin-top:14px;font:16px/1.6 var(--font)}
+.nc-article .nc-result .nc-source{margin-right:.4em;color:var(--nc-copy)}
+@supports(grid-template-rows:subgrid){
+ @container(min-width:641px){
+  .nc-article .nc-side{display:grid;grid-row:1/7;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+  .nc-article .nc-result{display:grid;grid-row:2/7;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+ }
+}
+.nc-article .nc-verdict{border-top:1px solid #415349;padding-top:18px}
+.nc-article .nc-verdict>b{display:block;font-size:16px;font-weight:normal;color:var(--nc-jade);margin-bottom:6px}
+.nc-article section .nc-verdict p{margin:0}
+.nc-article .nc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container(max-width:640px){
+ .nc-article .nc-cols{display:none}
+ .nc-article .nc-item{grid-template-columns:1fr;gap:8px;padding:16px 0}
+ .nc-article .nc-cols+.nc-item{border-top:1px solid var(--nc-line)}
+ .nc-article .nc-item .nc-name{font-size:19px}
+ .nc-article .nc-item .nc-when{padding-left:14px;border-left:2px solid #638e7e}
+ .nc-article .nc-pick-head{grid-template-columns:1fr;gap:8px;padding-bottom:16px}
+ .nc-article .nc-more{justify-self:start}
+ .nc-article .nc-pair{grid-template-columns:1fr;margin:18px 0}
+ .nc-article .nc-side{padding:0;min-width:0}
+ .nc-article .nc-side+.nc-side{border-left:0;border-top:1px solid #415349;padding:18px 0 0;margin-top:18px}
+ .nc-article .nc-result b{margin-top:12px}
+ .nc-article .nc-side select{font-size:18px}
+}
+/* Traces connect the two parallel descriptions to the verifier. */
+.nc-article{--nc-blue:#98d3f8;--nc-fail:#ffb49f;--nc-wire:#74bcaa}
+.nc-article :is(h2,.nc-detail){scroll-margin-top:16px}
+.nc-article :is(.nc-atlas,.nc-detail){container-type:inline-size;margin:22px 0 26px;color:var(--ink);font:16px/1.58 var(--font);overflow-wrap:anywhere;border:1px solid #3c544c;border-radius:12px;background:radial-gradient(circle at 50% 0,#22403866,transparent 50%),radial-gradient(#8cb7ab13 .9px,transparent 1px) 0 0/16px 16px,#0c1513;padding:clamp(14px,2.2vw,28px)}
+.nc-article :is(.nc-atlas,.nc-detail) [data-lang]{display:block}
+.nc-article .nc-atlas .nc-glyph,.nc-article .nc-detail .nc-glyph{display:block;width:44px;height:44px;flex:none;color:var(--tone,var(--nc-jade));margin:0}
+.nc-article .nc-bar{display:flex;align-items:baseline;gap:6px 22px;justify-content:space-between;flex-wrap:wrap;color:var(--nc-copy);margin-bottom:22px}
+.nc-article .nc-bar b{font:500 21px/1.4 var(--display);color:var(--nc-jade)}
+.nc-article .nc-atlas>.nc-bar{margin-bottom:10px;align-items:center}
+.nc-article .nc-stacks{display:flex;align-items:stretch;max-width:100%;border-bottom:1px solid #4c675f}
+.nc-article .nc-stacks label{position:relative;display:flex;align-items:center;cursor:pointer;min-height:44px;padding:0 clamp(6px,1.7cqi,18px);color:var(--nc-copy);font:16px/1.5 var(--font)}
+.nc-article .nc-stacks input{position:absolute;opacity:0;width:1px;height:1px}
+.nc-article .nc-stacks label:has(:checked){color:var(--nc-jade);box-shadow:0 2px var(--nc-jade);background:#92e7bd0b}
+.nc-article .nc-stacks label:hover{background:#92e7bd15}
+.nc-article .nc-stacks label:has(:focus-visible){outline:2px solid var(--nc-gold);outline-offset:3px}
+.nc-article .nc-hint{color:var(--nc-copy);margin:14px 0 22px}
+.nc-article .nc-front{display:grid;grid-template-columns:28% 5% 34% 5% 28%;align-items:center}
+.nc-article .nc-front .nc-fork{width:100%;height:100%;margin:0;color:var(--nc-wire);min-height:0}
+.nc-article .nc-front .nc-fork:nth-last-child(2){transform:scaleX(-1)}
+.nc-article .nc-twins{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+.nc-article .nc-atlas .nc-block{display:flex;align-items:center;gap:12px;position:relative;background:#162721;border:1px solid #4b7769;border-radius:8px;padding:14px 16px;text-decoration:none;color:var(--ink)}
+.nc-article .nc-front>.nc-block,.nc-article .nc-gate .nc-block{flex-direction:column;text-align:center;padding:18px 12px}
+.nc-article .nc-block b,.nc-article .nc-branch b{font:500 22px/1.38 var(--display)}
+.nc-article .nc-tool{display:block;color:var(--nc-jade);font:600 16px/1.5 var(--font);margin:4px 0 2px}
+.nc-article .nc-out{color:var(--nc-copy)}
+.nc-article .nc-atlas .nc-block:is(:hover,:focus-visible){border-color:var(--nc-jade);background:#20392e}
+.nc-article .nc-atlas a:focus-visible{outline:2px solid var(--nc-gold);outline-offset:4px}
+.nc-article .nc-gate .nc-block::before,.nc-article .nc-twins .nc-block::before{content:"";position:absolute;left:-8px;top:calc(50% - 5px);border-left:8px solid var(--nc-wire);border-block:5px solid transparent}
+.nc-article .nc-gate{display:grid;align-items:center;position:relative;align-self:stretch}
+.nc-article .nc-gate::before{content:"";position:absolute;left:50%;top:50%;bottom:0;border-left:1px solid var(--nc-wire)}
+.nc-article .nc-retry{position:relative;width:86%;text-align:right;padding:22px 16px 0 0;border-right:1px solid var(--nc-wire)}
+.nc-article .nc-retry a{font:16px/1.6 var(--font)}
+.nc-article .nc-retry::after{content:"";position:absolute;inset:4px 0 auto 58.14%;height:10px;border-left:1px dashed;border-bottom:1px dashed;border-bottom-left-radius:5px;color:var(--nc-fail)}
+.nc-article .nc-retry::before{content:"";position:absolute;left:calc(58.14% - 4px);top:0;border-bottom:7px solid var(--nc-fail);border-inline:4px solid transparent}
+.nc-article .nc-split{position:relative;display:flex;justify-content:center;text-align:center;padding:10px 0 24px;color:var(--nc-jade);font-weight:600}
+.nc-article .nc-split>span{position:relative;background:#0e1916;padding-inline:10px;max-width:70%}
+.nc-article .nc-split::before{content:"";position:absolute;inset:0 14% calc(50% + 6px) 50%;border-right:1px solid var(--nc-wire);border-bottom:1px solid var(--nc-wire);border-bottom-right-radius:8px}
+.nc-article .nc-split::after{content:"";position:absolute;inset:auto 24% 0;height:16px;border:1px solid var(--nc-wire);border-bottom:0;border-radius:8px 8px 0 0;border-color:var(--nc-wire) var(--nc-gold) transparent var(--nc-blue)}
+.nc-article .nc-paths{display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.nc-article .nc-fpga{--tone:var(--nc-blue)}
+.nc-article .nc-asic{--tone:var(--nc-gold)}
+.nc-article .nc-path{display:grid;grid-template-rows:subgrid;grid-row:1/6;row-gap:0;min-width:0;border-top:2px solid var(--tone);background:linear-gradient(180deg,color-mix(in srgb,var(--tone) 9%,#0c1513),#0c1513);padding:0 18px}
+.nc-article .nc-branch{display:flex;align-items:center;gap:12px;padding:14px 0;color:var(--tone)}
+.nc-article .nc-atlas .nc-stop{display:block;position:relative;padding:4px 0 12px 32px;color:var(--nc-copy);text-decoration:none}
+.nc-article .nc-stop b{font:600 18px/1.55 var(--font);color:var(--tone)}
+.nc-article .nc-stop>span{display:block}
+.nc-article .nc-stop::before,.nc-article .nc-stop::after{content:"";position:absolute;left:12px;top:18px}
+.nc-article .nc-stop:has(+.nc-stop)::before{height:100%;border-left:1px solid var(--tone);opacity:.55}
+.nc-article .nc-stop::after{left:7px;top:12px;width:9px;height:9px;border:1.5px solid var(--tone);border-radius:50%;background:#15201b}
+.nc-article .nc-stop:is(:hover,:focus-visible)::after,.nc-article .nc-stop:has(+.nc-end)::after{background:var(--tone)}
+.nc-article .nc-atlas a:is(:hover,:focus-visible) b{text-decoration:underline;text-underline-offset:5px}
+.nc-article .nc-related{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--nc-line);color:var(--nc-copy)}
+.nc-article .nc-other{margin-left:auto}
+.nc-article .nc-end{border-top:1px solid var(--nc-line);padding:12px 0;color:var(--tone)}
+.nc-article .nc-links [data-lang=en]::after{content:" "}
+@container(max-width:780px){
+ .nc-article .nc-twins .nc-block{padding:12px;gap:8px}
+ .nc-article .nc-front .nc-glyph{width:34px;height:34px}
+}
+@container(max-width:670px){
+ .nc-article .nc-front{display:block}
+ .nc-article .nc-front .nc-fork{display:none}
+ .nc-article .nc-front>.nc-block,.nc-article .nc-gate .nc-block{flex-direction:row;text-align:left;padding:12px}
+ .nc-article .nc-twins{
+   position:relative;margin:0 12px;padding:18px 16px;gap:12px;
+   background:linear-gradient(var(--nc-wire),var(--nc-wire)) 0 calc(25% + 6px)/100% 1px no-repeat,
+              linear-gradient(var(--nc-wire),var(--nc-wire)) 0 calc(75% - 6px)/100% 1px no-repeat;
+ }
+ .nc-article .nc-twins::before,.nc-article .nc-twins::after{content:"";position:absolute;border-left:1px solid var(--nc-wire)}
+ .nc-article .nc-twins::before{left:0;top:0;bottom:calc(25% + 6px)}
+ .nc-article .nc-twins::after{right:0;top:calc(25% + 6px);bottom:0}
+ .nc-article .nc-gate .nc-block::before{left:auto;right:7px;top:-8px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--nc-wire)}
+ .nc-article .nc-stacks{width:100%}
+ .nc-article .nc-stacks label{flex:1 1 auto;justify-content:center}
+ .nc-article .nc-paths{grid-template-columns:minmax(0,1fr);gap:22px}
+ .nc-article .nc-path{grid-row:auto;grid-template-rows:auto;padding:0 12px}
+ .nc-article .nc-paths{padding-left:14px;border-left:1px solid var(--nc-wire)}
+ .nc-article .nc-branch{position:relative}
+ .nc-article .nc-branch::before{position:absolute;content:"";left:-27px;top:-2px;width:16px;height:2px;background:var(--tone)}
+ .nc-article .nc-split{justify-content:flex-start;text-align:left;padding:20px 0 14px}
+ .nc-article .nc-split::after,.nc-article .nc-split::before,.nc-article .nc-retry::before,.nc-article .nc-retry::after,.nc-article .nc-gate::before{display:none}
+ .nc-article .nc-retry{width:100%;text-align:left;border-right:0;padding:0 0 0 12px;margin:14px 0 0;border-left:1px dashed var(--nc-fail)}
+ .nc-article .nc-split>span{padding:0;max-width:100%;background:transparent}
+ .nc-article .nc-related{gap:10px 18px}
+ .nc-article .nc-other{margin:0}
+}
+@container(max-width:360px){
+ .nc-article .nc-front .nc-glyph{width:26px;height:26px}
+ .nc-article .nc-front .nc-block{gap:9px;padding:10px}
+ .nc-article .nc-paths .nc-glyph{width:32px;height:32px}
+ .nc-article .nc-block b,.nc-article .nc-branch b{font-size:20px}
+ .nc-article .nc-atlas .nc-stop{padding-left:22px}
+ .nc-article .nc-stop::before{left:5px}
+ .nc-article .nc-stop::after{left:0}
+}
+/* Recorded values, hardware interfaces and process files share the same legend. */
+.nc-article .nc-scope{--names:33%;position:relative}
+.nc-article .nc-signal{display:grid;grid-template-columns:var(--names) repeat(3,minmax(0,1fr));align-items:center;border-top:1px solid var(--nc-line)}
+.nc-article .nc-signal>div{padding:12px 0}
+.nc-article .nc-signal>div:first-child{display:flex;flex-wrap:wrap;gap:1px 12px;align-items:center}
+.nc-article .nc-signal i{font:16px/1.5 var(--mono);color:var(--nc-copy)}
+.nc-article .nc-signal>div:not(:first-child){font:18px/1.6 var(--mono);text-align:center;align-self:stretch;display:grid;place-items:center;border-left:1px solid var(--nc-line)}
+.nc-article .nc-signal>div:last-child{background:#e1b8780d}
+.nc-article .nc-bad>div:last-child{color:var(--nc-fail);background:#773e324d}
+.nc-article .nc-good>div:last-child{color:var(--nc-jade);background:#205b493a}
+.nc-article .nc-clock{margin-left:var(--names);padding-bottom:10px;color:var(--nc-jade)}
+.nc-article .nc-detail .nc-clock svg{display:block;width:100%;height:25px;margin:0}
+.nc-article .nc-foot{color:var(--nc-copy);margin-top:10px;padding-top:18px;border-top:1px solid var(--nc-line)}
+.nc-article .nc-build,.nc-article .nc-bus{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;color:var(--nc-copy);text-align:center}
+.nc-article .nc-build b,.nc-article .nc-buses b,.nc-article .nc-hand b,.nc-article .nc-parallel b{font:600 19px/1.6 var(--font);display:block;color:var(--ink)}
+.nc-article .nc-buses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%;text-align:center;position:relative;padding:16px 0}
+.nc-article .nc-buses::before,.nc-article .nc-buses::after{content:"";position:absolute;inset:16px 23.5% auto;height:15px;border:1px solid var(--nc-blue);border-width:1px 1px 0;border-radius:6px 6px 0 0}
+.nc-article .nc-buses::after{inset:auto 23.5% 16px;transform:scaleY(-1)}
+.nc-article .nc-buses>div{padding:20px 0 15px;display:flex;flex-direction:column;align-items:center}
+.nc-article .nc-buses>div>b{font:17px/1.8 var(--mono);color:var(--nc-blue)}
+.nc-article .nc-buses>div>div{position:relative;margin-top:28px;flex:1;width:100%;padding:12px 6px;border:1px solid #477894;border-radius:6px;background:#13202a}
+.nc-article .nc-buses>div>div::before{position:absolute;content:"";left:50%;top:-22px;height:22px;border-left:1px dashed var(--nc-blue)}
+.nc-article .nc-bus b{color:var(--nc-blue);font:600 18px/1.5 var(--mono)}
+.nc-article .nc-process{--tone:var(--nc-gold)}
+.nc-article .nc-hand{position:relative;display:grid;align-items:center;grid-template-columns:44px minmax(0,1.3fr) minmax(0,1fr);gap:6px 20px;padding-block:16px;border-top:1px solid var(--nc-line)}
+.nc-article .nc-hand+.nc-hand::before{content:"";position:absolute;left:21px;top:-10px;height:19px;border-left:1px solid var(--tone)}
+.nc-article .nc-hand>div:last-child{color:var(--tone);padding-left:18px;border-left:1px solid #635034}
+.nc-article .nc-parallel{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;padding-top:20px;border-top:1px solid var(--tone)}
+.nc-article .nc-parallel a{display:block;text-decoration:none;color:var(--nc-copy)}
+.nc-article .nc-parallel a b{color:var(--tone);text-decoration:underline;text-underline-offset:4px}
+.nc-article .nc-parallel a:hover{color:var(--ink)}
+.nc-article .nc-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font:16px/1.5 var(--font)}
+.nc-article .nc-links a{display:inline-flex;min-height:44px;align-items:center;gap:8px}
+.nc-article .nc-group-top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;column-gap:22px}
+.nc-article .nc-group-top:has(:target) h3{color:var(--nc-jade)}
+.nc-article .nc-group-top .nc-links{gap:8px 18px}
+.nc-article .nc-group-top .nc-links a:last-child{color:var(--nc-copy)}
+@container(max-width:540px){
+ .nc-article .nc-signal>div:not(:first-child),.nc-article .nc-signal i{font-size:16px}
+ .nc-article .nc-buses{gap:3%}
+ .nc-article .nc-buses>div>b{font-size:16px}
+ .nc-article .nc-buses>div>div b{font-size:17px}
+ .nc-article .nc-hand{grid-template-columns:34px minmax(0,1fr);column-gap:14px}
+ .nc-article .nc-hand .nc-glyph{width:34px;height:34px}
+ .nc-article .nc-hand+.nc-hand::before{left:16px}
+ .nc-article .nc-hand>div:last-child{grid-column:2;padding:0;border:0}
+ .nc-article .nc-parallel{grid-template-columns:minmax(0,1fr)}
+}
+@container(max-width:320px){
+ .nc-article .nc-buses>div>b{font:600 16px/1.8 var(--font)}
+ .nc-article .nc-buses>div>div{padding:10px 4px}
+ .nc-article .nc-scope{--names:32%}
+}
+</style>
+</head>
+<body>
+<div class="lesson nc-article">
+<section>
+<h2 id="workflow" class="parallel-text"><span lang="en" data-lang="en">One circuit, two implementation paths</span><span lang="zh-CN" data-lang="zh">从算法到芯片</span></h2>
+<div class="nc-atlas">
+  <div class="nc-bar">
+    <b id="nc-stack-label"><span lang="en" data-lang="en">Simulation and ASIC tools</span><span lang="zh-CN" data-lang="zh">仿真与 ASIC 工具组合</span></b>
+    <div class="nc-stacks" role="radiogroup" aria-labelledby="nc-stack-label" hidden>
+      <label><input type="radio" name="nc-stack" value="open" checked><span><span lang="en" data-lang="en">Open source</span><span lang="zh-CN" data-lang="zh">开源</span></span></label>
+      <label><input type="radio" name="nc-stack" value="synopsys"><span>Synopsys</span></label>
+      <label><input type="radio" name="nc-stack" value="cadence"><span>Cadence</span></label>
+    </div>
+  </div>
+  <div class="nc-hint" aria-live="polite" aria-atomic="true">
+    <div data-stack-note="open"><span lang="en" data-lang="en">Start with a Python testbench and a small block. Check that your process has the libraries and rule files the open tools need.</span><span lang="zh-CN" data-lang="zh">已有 Python 参考程序，先用 cocotb 测一个小模块。做版图前，核对工艺库和验证规则是否支持这套开源工具。</span></div>
+    <div data-stack-note="synopsys" hidden><span lang="en" data-lang="en">A team with VCS and Verdi can reuse its UVM environment. Here Siemens Calibre handles physical verification. The FPGA still needs Vivado.</span><span lang="zh-CN" data-lang="zh">团队已有 VCS 和 Verdi 时，可以复用 UVM 验证环境。这套组合用西门子的 Calibre 做物理验证，FPGA 仍用 Vivado。</span></div>
+    <div data-stack-note="cadence" hidden><span lang="en" data-lang="en">If your testbench runs on Xcelium, debug in SimVision. Here Siemens Calibre checks the layout. The board still uses Vivado.</span><span lang="zh-CN" data-lang="zh">已有 Xcelium 验证环境时，可用 SimVision 调试。这套组合用西门子的 Calibre 检查版图，开发板仍用 Vivado。</span></div>
+  </div>
+  <div class="nc-front">
+    <a href="#model" class="nc-block">
+  <svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M7 9L24 5 41 12 24 38 7 9M7 24L24 5 41 35 24 38 7 24 24 21 41 12M7 39L24 21 41 35M7 9L24 21M7 39L24 38" opacity=".56"/><circle cx="7" cy="9" r="3.3" fill="#182c26"/><circle cx="7" cy="24" r="3.3" fill="#182c26"/><circle cx="7" cy="39" r="3.3" fill="#182c26"/><circle cx="24" cy="5" r="3.3" fill="#182c26"/><circle cx="24" cy="21" r="3.3" fill="#182c26"/><circle cx="24" cy="38" r="3.3" fill="#182c26"/><circle cx="41" cy="12" r="3.3" fill="#182c26"/><circle cx="41" cy="35" r="3.3" fill="#182c26"/></svg>
+  <span><b><span lang="en" data-lang="en">Update · 127 + 1</span><span lang="zh-CN" data-lang="zh">权重更新 · 127 + 1</span></b><span class="nc-tool">PyTorch / JAX</span><span class="nc-out"><span lang="en" data-lang="en">Signed 8-bit weights, saturating addition</span><span lang="zh-CN" data-lang="zh">8 位有符号权重，溢出时限幅</span></span></span>
+</a>
+    <svg class="nc-fork" aria-hidden="true" viewBox="0 0 50 200" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5">
+  <path vector-effect="non-scaling-stroke" d="M0 100H25M50 50H32Q25 50 25 57V143Q25 150 32 150H50"/>
+  <circle cx="25" cy="100" r="4" stroke="none" fill="currentColor"/>
+</svg>
+    <div class="nc-twins">
+      <a href="#arithmetic" class="nc-block">
+  <svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path opacity=".45" stroke-dasharray="2 4" d="M3 10H46M3 38H46M24 3V45"/><path d="M3 38H10L38 10H46M38 10L43 5" /><circle cx="38" cy="10" r="3" fill="currentColor"/></svg>
+  <span><b><span lang="en" data-lang="en">Integer reference</span><span lang="zh-CN" data-lang="zh">整数参考模型</span></b><span class="nc-tool">Python + NumPy</span><span class="nc-out"><span lang="en" data-lang="en">Expected value · 127</span><span lang="zh-CN" data-lang="zh">给出期望值 127</span></span></span>
+</a>
+      <a href="#architecture" class="nc-block">
+  <svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M1 14H9M1 32H9M9 7L21 13V33L9 39ZM21 23H31M31 10H43V38H31ZM31 30L35 33 31 36M43 23H47M16 36V44H26V23"/><circle cx="26" cy="23" r="2" fill="currentColor"/></svg>
+  <span><b><span lang="en" data-lang="en">Design the circuit</span><span lang="zh-CN" data-lang="zh">架构与电路设计</span></b><span class="nc-tool">SystemVerilog</span><span class="nc-out"><span lang="en" data-lang="en">RTL · registers and logic</span><span lang="zh-CN" data-lang="zh">用 RTL 描述寄存器与逻辑</span></span></span>
+</a>
+    </div>
+    <svg class="nc-fork" aria-hidden="true" viewBox="0 0 50 200" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5">
+  <path vector-effect="non-scaling-stroke" d="M0 100H25M50 50H32Q25 50 25 57V143Q25 150 32 150H50"/>
+  <circle cx="25" cy="100" r="4" stroke="none" fill="currentColor"/>
+</svg>
+    <div class="nc-gate"><a href="#verification" class="nc-block">
+  <svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path opacity=".45" stroke-dasharray="2 4" d="M12 2V46M33 2V46"/><path d="M2 13H12V5H33V13H46M2 28H12V20H33V28H46M2 43H12V35H33V43H46"/></svg>
+  <span><b><span lang="en" data-lang="en">Check each write</span><span lang="zh-CN" data-lang="zh">仿真核对</span></b><span class="nc-tool"><span data-tool="testbench">cocotb</span> + <span data-tool="simulators">Verilator</span></span><span class="nc-out"><span lang="en" data-lang="en">Compare RTL writes with the reference</span><span lang="zh-CN" data-lang="zh">逐次比对写回值和期望值</span></span></span>
+</a></div>
+  </div>
+  <div class="nc-retry"><a href="#trace"><span lang="en" data-lang="en">Got −128? Inspect the trace in <span data-tool="waveform">Surfer</span> and check the RTL.</span><span lang="zh-CN" data-lang="zh">写回 −128？用 <span data-tool="waveform">Surfer</span> 查波形，回到 RTL 检查位宽。</span></a></div>
+  <div class="nc-split"><span><span lang="en" data-lang="en">Both paths start from verified RTL</span><span lang="zh-CN" data-lang="zh">验证通过，两路复用同一份 RTL</span></span></div>
+  <div class="nc-paths">
+    <div class="nc-path nc-fpga">
+      <div class="nc-branch"><svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="6" width="42" height="36" rx="3"/><path d="M8 11H27V30H8ZM11 15H24M11 20H24M11 25H24M32 12H40V20H32ZM32 25H40V36H32ZM9 36H27" /></svg><b><span lang="en" data-lang="en">FPGA prototype</span><span lang="zh-CN" data-lang="zh">FPGA 原型</span></b></div>
+      <a href="#boards" class="nc-stop"><b>PYNQ-Z2</b><span><span lang="en" data-lang="en">Choose a board with the right interfaces and enough logic.</span><span lang="zh-CN" data-lang="zh">按接口、带宽和片上资源选定板卡。</span></span></a>
+      <a href="#fpga-tools" class="nc-stop"><b>Vivado</b><span><span lang="en" data-lang="en">Implement the RTL for this board. Export the .bit and .hwh files.</span><span lang="zh-CN" data-lang="zh">结合板级约束做综合与实现，导出 .bit 和 .hwh。</span></span></a>
+      <a href="#board-link" class="nc-stop"><b>Python + PYNQ</b><span><span lang="en" data-lang="en">Load the design, write test inputs and read back 127.</span><span lang="zh-CN" data-lang="zh">加载设计，写入测试数据，读回 127。</span></span></a>
+      <a class="nc-end" href="#kit"><span lang="en" data-lang="en">Measure transfer time and core latency on the board.</span><span lang="zh-CN" data-lang="zh">在板上分开测传输耗时和核心延迟。</span></a>
+    </div>
+    <div class="nc-path nc-asic">
+      <div class="nc-branch"><svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M9 9H39V39H9ZM13 13H23V27H13ZM27 13H35V20H27ZM27 24H35V35H27ZM13 31H23V35H13Z"/><path d="M13 4V9M13 39V44M4 13H9M39 13H44"/><path d="M19 4V9M19 39V44M4 19H9M39 19H44"/><path d="M25 4V9M25 39V44M4 25H9M39 25H44"/><path d="M31 4V9M31 39V44M4 31H9M39 31H44"/><path d="M37 4V9M37 39V44M4 37H9M39 37H44"/></svg><b><span lang="en" data-lang="en">Custom silicon · ASIC</span><span lang="zh-CN" data-lang="zh">ASIC 专用芯片</span></b></div>
+      <a href="#synthesis" class="nc-stop"><b><span data-tool="synthesis">Yosys</span></b><span><span lang="en" data-lang="en">Map RTL to the target cell library. Export a gate-level netlist.</span><span lang="zh-CN" data-lang="zh">将 RTL 映射到标准单元，生成门级网表。</span></span></a>
+      <a href="#placement" class="nc-stop"><b><span data-tool="placement">OpenROAD</span></b><span><span lang="en" data-lang="en">Place cells, build the clock tree and route the wires.</span><span lang="zh-CN" data-lang="zh">放置单元、构建时钟树、完成布线。</span></span></a>
+      <a href="#signoff" class="nc-stop"><b><span data-tool="timing">OpenSTA</span> + <span data-tool="layout-check">KLayout</span></b><span><span lang="en" data-lang="en">Check timing and layout. Tapeout requires foundry signoff.</span><span lang="zh-CN" data-lang="zh">检查时序与版图，按工艺要求完成签核。</span></span></a>
+      <a class="nc-end" href="#silicon"><span lang="en" data-lang="en">After fabrication and test, rerun the same inputs on silicon.</span><span lang="zh-CN" data-lang="zh">封测后，用同一组输入复测样片。</span></a>
+    </div>
+  </div>
+  <div class="nc-related"><span lang="en" data-lang="en">Across stages</span><span lang="zh-CN" data-lang="zh">贯穿各阶段</span><a href="#environment"><span lang="en" data-lang="en">Environment</span><span lang="zh-CN" data-lang="zh">运行环境</span></a><a href="#computers"><span lang="en" data-lang="en">Workstation</span><span lang="zh-CN" data-lang="zh">开发主机</span></a><a href="#tracking"><span lang="en" data-lang="en">Experiments</span><span lang="zh-CN" data-lang="zh">实验记录</span></a><a class="nc-other" href="#analog"><span lang="en" data-lang="en">Analog design</span><span lang="zh-CN" data-lang="zh">模拟电路分支</span></a></div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">Take one update to a neuron’s weight. Adding 1 to 127 gives 128, outside the range of a signed byte. We want to store 127. The reference program says what to store. The circuit description also specifies <em>when</em> to store it. Verification checks both against the same inputs.</span><span lang="zh-CN" data-lang="zh">以神经元的一次权重更新为例。127 加 1 得到 128，超出了 8 位有符号整数的范围。我们规定写回上限 127。参考程序告诉我们<strong>该写什么</strong>，电路还得规定<strong>在哪一拍写</strong>。仿真时把同一组输入交给两边，逐次核对。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">An FPGA lets us try the circuit on an existing device. An ASIC flow estimates area and timing for a particular manufacturing process. Either team can start with the same portable RTL. Each supplies its own memories, interfaces and constraints. An FPGA configuration file never goes to the foundry.</span><span lang="zh-CN" data-lang="zh">想看数据能不能从相机实时送进来，就用可反复配置的 FPGA 做原型。想知道采用某种工艺后芯片要占多大面积，就走 ASIC 路线。两路可以同时开始，各自接上存储器、接口和时钟约束。交给代工厂的是签核后的版图，FPGA 配置文件只供目标器件使用。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">The three tool combinations are examples. Keep the reference vectors, the interface contract and the portable RTL. Recheck simulation scripts, libraries and process support when switching tools. On this board the FPGA step still uses Vivado.</span><span lang="zh-CN" data-lang="zh">图中的三套组合是选型示例。更换工具时，可以保留参考数据、接口约定和可移植的 RTL。仿真脚本、器件库和工艺支持要重新核对。只要目标板还是 PYNQ-Z2，图中的 FPGA 实现就仍用 Vivado。</span></p>
+</section>
+<section>
+<h2 id="compare" class="parallel-text"><span lang="en" data-lang="en">Compare tools by task</span><span lang="zh-CN" data-lang="zh">同类产品怎么选？</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">A plus sign connects tools that work together. Verilator runs the circuit and cocotb drives its inputs. To replace Verilator, compare it with another simulator. To change how tests are written, look at the testbench options.</span><span lang="zh-CN" data-lang="zh">图中的加号把分工不同的工具连起来。以开源组合为例，Verilator 运行电路，cocotb 给电路送入数据。想换掉 Verilator，就比较仿真器。想改变测试用例的写法，就比较测试平台。</span></p>
+<div class="nc-picker" hidden>
+  <div class="nc-pick-head">
+    <label for="nc-task"><span lang="en" data-lang="en">Task</span><span lang="zh-CN" data-lang="zh">设计任务</span></label>
+    <select id="nc-task"></select>
+    <a class="nc-more" href="#simulators"><span lang="en" data-lang="en">See the full group</span><span lang="zh-CN" data-lang="zh">查看本组全部产品</span></a>
+  </div>
+  <div class="nc-pair">
+    <div class="nc-side">
+      <label><span aria-hidden="true">A</span><span class="nc-sr"><span lang="en" data-lang="en">Option A</span><span lang="zh-CN" data-lang="zh">选项 A</span></span><select></select></label>
+      <div class="nc-result" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <div class="nc-side">
+      <label><span aria-hidden="true">B</span><span class="nc-sr"><span lang="en" data-lang="en">Option B</span><span lang="zh-CN" data-lang="zh">选项 B</span></span><select></select></label>
+      <div class="nc-result" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </div>
+  <div class="nc-verdict"><b><span lang="en" data-lang="en">How to choose</span><span lang="zh-CN" data-lang="zh">选择建议</span></b><div aria-live="polite"></div></div>
+</div>
+<div hidden id="nc-advice">
+  <p class="parallel-text" data-options="PyTorch|JAX"><span lang="en" data-lang="en">If the deliverable is a working layer from an existing PyTorch model, export it directly. If you are studying a family of functions and their derivatives, JAX makes the transformation explicit.</span><span lang="zh-CN" data-lang="zh">要复现现有 PyTorch 模型中的一层，直接导出最省事。要反复研究一组函数及其导数，用 JAX 可以把求导作为函数变换来写。</span></p>
+  <p class="parallel-text" data-options="Python int|NumPy"><span lang="en" data-lang="en">Trace the first overflow with Python integers. Then use NumPy to replay the same rule over a batch and compare intermediate values.</span><span lang="zh-CN" data-lang="zh">先用 Python 整数查清第一次溢出，再用 NumPy 批量复算，逐项核对中间结果。</span></p>
+  <p class="parallel-text" data-options="TensorBoard|MLflow Tracking"><span lang="en" data-lang="en">For the question “when did accuracy drop?”, open TensorBoard. To recover the exact model and settings from that run, log them with MLflow.</span><span lang="zh-CN" data-lang="zh">想知道准确率从哪一轮开始下降，看 TensorBoard。还要找回那次训练的模型和参数，就用 MLflow 把它们一起记录。</span></p>
+  <p class="parallel-text" data-options="Pixi|uv"><span lang="en" data-lang="en">For Python tests against a system-installed simulator, choose uv. If your environment must also resolve Conda packages, start with Pixi.</span><span lang="zh-CN" data-lang="zh">仿真器已经装在系统里，只管 Python 测试依赖，选 uv。还要统一管理 Conda 软件包，选 Pixi。</span></p>
+  <p class="parallel-text" data-options="Docker|Podman"><span lang="en" data-lang="en">Keep the runtime already used by your build system. On a shared host that disallows a central container daemon, evaluate rootless Podman first.</span><span lang="zh-CN" data-lang="zh">构建系统已有可用的 Docker 环境就继续用。共享主机不允许常驻容器服务时，优先试普通用户模式的 Podman。</span></p>
+  <p class="parallel-text" data-options="C++|SystemC"><span lang="en" data-lang="en">Both use C++. Use a loop for one clock and one queue. SystemC earns its setup cost when several modules must synchronize events.</span><span lang="zh-CN" data-lang="zh">两者都用 C++。单时钟、单队列直接写循环很清楚。多个模块需要协调事件时，SystemC 的调度机制更有用。</span></p>
+  <p class="parallel-text" data-options="SystemVerilog|Chisel"><span lang="en" data-lang="en">For a fixed core, direct RTL is easier to trace. When you need a generator for many array sizes, compare the cost of maintaining Scala with the repetition it removes.</span><span lang="zh-CN" data-lang="zh">固定结构的小核心，直接写 SystemVerilog 便于追踪信号。要生成多种尺寸的阵列，再衡量 Chisel 减少的重复代码是否值得引入 Scala。</span></p>
+  <p class="parallel-text" data-options="Verilator|Icarus Verilog"><span lang="en" data-lang="en">For a short Verilog example, start with iverilog and vvp. For long regressions, benchmark the compiled Verilator model including its initial build time.</span><span lang="zh-CN" data-lang="zh">短小的 Verilog 例子可以从 Icarus 开始。大量重复测试时再试 Verilator，比较总时间时要计入首次编译。</span></p>
+  <p class="parallel-text" data-options="Verilator|VCS"><span lang="en" data-lang="en">Try Verilator for repeated numerical checks. Keep VCS for an existing commercial verification environment that relies on VCS-specific libraries or coverage.</span><span lang="zh-CN" data-lang="zh">反复比对数值结果，先试 Verilator。若现有验证环境依赖 VCS 专用库或覆盖率流程，沿用 VCS 更稳妥。</span></p>
+  <p class="parallel-text" data-options="Verilator|Xcelium"><span lang="en" data-lang="en">A compact RTL and Python test can start with Verilator. Give Xcelium priority for a mixed-language design or a dedicated X-propagation investigation.</span><span lang="zh-CN" data-lang="zh">小型 RTL 配 Python 测试，先用 Verilator。多种硬件语言混合，或专门排查未知值传播时，优先评估 Xcelium。</span></p>
+  <p class="parallel-text" data-options="Icarus Verilog|VCS"><span lang="en" data-lang="en">Try Icarus on a standalone Verilog module. Check VCS first when you need to run a supplied enterprise SystemVerilog testbench unchanged.</span><span lang="zh-CN" data-lang="zh">独立 Verilog 模块先试 Icarus。要原样运行已有的大型 SystemVerilog 验证环境，先查它是否已适配 VCS。</span></p>
+  <p class="parallel-text" data-options="Icarus Verilog|Xcelium"><span lang="en" data-lang="en">Icarus is a small starting point for a Verilog example. Reusing mixed-language IP in Xcelium can save the work of replacing simulation models.</span><span lang="zh-CN" data-lang="zh">验证一个 Verilog 例子可以用 Icarus。要复用已有的混合语言模块，在 Xcelium 中联调可以减少重写仿真模型的工作。</span></p>
+  <p class="parallel-text" data-options="VCS|Xcelium"><span lang="en" data-lang="en">Run the same suite on both. Include compile time, license queues, coverage collection and time spent diagnosing a failed test before switching.</span><span lang="zh-CN" data-lang="zh">用同一套用例比较两者，把编译、排队等授权、收集覆盖率和定位失败用例的时间都算进去，再决定是否迁移。</span></p>
+  <p class="parallel-text" data-options="cocotb|UVM"><span lang="en" data-lang="en">Choose cocotb to reuse NumPy checks. Choose UVM to reuse SystemVerilog bus agents and verification components across interfaces.</span><span lang="zh-CN" data-lang="zh">主要想复用 NumPy 参考程序，选 cocotb。要跨接口复用现成的 SystemVerilog 总线代理和验证组件，选 UVM。</span></p>
+  <p class="parallel-text" data-options="Surfer|GTKWave"><span lang="en" data-lang="en">For a small public demonstration try Surfer. If the team shares GTKWave signal layouts, reusing those files saves manual setup.</span><span lang="zh-CN" data-lang="zh">用公开波形演示时可以试 Surfer。团队积累了 GTKWave 的分组配置时，沿用它可以省去重新排列信号的时间。</span></p>
+  <p class="parallel-text" data-options="Surfer|Verdi"><span lang="en" data-lang="en">A waveform is enough to illustrate a timing mismatch in Surfer. For FSDB traces tied to a large source tree, use Verdi’s integrated debug workflow.</span><span lang="zh-CN" data-lang="zh">只需展示时序差异，Surfer 就够。要从 FSDB 波形追到大型工程中的源代码，选 Verdi。</span></p>
+  <p class="parallel-text" data-options="Surfer|SimVision"><span lang="en" data-lang="en">Use Surfer for a portable trace. Inside an Xcelium run, SimVision can help identify which driver changed the signal.</span><span lang="zh-CN" data-lang="zh">看独立波形文件可以用 Surfer。在 Xcelium 工程里要追查谁改变了信号，优先用 SimVision。</span></p>
+  <p class="parallel-text" data-options="GTKWave|Verdi"><span lang="en" data-lang="en">GTKWave opens common trace files directly. Choose Verdi if the debugging question requires the FSDB database and source hierarchy together.</span><span lang="zh-CN" data-lang="zh">看通用波形文件可直接用 GTKWave。需要联查 FSDB 数据库和源码层次时用 Verdi。</span></p>
+  <p class="parallel-text" data-options="GTKWave|SimVision"><span lang="en" data-lang="en">Use GTKWave for exported VCD or FST traces. Stay in SimVision to retain the Cadence debug context for driver tracing.</span><span lang="zh-CN" data-lang="zh">已导出 VCD 或 FST 就可用 GTKWave。还要结合 Cadence 工程追踪驱动关系时，用 SimVision。</span></p>
+  <p class="parallel-text" data-options="Verdi|SimVision"><span lang="en" data-lang="en">Start with the native debug database. Keep FSDB and Verdi together, or open the Xcelium run in SimVision before converting traces.</span><span lang="zh-CN" data-lang="zh">先看现有仿真数据库。FSDB 配 Verdi，Xcelium 工程先用 SimVision 打开，能保留更多调试上下文。</span></p>
+  <p class="parallel-text" data-options="CPU|RAM"><span lang="en" data-lang="en">When test workers saturate the cores, consider more CPU capacity. If jobs begin swapping, reduce concurrency or add memory first.</span><span lang="zh-CN" data-lang="zh">多个测试进程把核心占满时，才考虑增加算力。若系统已频繁换页，先降并发或加内存。</span></p>
+  <p class="parallel-text" data-options="CPU|SSD"><span lang="en" data-lang="en">Compare runs with and without waveform recording. If time goes into waiting for writes, address trace size and disk throughput before adding cores.</span><span lang="zh-CN" data-lang="zh">对比打开和关闭波形记录的耗时。如果主要在等文件写完，先减少波形数据或改善磁盘吞吐。</span></p>
+  <p class="parallel-text" data-options="CPU|GPU"><span lang="en" data-lang="en">RTL compilation and many simulators use the CPU. Use a GPU for supported tensor operations. Check where time is actually spent before upgrading.</span><span lang="zh-CN" data-lang="zh">编译 RTL 和跑许多仿真器主要靠 CPU。训练时的大规模张量运算适合 GPU。先计时，再决定升级哪一个。</span></p>
+  <p class="parallel-text" data-options="RAM|SSD"><span lang="en" data-lang="en">More RAM holds a larger live design. More storage holds more traces. A larger SSD alone cannot prevent paging under memory pressure.</span><span lang="zh-CN" data-lang="zh">内存决定能同时处理多大的设计，硬盘容量决定能保留多少波形。加大 SSD 容量解决不了内存不足造成的换页。</span></p>
+  <p class="parallel-text" data-options="RAM|GPU"><span lang="en" data-lang="en">Distinguish host memory exhaustion from a GPU out-of-memory error. More system RAM does not enlarge discrete GPU memory.</span><span lang="zh-CN" data-lang="zh">先看耗尽的是主机内存还是独立显卡的显存。给工作站加内存，独显的显存容量不会跟着增加。</span></p>
+  <p class="parallel-text" data-options="SSD|GPU"><span lang="en" data-lang="en">A GPU waiting for batches may be starved by I/O. Compare training on a cached batch before buying a faster GPU.</span><span lang="zh-CN" data-lang="zh">GPU 等待样本时，先用缓存中的同一批数据复测。若速度明显提高，优先排查数据读取和预处理。</span></p>
+  <p class="parallel-text" data-options="PYNQ-Z2|KV260"><span lang="en" data-lang="en">For a notebook sending numbers to a small core, choose PYNQ-Z2. Choose KV260 when a supported camera and the full path from capture to prediction matter.</span><span lang="zh-CN" data-lang="zh">从 Python 发送一组数字、读回计算结果，优先选 PYNQ-Z2。要把相机采集也纳入延迟测试，再选支持该相机的 KV260。</span></p>
+  <p class="parallel-text" data-options="PYNQ-Z2|ZCU104"><span lang="en" data-lang="en">Both can take HDMI input. Try PYNQ-Z2 if the pipeline fits. Move to ZCU104 for its FMC expansion or separate logic-side memory interface.</span><span lang="zh-CN" data-lang="zh">两块板都能接收 HDMI 输入。资源够用先试 PYNQ-Z2。需要 FMC 扩展或逻辑侧独立内存接口时，再选 ZCU104。</span></p>
+  <p class="parallel-text" data-options="PYNQ-Z2|Alveo U250"><span lang="en" data-lang="en">For an isolated register test, use PYNQ-Z2. A U250 already in a server is useful for measuring batch transfers over PCIe.</span><span lang="zh-CN" data-lang="zh">单独验证寄存器读写，用 PYNQ-Z2。要测服务器通过 PCIe 批量传输数据，才值得动用已有 U250。</span></p>
+  <p class="parallel-text" data-options="PYNQ-Z2|Alveo V80"><span lang="en" data-lang="en">Prototype a single core on PYNQ-Z2. A V80 is worth evaluating only if the intended system requires a host accelerator and high memory throughput.</span><span lang="zh-CN" data-lang="zh">单核心原型先看 PYNQ-Z2。目标系统需要主机加速卡，且有很高的存储吞吐需求时，再评估 V80。</span></p>
+  <p class="parallel-text" data-options="KV260|ZCU104"><span lang="en" data-lang="en">Both support hardware video codecs. Check whether you need a compatible camera interface on KV260 or the HDMI input and expansion options on ZCU104.</span><span lang="zh-CN" data-lang="zh">两者都支持硬件视频编解码。接兼容的 MIPI 摄像头优先看 KV260。要接 HDMI 输入或 FMC 扩展板，优先看 ZCU104。</span></p>
+  <p class="parallel-text" data-options="KV260|Alveo U250"><span lang="en" data-lang="en">Capture on KV260 if frames originate at the edge. For frames already stored on a server, measure the PCIe transfer cost on an existing U250.</span><span lang="zh-CN" data-lang="zh">图像来自现场的摄像头，优先在 KV260 上采集。样本已经存在服务器里，可以用已有 U250 测 PCIe 传输开销。</span></p>
+  <p class="parallel-text" data-options="KV260|Alveo V80"><span lang="en" data-lang="en">KV260 puts the compute next to the camera. V80 targets data-intensive work on a host. Include the cost of getting frames to that host.</span><span lang="zh-CN" data-lang="zh">KV260 可以靠近摄像头计算。V80 适合主机上的高访存负载，还得把图像送到主机所花的时间算进去。</span></p>
+  <p class="parallel-text" data-options="ZCU104|Alveo U250"><span lang="en" data-lang="en">Use ZCU104 for external video and custom I/O. Use an installed U250 to test the server’s host-to-card bandwidth.</span><span lang="zh-CN" data-lang="zh">验证外部视频接口和定制外设，选 ZCU104。验证服务器到加速卡的带宽，可复用已有 U250。</span></p>
+  <p class="parallel-text" data-options="ZCU104|Alveo V80"><span lang="en" data-lang="en">A custom embedded video path favors ZCU104. Evaluate V80 when the workload is already on a host and device memory bandwidth limits performance.</span><span lang="zh-CN" data-lang="zh">做嵌入式视频管线，先看 ZCU104。任务已在主机上，瓶颈又在卡上存储带宽时，再评估 V80。</span></p>
+  <p class="parallel-text" data-options="Alveo U250|Alveo V80"><span lang="en" data-lang="en">U250 offers more onboard DDR capacity, while V80 has high-bandwidth HBM2e. For a new design AMD recommends V80. Verify that the working set fits its memory plan.</span><span lang="zh-CN" data-lang="zh">U250 的板载 DDR 容量较大，V80 的优势在 HBM2e 带宽。AMD 建议新设计评估 V80，迁移前要核对工作集大小和内存分配方式。</span></p>
+  <p class="parallel-text" data-options="Vivado|Quartus Prime"><span lang="en" data-lang="en">Check the part number first. Use Vivado for supported AMD parts and Quartus Prime for supported Altera parts. Then check IP licensing and debug features.</span><span lang="zh-CN" data-lang="zh">先查芯片型号。受支持的 AMD 器件用 Vivado，Altera 器件用 Quartus Prime。再核对专用模块授权和调试功能。</span></p>
+  <p class="parallel-text" data-options="Yosys|Design Compiler"><span lang="en" data-lang="en">Use Yosys to see what the RTL infers on an open platform. Use Design Compiler to reproduce a qualified Synopsys synthesis flow with its libraries and scripts.</span><span lang="zh-CN" data-lang="zh">在开放平台上查看 RTL 综合成什么，先用 Yosys。要复现已经验证的 Synopsys 工艺库和综合脚本，选 Design Compiler。</span></p>
+  <p class="parallel-text" data-options="Yosys|Genus"><span lang="en" data-lang="en">Yosys is enough for an early netlist. If placement feedback from Innovus will influence synthesis, evaluate Genus with that flow.</span><span lang="zh-CN" data-lang="zh">初步检查网表用 Yosys。若综合时要利用 Innovus 提供的布局信息，再把 Genus 放进同一流程评估。</span></p>
+  <p class="parallel-text" data-options="Design Compiler|Genus"><span lang="en" data-lang="en">Reuse the flow that preserves downstream constraints. Compare area and slack after routing under the same libraries, clock and memory implementation.</span><span lang="zh-CN" data-lang="zh">看哪条流程能完整传递约束。用相同的库、时钟和存储器实现，比较布线后的面积与时序裕量。</span></p>
+  <p class="parallel-text" data-options="OpenROAD|IC Compiler II"><span lang="en" data-lang="en">Try a floorplan on an open platform with OpenROAD. Use IC Compiler II for a project built around validated Synopsys implementation scripts.</span><span lang="zh-CN" data-lang="zh">开放平台试布局可用 OpenROAD。量产工程已有验证过的 Synopsys 实现脚本时，优先用 IC Compiler II。</span></p>
+  <p class="parallel-text" data-options="OpenROAD|Innovus"><span lang="en" data-lang="en">Choose OpenROAD for an open, repeatable layout experiment. Consider Innovus if the target libraries and timing fixes already rely on Cadence tools.</span><span lang="zh-CN" data-lang="zh">做可复现的开放版图实验，选 OpenROAD。目标工艺库和时序修复流程已适配 Cadence 时，优先看 Innovus。</span></p>
+  <p class="parallel-text" data-options="IC Compiler II|Innovus"><span lang="en" data-lang="en">Both place cells and route wires. Evaluate how each passes constraints and corrections to your sign-off flow, then compare congestion and timing.</span><span lang="zh-CN" data-lang="zh">两者都管单元放置和布线。先看约束与修复结果能否完整传入签核流程，再比拥堵和时序。</span></p>
+  <p class="parallel-text" data-options="OpenSTA|PrimeTime"><span lang="en" data-lang="en">Trace one critical path with OpenSTA. If sign-off requires PrimeTime, reproduce the result using the approved libraries and conditions.</span><span lang="zh-CN" data-lang="zh">追踪一条关键路径，可以先用 OpenSTA。若签核要求 PrimeTime，还要用指定的库和条件复核。</span></p>
+  <p class="parallel-text" data-options="OpenSTA|Tempus"><span lang="en" data-lang="en">OpenSTA works for inspecting an open design. Tempus is a better fit for a timing repair cycle already integrated with Innovus.</span><span lang="zh-CN" data-lang="zh">看开放设计的时序报告，可用 OpenSTA。需要在 Innovus 里反复修改并复查时序，Tempus 更便于衔接。</span></p>
+  <p class="parallel-text" data-options="PrimeTime|Tempus"><span lang="en" data-lang="en">Follow the qualified sign-off flow. Before attributing two reports’ differences to the tools, align constraints, parasitics and operating conditions.</span><span lang="zh-CN" data-lang="zh">先遵照工艺认可的签核流程。两份报告有出入时，先核对约束、寄生参数和工作条件是否一致。</span></p>
+  <p class="parallel-text" data-options="PrimePower|Voltus"><span lang="en" data-lang="en">To identify a high-power module, inspect its activity in PrimePower. To check the resulting voltage drop across the supply network, use Voltus.</span><span lang="zh-CN" data-lang="zh">想查哪个模块耗电多，先用 PrimePower 看活动与功耗。要查它启动时供电网络的压降，再用 Voltus。</span></p>
+  <p class="parallel-text" data-options="KLayout|Magic"><span lang="en" data-lang="en">Use KLayout to navigate a full layout and error reports. Use Magic when editing a small cell and extracting its netlist with an existing technology setup.</span><span lang="zh-CN" data-lang="zh">查看整张版图、定位报告中的错误，先用 KLayout。已有配套工艺文件，要手改小单元并提取网表时，可用 Magic。</span></p>
+  <p class="parallel-text" data-options="KLayout|Calibre"><span lang="en" data-lang="en">Use KLayout for visual inspection and available checks. If the foundry qualifies a Calibre rule deck, run that specific deck for sign-off.</span><span lang="zh-CN" data-lang="zh">日常查看版图和运行已有脚本可用 KLayout。若代工厂认可的是 Calibre 规则文件，签核要按指定版本执行。</span></p>
+  <p class="parallel-text" data-options="Magic|Calibre"><span lang="en" data-lang="en">Edit and extract a small design in Magic. For final verification, follow the required process and use Calibre if that is where its approved checks run.</span><span lang="zh-CN" data-lang="zh">用 Magic 画小单元、提取电路。正式检查按工艺要求走，若指定 Calibre，就用相应的签核规则复查。</span></p>
+  <p class="parallel-text" data-options="Xschem|Virtuoso"><span lang="en" data-lang="en">For an open SPICE experiment, start with Xschem. A process kit with Virtuoso parameterized cells is a reason to use Virtuoso for the design.</span><span lang="zh-CN" data-lang="zh">开放 SPICE 小实验先用 Xschem。工艺包提供了适配 Virtuoso 的参数化单元时，用 Virtuoso 可以直接复用。</span></p>
+  <p class="parallel-text" data-options="Xschem|Custom Compiler"><span lang="en" data-lang="en">Choose Xschem to capture the schematic. For an integrated custom layout flow with matching Synopsys libraries, consider Custom Compiler.</span><span lang="zh-CN" data-lang="zh">只画原理图、导出网表，可用 Xschem。要在同一环境做定制版图并复用 Synopsys 库，再看 Custom Compiler。</span></p>
+  <p class="parallel-text" data-options="Virtuoso|Custom Compiler"><span lang="en" data-lang="en">Check which environment has working device cells, layout generators and verification scripts for your process. The existing kit often settles the choice.</span><span lang="zh-CN" data-lang="zh">先查哪一套环境有目标工艺可用的器件单元、版图生成器和检查脚本。这些配套文件往往就能决定选哪款。</span></p>
+  <p class="parallel-text" data-options="ngspice|Spectre"><span lang="en" data-lang="en">With compatible open models, try ngspice for a charging curve. Use Spectre for the specific models and analysis setup qualified for it.</span><span lang="zh-CN" data-lang="zh">如果器件模型兼容，用 ngspice 就能看充电曲线。工艺包只提供经 Spectre 验证的模型和配置时，选 Spectre。</span></p>
+</div>
+<template id="nc-output">
+  <b><span lang="en" data-lang="en">What you get</span><span lang="zh-CN" data-lang="zh">能做什么</span></b><div class="nc-job"></div>
+  <b><span lang="en" data-lang="en">Choose it when</span><span lang="zh-CN" data-lang="zh">什么时候选</span></b><div class="nc-when"></div>
+  <div class="nc-name"><span class="nc-source"><span lang="en" data-lang="en">Reference</span><span lang="zh-CN" data-lang="zh">产品资料</span></span></div>
+</template>
+</section>
+<section>
+<h2 id="model" class="parallel-text"><span lang="en" data-lang="en">From a model to an integer reference</span><span lang="zh-CN" data-lang="zh">模型训练与数值验证</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">Train with floating-point values first. Replay the same data with the 8-bit update rule and measure the change in accuracy. If the drop is unacceptable, revisit the scale or bit width now. A perfect implementation of the wrong rule will faithfully reproduce the loss.</span><span lang="zh-CN" data-lang="zh">先用浮点数训练模型，再用同一批数据重放 8 位整数更新，比较准确率。若损失过大，先调整缩放比例或位宽。电路即使逐位算对，也无法挽回这一步已经丢掉的精度。</span></p>
+<div class="nc-group" data-comparison="training">
+<h3 id="training" class="parallel-text"><span lang="en" data-lang="en">Training frameworks</span><span lang="zh-CN" data-lang="zh">训练框架</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">For an existing model, start with the framework that can load its weights and reproduce the original outputs. Switch only if a specific experiment benefits from a different programming model.</span><span lang="zh-CN" data-lang="zh">已有模型，先选能直接加载权重、复现原结果的框架。只有在另一种编程方式能明显简化实验时，才值得迁移。</span></p>
+<div class="nc-products" role="table" aria-labelledby="training">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.pytorch.org/tutorials/beginner/basics/autogradqs_tutorial.html">PyTorch</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Runs tensor operations and computes gradients. Save a layer’s inputs, weights and outputs as test data.</span><span lang="zh-CN" data-lang="zh">执行张量运算并自动求梯度。可以取出某一层的输入、权重和输出，留作测试数据。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it when the network already uses PyTorch modules. Export one layer before porting the whole network.</span><span lang="zh-CN" data-lang="zh">已有 PyTorch 模型时，直接提取一层来验证，省去移植整张网络的工作。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.jax.dev/en/latest/automatic-differentiation.html">JAX</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Transforms numerical functions to compute derivatives. An update can take the old state and return the new one.</span><span lang="zh-CN" data-lang="zh">对数值函数做自动微分。可以把一次更新写成接收旧状态、返回新状态的函数。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A good fit for comparing update rules written as pure functions. Make mutable state explicit when porting.</span><span lang="zh-CN" data-lang="zh">适合用纯函数比较多种更新规则。迁移时要把原来藏在对象里的状态显式传递。</span></div>
+  </div>
+</div>
+</div>
+<div class="nc-group" data-comparison="arithmetic">
+<h3 id="arithmetic" class="parallel-text"><span lang="en" data-lang="en">Checking integer arithmetic</span><span lang="zh-CN" data-lang="zh">核对整数运算</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">For saturation, add in a wider type, clamp the result to the range −128 to 127, then store it in eight bits. If the addition has already wrapped, clipping comes too late.</span><span lang="zh-CN" data-lang="zh">如果选择饱和运算，先用更宽的整数相加，把结果限制在 −128 至 127，再存回 8 位。等加法已经回绕才限幅，就迟了。</span></p>
+<div class="nc-products" role="table" aria-labelledby="arithmetic">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.python.org/3/library/stdtypes.html#numeric-types-int-float-complex">Python int</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Computes a scalar result without a fixed integer width. Apply the intended width and rounding rules explicitly.</span><span lang="zh-CN" data-lang="zh">用不限固定位宽的整数逐步复算单个结果，自己写出截位、舍入和限幅规则。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Ideal for tracing a single failure. Print the sum 128 and the stored value 127 separately.</span><span lang="zh-CN" data-lang="zh">适合追查单个错误。把中间值 128 和写回值 127 分开打印，就能找到差异出现的位置。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://numpy.org/doc/stable/user/basics.types.html">NumPy</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Uses typed arrays to compute reference outputs in batches. For this case, widen to int32 before adding and clipping.</span><span lang="zh-CN" data-lang="zh">用指定类型的数组批量生成参考答案。这个例子可先转为 int32，再相加、限幅。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it for thousands of test cases. Fixed-width overflow and type promotion can change the answer, so inspect intermediate types.</span><span lang="zh-CN" data-lang="zh">适合成批生成测试样本。要检查每一步的数据类型，避免参考程序本身就溢出。</span></div>
+  </div>
+</div>
+</div>
+<div class="nc-group" data-comparison="tracking">
+<h3 id="tracking" class="parallel-text"><span lang="en" data-lang="en">Recording experiments</span><span lang="zh-CN" data-lang="zh">记录实验</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">A plot can show that accuracy fell after quantization. To reproduce the failure, you also need the exact weights and settings for that run.</span><span lang="zh-CN" data-lang="zh">看到量化后准确率下降，先看曲线。要复现下降的那次实验，还得找回对应的权重文件和参数。</span></p>
+<div class="nc-products" role="table" aria-labelledby="tracking">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.tensorflow.org/tensorboard">TensorBoard</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Reads event logs and plots metrics and histograms. PyTorch can write these logs too.</span><span lang="zh-CN" data-lang="zh">读取事件日志，绘制指标曲线和分布直方图。PyTorch 也可以写这种日志。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it to spot a spike in the fraction of saturated weights. Log that fraction yourself.</span><span lang="zh-CN" data-lang="zh">想知道哪一轮开始有大量权重碰到上限，就把饱和比例写进日志，和准确率曲线对着看。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://mlflow.org/docs/latest/ml/tracking/">MLflow Tracking</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Associates parameters, metrics and files with each run.</span><span lang="zh-CN" data-lang="zh">把参数、指标和输出文件关联到每一次实验。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Useful when a result must lead back to a particular checkpoint and configuration across many runs.</span><span lang="zh-CN" data-lang="zh">适合从多次实验中按位宽、随机种子筛选结果，再找回对应的模型文件。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">For a small prototype, a NumPy reference and a fixed set of input files are sufficient. Use an experiment tracker when you have results worth comparing.</span><span lang="zh-CN" data-lang="zh">做一个小原型，一份 NumPy 参考程序加一组固定输入就可以开始。有多组结果需要对照时，再加实验记录工具。</span></p>
+</section>
+<section>
+<h2 id="architecture" class="parallel-text"><span lang="en" data-lang="en">Modeling the hardware</span><span lang="zh-CN" data-lang="zh">架构建模与电路描述</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">A training run tells us whether the model works. It cannot tell us how often eight parallel neurons will compete for one memory port. Before designing the circuit, decide which question the model should answer.</span><span lang="zh-CN" data-lang="zh">模型训练成功了，八个神经元同时读同一个存储端口时会排多久的队？训练曲线回答不了这个问题。动手写电路前，先分清要估算的是访问次数，还是等待时间。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en"><a data-citation href="https://timeloop.csail.mit.edu/">Timeloop</a> takes the tensor operations, compute array and memory hierarchy. It explores ways to split and reuse the data and estimates the number of accesses. <a data-citation href="https://timeloop.csail.mit.edu/v4/parsing_and_intermediate_files/energy-and-area-reference-tables">Accelergy</a> models the cost of individual actions and the area of components. Multiply the estimated number of SRAM reads by the energy per read to get one part of the energy budget.</span><span lang="zh-CN" data-lang="zh"><a data-citation href="https://timeloop.csail.mit.edu/">Timeloop</a> 根据张量运算、计算阵列和存储层次，比较不同的分块与数据复用方式，估算每层存储器要访问多少次。<a data-citation href="https://timeloop.csail.mit.edu/v4/parsing_and_intermediate_files/energy-and-area-reference-tables">Accelergy</a> 根据元件模型，估算每种操作的能耗和元件面积。把前者给出的片上静态存储器（SRAM）读取次数，乘以后者给出的单次读取能耗，就得到读取这部分的能量开销。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">For this core, let one memory port return one weight per cycle. Reading eight weights takes at least eight cycles, even with four adders. Four independent banks can reduce that bound to two cycles if addresses do not conflict. This counts reads alone. Set the read latency, write policy and stall behavior before describing the registers.</span><span lang="zh-CN" data-lang="zh">假设一个端口每拍只能读出一个权重。读完 8 个权重至少要 8 拍，装上 4 个加法器也一样。换成 4 个能并行读取的存储块，地址分布均匀且没有冲突时，最快 2 拍就能读完。这只是读取所需的拍数。把读取延迟、写回规则和冲突时的等待方式定下来，才能确定电路中要放哪些寄存器。</span></p>
+<div class="nc-group" data-comparison="cycles">
+<h3 id="cycles" class="parallel-text"><span lang="en" data-lang="en">Modeling stalls and queues</span><span lang="zh-CN" data-lang="zh">模拟排队与停顿</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">If an event arrives while a weight is being written, a cycle model can count the extra clocks. Its accuracy depends on whether you modeled the actual number of ports and the arbitration rule.</span><span lang="zh-CN" data-lang="zh">写回权重时恰好又来一个事件，得多等几拍？逐周期模型能回答这个问题，前提是把存储端口数量和访问冲突时的仲裁规则写对。</span></p>
+<div class="nc-products" role="table" aria-labelledby="cycles">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader">C++</div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Write a loop that advances the model by one clock tick. Record queue depths, port conflicts and idle cycles.</span><span lang="zh-CN" data-lang="zh">自己编写每个时钟周期的状态更新逻辑，记录队列长度、端口冲突和空闲周期。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A simple loop works for one core. Define exactly when a value written in this cycle becomes readable.</span><span lang="zh-CN" data-lang="zh">一个核心用循环就能表达清楚。需自己规定这一拍写入的数据从哪一拍开始能读到。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://systemc.org/overview/systemc/">SystemC</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">A C++ library and simulation kernel for modules, concurrent processes, events and simulation time.</span><span lang="zh-CN" data-lang="zh">在 C++ 中提供模块、并发进程、事件和仿真时间管理，协调多个部件的运行。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it to connect a processor, bus and accelerator with different timing. A transaction model can skip individual cycles.</span><span lang="zh-CN" data-lang="zh">要把处理器、总线和加速器连起来时更方便。若只在事务层建模，结果未必精确到每一拍。</span></div>
+  </div>
+</div>
+</div>
+<div class="nc-group" data-comparison="rtl">
+<h3 id="rtl" class="parallel-text"><span lang="en" data-lang="en">Describing registers and logic</span><span lang="zh-CN" data-lang="zh">描述寄存器与组合逻辑</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">At register-transfer level (RTL), specify the registers and the operations between them. For the weight update, keep the carry bit until the limit check finishes.</span><span lang="zh-CN" data-lang="zh">寄存器传输级（RTL）设计要写清哪些值存进寄存器，两个寄存器之间做什么运算。比如给权重加 1，要先保留加宽后的结果，比较完上下限再缩回 8 位。</span></p>
+<div class="nc-products" role="table" aria-labelledby="rtl">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://systemverilog.dev/1.html">SystemVerilog</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Describes clocks, registers and combinational logic directly. The synthesizable subset can become gates.</span><span lang="zh-CN" data-lang="zh">直接描述时钟、寄存器和组合逻辑。可综合的部分能转成门电路。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Start here for one hand-written core. Simulator support for a language feature does not guarantee synthesis support.</span><span lang="zh-CN" data-lang="zh">手写第一个核心时优先选它。仿真器接受的语法，综合工具未必能实现。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.chisel-lang.org/docs">Chisel</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Uses Scala to generate hardware. Parameters can change the number of lanes, widths and connections.</span><span lang="zh-CN" data-lang="zh">通过 Scala 程序生成硬件，可用参数控制并行通道数、位宽和连接方式。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Useful when generating families of arrays. Budget time for the Scala toolchain and debugging the emitted RTL.</span><span lang="zh-CN" data-lang="zh">需要反复生成多种规模的阵列时更合适。要维护 Scala 工具链，也要能看懂生成的 RTL。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">Run <a data-citation href="https://chipsalliance.github.io/verible/">Verible</a> to format SystemVerilog and enforce coding rules. <a data-citation href="https://verilator.org/guide/latest/warnings.html">Verilator’s lint checks</a> can also flag suspicious widths or missing assignments. Use the former to keep the source consistent and the latter to catch likely circuit mistakes. A clean report still needs a functional test.</span><span lang="zh-CN" data-lang="zh">写完 SystemVerilog，可以用 <a data-citation href="https://chipsalliance.github.io/verible/">Verible</a> 统一格式、检查编码规范，再用 <a data-citation href="https://verilator.org/guide/latest/warnings.html">Verilator 的静态检查</a>找可疑的位宽和赋值问题。前者便于团队维护源码，后者有助于提前发现电路错误。即使没有警告，也要用输入数据验证行为。</span></p>
+</section>
+<section>
+<h2 id="verification" class="parallel-text"><span lang="en" data-lang="en">Simulation, tests and debugging</span><span lang="zh-CN" data-lang="zh">仿真、验证与调试</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">The reference gives 127. The circuit returns −128. A simulator runs the circuit, a testbench supplies the inputs and checks the answer, and a waveform viewer shows when the answer first went wrong. These three tools often run on the same computer.</span><span lang="zh-CN" data-lang="zh">参考程序给出 127，电路却返回 −128。此时有三件事要做。仿真器负责让电路跑起来，测试平台负责送入数据并核对答案，波形查看器负责找出数据从哪一拍开始出错。这三种工具常在同一台电脑上配合使用。</span></p>
+<div class="nc-detail" id="trace">
+<div class="nc-bar"><b><span lang="en" data-lang="en">The first wrong write</span><span lang="zh-CN" data-lang="zh">第一次写错发生在哪一拍？</span></b><span><span lang="en" data-lang="en">Worked example · signed 8-bit register</span><span lang="zh-CN" data-lang="zh">推演示例 · 8 位有符号寄存器</span></span></div>
+<div class="nc-scope" role="table" aria-labelledby="trace-label">
+  <div class="nc-signal nc-edge" role="row"><div id="trace-label" role="columnheader"><span lang="en" data-lang="en">After clock edge</span><span lang="zh-CN" data-lang="zh">时钟沿后</span></div><div role="columnheader">0</div><div role="columnheader">1</div><div role="columnheader">2</div></div>
+  <div class="nc-clock" aria-hidden="true"><svg viewBox="0 0 300 25" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.5"><path vector-effect="non-scaling-stroke" d="M0 21H50V4H100V21H150V4H200V21H250V4H300V21"/></svg></div>
+  <div class="nc-signal " role="row"><div role="rowheader"><span lang="en" data-lang="en">Update</span><span lang="zh-CN" data-lang="zh">本拍增量</span></div><div role="cell">—</div><div role="cell">+1</div><div role="cell">+1</div></div>
+  <div class="nc-signal " role="row"><div role="rowheader"><span lang="en" data-lang="en">Expected</span><span lang="zh-CN" data-lang="zh">参考结果</span><i>NumPy</i></div><div role="cell">126</div><div role="cell">127</div><div role="cell">127</div></div>
+  <div class="nc-signal nc-bad" role="row"><div role="rowheader"><span lang="en" data-lang="en">Wrapped</span><span lang="zh-CN" data-lang="zh">错误写回</span><i>RTL</i></div><div role="cell">126</div><div role="cell">127</div><div role="cell">−128</div></div>
+  <div class="nc-signal nc-good" role="row"><div role="rowheader"><span lang="en" data-lang="en">Clamped</span><span lang="zh-CN" data-lang="zh">修正后写回</span><i>RTL</i></div><div role="cell">126</div><div role="cell">127</div><div role="cell">127</div></div>
+</div>
+<div class="nc-foot"><span lang="en" data-lang="en">The testbench checks the register once the output has settled. Both versions pass the first update.</span><span lang="zh-CN" data-lang="zh">测试平台在寄存器输出稳定后读数。只测第一拍，两种电路都会通过。</span></div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">Start at 126 and accept one increment at each of the next two rising edges. On the second update, inspect the sum <em>before</em> the register. If it already reads −128, widen both operands before adding. If it reads 128, check the clamp and the write enable. Repeat the same test before changing the input sequence.</span><span lang="zh-CN" data-lang="zh">第 0 拍先装入 126，接下来两拍各接受一次加 1。第 2 拍写错，就沿着寄存器输入往前查。若加法器已经给出 −128，先把两个操作数都扩成 9 位有符号数再加。若加法器给出 128，就查限幅逻辑和写使能。改完重跑同一组输入。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">In the open flow, with <a data-citation href="https://docs.cocotb.org/en/stable/simulator_support.html#verilator">tracing enabled</a>, Verilator can write a waveform file such as FST. Open it in <a href="#waveform">Surfer or GTKWave</a>. The trace explains a failure. Both implementation paths take the synthesizable RTL source.</span><span lang="zh-CN" data-lang="zh">以开源组合为例，在 Verilator 中<a data-citation href="https://docs.cocotb.org/en/stable/simulator_support.html#verilator">开启波形记录</a>，再用 <a href="#waveform">Surfer 或 GTKWave</a> 打开生成的 FST 等波形文件。波形留给调试用，后续两条实现路线都从可综合的 RTL 源码开始。</span></p>
+<div class="nc-group" data-comparison="simulators">
+<h3 id="simulators" class="parallel-text"><span lang="en" data-lang="en">Running the circuit</span><span lang="zh-CN" data-lang="zh">运行数字电路仿真</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Try a small module with Icarus or Verilator first. For a large existing project, run a representative test with the actual libraries, assertions and coverage requirements before choosing a commercial simulator.</span><span lang="zh-CN" data-lang="zh">小模块先试 Icarus 或 Verilator。接手大型工程时，把现有器件库、断言和覆盖率要求带进同一组测试，再决定是否需要商业仿真器。</span></p>
+<div class="nc-products" role="table" aria-labelledby="simulators">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://verilator.org/guide/latest/overview.html">Verilator</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Compiles RTL into C++ or SystemC models that can be built and run repeatedly.</span><span lang="zh-CN" data-lang="zh">把 RTL 转换为 C++ 或 SystemC 模型，编译后可以反复运行。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Useful for long regressions on a stable design. Its mostly two-state logic needs special care when testing unknown values.</span><span lang="zh-CN" data-lang="zh">设计稳定、同一电路要反复跑大量输入时值得优先试。主要采用二态逻辑，排查未知值传播要格外小心。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://steveicarus.github.io/iverilog/usage/getting_started.html">Icarus Verilog</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Compiles Verilog with iverilog and runs the result with vvp.</span><span lang="zh-CN" data-lang="zh">用 iverilog 编译 Verilog，再用 vvp 运行仿真。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Convenient for a small Verilog testbench or a second opinion. Try your SystemVerilog constructs on a small example first.</span><span lang="zh-CN" data-lang="zh">适合快速验证小型 Verilog 模块，或用第二个仿真器交叉检查。复杂的 SystemVerilog 语法先用小例子试跑。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/verification/simulation/vcs.html">VCS</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Synopsys simulator for large verification environments, including coverage and parallel simulation options.</span><span lang="zh-CN" data-lang="zh">Synopsys 的商业仿真器，支持复杂验证环境、覆盖率收集和并行仿真。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A practical choice with VCS scripts and Verdi debugging in place. Include compilation and license wait time in comparisons.</span><span lang="zh-CN" data-lang="zh">已有 VCS 脚本和 Verdi 调试流程时迁移成本低。比较整轮耗时时，要计入编译和等待授权的时间。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/tools/system-design-and-verification/simulation-and-testbench-verification/xcelium-simulator.html">Xcelium</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Cadence simulator supporting mixed-language designs, low-power verification and X propagation analysis.</span><span lang="zh-CN" data-lang="zh">Cadence 的商业仿真器，可处理多种硬件语言混合的工程，支持低功耗验证和未知值传播分析。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Try it with your mixed-language IP and SimVision workflow. Check the licenses for the specific features you need.</span><span lang="zh-CN" data-lang="zh">已有混合语言模块或 SimVision 工程时可先试它。要核实所需功能是否包含在现有授权里。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">For a reset bug, the distinction between zero and an unknown value matters. A register may look like zero in a <a data-citation href="https://verilator.org/guide/latest/languages.html">two-state simulation</a> even though no reset value was specified. Test different initial states and cross-check with four-state simulation when it matters.</span><span lang="zh-CN" data-lang="zh">例如，寄存器没有被正确复位，<a data-citation href="https://verilator.org/guide/latest/languages.html">二态仿真</a>中却可能显示为 0。排查这类问题，要换几组初始值，并用能表示未知值 X 和高阻态 Z 的四态仿真交叉验证。</span></p>
+<div class="nc-group" data-comparison="testbench">
+<h3 id="testbench" class="parallel-text"><span lang="en" data-lang="en">Driving inputs and checking outputs</span><span lang="zh-CN" data-lang="zh">编写测试平台</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">If NumPy already produces the answers, call it in a Python test. If a team already has reusable bus drivers and monitors, find out how they were written before rebuilding them.</span><span lang="zh-CN" data-lang="zh">参考答案已经由 NumPy 生成，用 Python 测试最省事。团队若已有总线驱动和监视器，先看能否复用，避免重写整套协议。</span></p>
+<div class="nc-products" role="table" aria-labelledby="testbench">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.cocotb.org/en/stable/">cocotb</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Drives simulated clocks and signals from Python, waits for events and reads outputs through a simulator.</span><span lang="zh-CN" data-lang="zh">通过仿真器连接电路，用 Python 驱动时钟和输入，等待指定事件，再读出结果。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A short route from NumPy to an RTL check. It still needs a supported simulator running underneath.</span><span lang="zh-CN" data-lang="zh">适合直接复用 NumPy 参考程序。仍要搭配受支持的仿真器，单独装它跑不起来电路。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://github.com/accellera-official/uvm-core">UVM</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">A standardized SystemVerilog methodology and library for reusable transactions, drivers, monitors and scoreboards.</span><span lang="zh-CN" data-lang="zh">基于 SystemVerilog 的标准验证方法和类库，把事务、驱动、监视和结果核对拆成可复用组件。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">For multiple interfaces and existing verification IP. More setup than a short Python test for a single register.</span><span lang="zh-CN" data-lang="zh">多个接口要反复复用验证组件时更有价值。只测一个寄存器，搭建成本通常高于一段 Python 测试。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">Use <a data-citation href="https://docs.pytest.org/en/stable/how-to/parametrize.html">pytest</a> to organize input sets such as 126, 127 and −128. Use <a data-citation href="https://yosyshq.readthedocs.io/projects/sby/en/latest/">SBY (SymbiYosys)</a> for a different question. Can a stall ever cause the same update to commit twice? Express this as an assertion with explicit interface assumptions. A counterexample shows a failing sequence. A bounded check only covers the depth it explored.</span><span lang="zh-CN" data-lang="zh">用 <a data-citation href="https://docs.pytest.org/en/stable/how-to/parametrize.html">pytest</a> 把 126、127、−128 等输入组织成多组用例。若想问“下游暂停接收时，同一次更新有没有可能写入两遍”，可以用 <a data-citation href="https://yosyshq.readthedocs.io/projects/sby/en/latest/">SBY（SymbiYosys）</a> 做形式化验证。把接口假设和必须满足的性质写成约束与断言。找到反例时能看到出错的输入序列。有界检查通过，只说明搜索深度内没有发现反例。</span></p>
+<div class="nc-group" data-comparison="waveform">
+<h3 id="waveform" class="parallel-text"><span lang="en" data-lang="en">Reading waveforms</span><span lang="zh-CN" data-lang="zh">看波形，找出错的那一拍</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Inspect the adder output, the overflow flag and the value written to memory at the same clock edge. If the adder already shows −128, investigate its width. If it shows 128, inspect the limiting logic.</span><span lang="zh-CN" data-lang="zh">把加法器输出、溢出标志和写回值放在同一条时间轴上。若加法器已经输出 −128，查位宽。若这里还是 128，查后面的限幅逻辑。</span></p>
+<div class="nc-products" role="table" aria-labelledby="waveform">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://surfer-project.org/">Surfer</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Displays digital waveforms with an interactive timeline. Desktop and browser versions are available.</span><span lang="zh-CN" data-lang="zh">把仿真波形画在可缩放的时间轴上，提供桌面版和浏览器版。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Good for sharing how a small example behaves. Open confidential traces in a local application.</span><span lang="zh-CN" data-lang="zh">适合用公开样例演示信号变化。涉及内部设计的波形只在本地打开。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://github.com/gtkwave/gtkwave">GTKWave</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Desktop viewer for VCD, FST, GHW and other trace formats.</span><span lang="zh-CN" data-lang="zh">在桌面上查看 VCD、FST、GHW 等格式的波形。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Reuse it when a project already has saved signal groups or scripts for GTKWave.</span><span lang="zh-CN" data-lang="zh">工程已有 GTKWave 信号分组和配置文件时，可直接按原布局排查问题。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/verification/debug/verdi.html">Verdi</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Connects FSDB waveforms to design hierarchy, source and debug databases.</span><span lang="zh-CN" data-lang="zh">把 FSDB 波形与设计层次、源代码和调试数据库关联起来。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Useful when a large design needs a trace from a failed signal back to the code that drove it.</span><span lang="zh-CN" data-lang="zh">大型 VCS 工程要从异常信号反查赋值语句时，比逐层手工寻找更方便。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://community.cadence.com/cadence_blogs_8/b/fv/posts/there-s-another-simulation-failure">SimVision</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Combines Cadence waveforms, source navigation and driver tracing.</span><span lang="zh-CN" data-lang="zh">结合 Cadence 仿真数据库查看波形、源码和驱动关系。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Choose it when tracing conflicting drivers in an existing Xcelium simulation. Check database compatibility first.</span><span lang="zh-CN" data-lang="zh">在已有 Xcelium 环境里追查多个驱动源的冲突时优先考虑。先确认调试数据库格式兼容。</span></div>
+  </div>
+</div>
+</div>
+</section>
+<section>
+<h2 id="hardware" class="parallel-text"><span lang="en" data-lang="en">FPGA · running the design on a board</span><span lang="zh-CN" data-lang="zh">FPGA 原型验证</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">Suppose we want to replay the two updates on a PYNQ-Z2. In Vivado, connect the core to the on-chip processor through a small AXI register interface. Assign addresses, connect clocks and resets, and constrain the target board. Build the design and check timing before loading it.</span><span lang="zh-CN" data-lang="zh">要在 PYNQ-Z2 上复现刚才的两次更新，先在 Vivado 中给核心加一组 AXI 总线寄存器，连到芯片里的处理器。分配地址，接好时钟和复位，补齐板级约束。综合、布局布线并检查时序后，再把设计放上板。</span></p>
+<div class="nc-detail" id="board-link">
+<div class="nc-bar"><b><span lang="en" data-lang="en">From Vivado to the board</span><span lang="zh-CN" data-lang="zh">Vivado 交给开发板的两个文件</span></b><span><span lang="en" data-lang="en">PYNQ-Z2 · register access</span><span lang="zh-CN" data-lang="zh">PYNQ-Z2 · 寄存器读写</span></span></div>
+<div class="nc-build"><svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7H45V36H3ZM19 36L17 42M29 36L31 42M12 42H36M10 15L16 21 10 27M21 27H30"/></svg><div><b>Vivado</b><span lang="en" data-lang="en">Build the Zynq system from RTL, IP and constraints</span><span lang="zh-CN" data-lang="zh">用 RTL、接口模块和约束构建 Zynq 系统</span></div></div>
+<div class="nc-buses">
+  <div><b>update.hwh</b><span lang="en" data-lang="en">Lists peripherals and their addresses</span><span lang="zh-CN" data-lang="zh">记录模块及地址映射</span><div><b><span lang="en" data-lang="en">Arm processor</span><span lang="zh-CN" data-lang="zh">Arm 处理器</span></b><span lang="en" data-lang="en">Python locates the registers</span><span lang="zh-CN" data-lang="zh">Python 查找寄存器</span></div></div>
+  <div><b>update.bit</b><span lang="en" data-lang="en">Configures programmable logic</span><span lang="zh-CN" data-lang="zh">配置可编程逻辑</span><div><b><span lang="en" data-lang="en">FPGA fabric</span><span lang="zh-CN" data-lang="zh">FPGA 逻辑区</span></b><span lang="en" data-lang="en">RTL updates the weight</span><span lang="zh-CN" data-lang="zh">电路更新权重</span></div></div>
+</div>
+<div class="nc-bus"><b>AXI</b><span lang="en" data-lang="en">Write 126, trigger two increments, read 127</span><span lang="zh-CN" data-lang="zh">写入 126，触发两次更新，读回 127</span></div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">Keep the two <a data-citation href="https://pynq.readthedocs.io/en/latest/overlay_design_methodology/overlay_design.html">overlay files</a> together under the same base name. A few control words fit <a data-citation href="https://pynq.readthedocs.io/en/latest/pynq_libraries/mmio.html">MMIO</a>. To stream frames, add a matching <a data-citation href="https://pynq.readthedocs.io/en/latest/pynq_libraries/dma.html">DMA engine</a> to the hardware. For PYNQ’s AXI DMA receive path, check that the source asserts TLAST on the last transfer if the buffer never completes.</span><span lang="zh-CN" data-lang="zh">这两个<a data-citation href="https://pynq.readthedocs.io/en/latest/overlay_design_methodology/overlay_design.html">文件</a>要放在一起，主文件名相同。只读写几个控制寄存器，用 <a data-citation href="https://pynq.readthedocs.io/en/latest/pynq_libraries/mmio.html">MMIO</a> 就够了。要连续传图像帧，才考虑在硬件里加入<a data-citation href="https://pynq.readthedocs.io/en/latest/pynq_libraries/dma.html">直接存储器访问（DMA）模块</a>。如果 PYNQ 的 AXI DMA 接收一直不结束，先查数据源有没有在最后一次有效传输时拉高结束信号 TLAST。</span></p>
+<div class="nc-group" data-comparison="boards">
+<h3 id="boards" class="parallel-text"><span lang="en" data-lang="en">FPGA prototype boards</span><span lang="zh-CN" data-lang="zh">FPGA 原型板</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Choose the data source first. Use PYNQ-Z2 for a small, software-controlled core, KV260 for a supported camera and ZCU104 for a pipeline that needs extra interfaces or a separate memory path. A PCIe card solves a different host integration problem.</span><span lang="zh-CN" data-lang="zh">先看数据从哪里来。小核心由 Python 控制，先看 PYNQ-Z2。直接接相机，先看 KV260。需要更多扩展接口或单独的存储通道，再看 ZCU104。数据来自服务器的 PCIe 总线时，才考虑加速卡。</span></p>
+<div class="nc-products" role="table" aria-labelledby="boards">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.tulembedded.com/fpga/images/PYNQ-Z2_PA_v2_pp_20201209_STD.pdf#page=2">PYNQ-Z2</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">A Zynq-7020 board with 512 MB DDR3. Use a PYNQ overlay and a Python notebook to write registers, move data and read counters.</span><span lang="zh-CN" data-lang="zh">搭载 Zynq-7020 和 512 MB DDR3。加载 PYNQ 硬件设计后，可在 Python 笔记本里写寄存器、传数据、读计数器。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A first choice for one small core. Check the synthesis report for on-chip RAM, DSP blocks and logic use before sizing an array.</span><span lang="zh-CN" data-lang="zh">适合先验证一个小核心。要扩成阵列，先用综合报告核对片上存储块、运算单元和逻辑资源够不够。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.amd.com/en/products/system-on-modules/kria/k26/kv260-vision-starter-kit.html">KV260</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">The Kria K26 module and vision carrier provide 4 GB DDR4, MIPI and USB camera interfaces and display outputs.</span><span lang="zh-CN" data-lang="zh">由 Kria K26 模块和视觉载板组成，配有 4 GB DDR4，可接 MIPI、USB 摄像头并输出画面。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Choose it to measure latency from a camera frame to a prediction. Verify the sensor, driver and power supply before ordering.</span><span lang="zh-CN" data-lang="zh">适合测从相机采集到模型输出的整段延迟。先确认传感器和驱动兼容，并核对电源配件。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.amd.com/en/products/adaptive-socs-and-fpgas/evaluation-boards/zcu104.html">ZCU104</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">A ZU7EV evaluation board with HDMI input and output, FMC expansion and an extra DDR4 socket on the programmable logic side.</span><span lang="zh-CN" data-lang="zh">采用 ZU7EV，带 HDMI 输入和输出、FMC 扩展接口，以及直连可编程逻辑侧的 DDR4 插槽。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Useful for custom video or memory paths. The processor has 2 GB DDR4. Budget separately for the optional logic-side module.</span><span lang="zh-CN" data-lang="zh">适合自定义视频管线或独立访存实验。处理器侧配有 2 GB DDR4，逻辑侧插槽需要另配内存条。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.amd.com/en/products/accelerators/alveo/u250/a-u250-p64g-pq-g.html">Alveo U250</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">A server accelerator with PCIe Gen3 ×16 and 64 GB DDR4. It exchanges batches with the host rather than capturing a camera stream directly.</span><span lang="zh-CN" data-lang="zh">服务器加速卡，配有 PCIe Gen3 ×16 接口和 64 GB DDR4。适合主机批量送入数据并读回结果。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Reuse an existing installation for transfer and throughput tests. Confirm chassis cooling, power and drivers. AMD recommends V80 for new designs.</span><span lang="zh-CN" data-lang="zh">已有平台可继续做主机传输和吞吐测试。需核对机箱散热、供电和驱动。AMD 建议新设计评估 V80。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.amd.com/en/products/accelerators/alveo/v80/a-v80-p64g-pq-g.html">Alveo V80</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">A Versal accelerator with 32 GB of high-bandwidth HBM2e memory for data-intensive workloads.</span><span lang="zh-CN" data-lang="zh">基于 Versal 的加速卡，配有 32 GB HBM2e 高带宽存储器，适合高访存流量的计算。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Consider it when sustained device memory bandwidth limits throughput. Recheck capacity, host transfers and the cost of porting the design.</span><span lang="zh-CN" data-lang="zh">实测瓶颈在卡上存储带宽时再评估。还要核对工作集能否放下、主机传输速度和移植成本。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Two comparisons can be misleading.</strong> Both the <a data-citation href="https://docs.amd.com/r/en-US/ds987-k26-som/Programmable-Logic">K26</a> and the ZCU104 support hardware video codecs. Check the input connectors and memory path instead. Also, gigabytes of external memory do not tell you whether an array fits in the FPGA. The synthesis report lists on-chip resources.</span><span lang="zh-CN" data-lang="zh"><strong>选板时有两个容易踩的坑。</strong><a data-citation href="https://docs.amd.com/r/en-US/ds987-k26-som/Programmable-Logic">K26</a> 和 ZCU104 都能做硬件视频编解码，单看这一项很难选。更有用的是核对输入接口和内存通路。另外，板上有几 GB 外存，推不出芯片里放得下几个并行核心。后者要看综合报告中的片上资源占用。</span></p>
+<div class="nc-group" data-comparison="fpga-tools">
+<h3 id="fpga-tools" class="parallel-text"><span lang="en" data-lang="en">FPGA implementation software</span><span lang="zh-CN" data-lang="zh">FPGA 开发软件</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">The FPGA part determines the toolchain. Both suites can synthesize logic, place and route it, check timing and produce a configuration file. A design port usually requires new pin assignments, constraints and vendor IP.</span><span lang="zh-CN" data-lang="zh">选定 FPGA 的具体型号，基本就确定了工具链。两套软件都能综合、布局布线、检查时序并生成配置文件。换厂商时，即使能复用 RTL，也要重新处理引脚约束和厂商专用模块。</span></p>
+<div class="nc-products" role="table" aria-labelledby="fpga-tools">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.amd.com/en/products/software/adaptive-socs-and-fpgas/vivado/vivado-buy.html">Vivado</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Implements logic for supported AMD devices. Generates utilization and timing reports and supports on-chip debugging.</span><span lang="zh-CN" data-lang="zh">面向受支持的 AMD 器件，实现逻辑、报告资源占用和时序，并支持片上调试。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">For the AMD-based boards above, check the exact part, licensed features and board flow. Alveo also needs a compatible platform and host software.</span><span lang="zh-CN" data-lang="zh">上面几款板卡都采用 AMD 器件。核对芯片型号、功能授权和板级流程。Alveo 还要匹配平台和主机软件。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.altera.com/products/software-tools/quartus-prime">Quartus Prime</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Builds designs for Altera FPGAs. The Fitter places and routes logic and Signal Tap captures internal signals.</span><span lang="zh-CN" data-lang="zh">面向 Altera FPGA。Fitter 负责布局布线，Signal Tap 可在芯片运行时采集内部信号。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it for a supported Altera board. Check the Pro, Standard and Lite device lists and any separately licensed IP.</span><span lang="zh-CN" data-lang="zh">手头是 Altera 板卡时选它。按器件系列核对 Pro、Standard、Lite 的支持范围和单独授权的模块。</span></div>
+  </div>
+</div>
+</div>
+</section>
+<section>
+<h2 id="asic" class="parallel-text"><span lang="en" data-lang="en">From RTL to layout</span><span lang="zh-CN" data-lang="zh">ASIC 综合与布局布线</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">The same RTL can describe a working circuit in simulation and still have no physical dimensions. Synthesis chooses gates and records how they connect in a netlist. Physical design places those gates and routes wires between them.</span><span lang="zh-CN" data-lang="zh">仿真里算对了 127，仍然不知道电路占多大面积。逻辑综合先选用哪些门电路，把它们的连接关系写成网表。物理设计再决定这些单元放在哪里、导线从哪里经过。</span></p>
+<div class="nc-detail nc-process">
+<div class="nc-bar"><b><span lang="en" data-lang="en">What each tool receives</span><span lang="zh-CN" data-lang="zh">网表怎样变成版图？</span></b><span><span lang="en" data-lang="en">OpenROAD Flow Scripts</span><span lang="zh-CN" data-lang="zh">以 OpenROAD Flow Scripts 为例</span></span></div>
+<div class="nc-hand"><svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M2 10H8M2 20H8M8 6H14A9 9 0 1 1 14 24H8ZM23 15H28V23H33M2 36H12M12 30L22 36 12 42ZM26 36H30V32H33M33 19H37A8 8 0 0 1 37 35H33Z"/><circle cx="24" cy="36" r="2"/></svg><div><b>Yosys</b><span lang="en" data-lang="en">RTL and a standard cell library</span><span lang="zh-CN" data-lang="zh">RTL 与标准单元库</span></div><div><span lang="en" data-lang="en">Gate-level netlist</span><span lang="zh-CN" data-lang="zh">门级网表</span></div></div>
+<div class="nc-hand"><svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5H44V43H4ZM8 9H23V26H8ZM29 10H39V17H29ZM8 32H18V38H8ZM24 32H39V38H24Z"/><path d="M13 13H18V21H13ZM23 13H29M34 17V24H27V29H13V32M23 21H30V27H36V32"/></svg><div><b>OpenROAD</b><span lang="en" data-lang="en">Netlist, LEF geometry and SDC timing constraints</span><span lang="zh-CN" data-lang="zh">网表、LEF 物理信息与 SDC 时序约束</span></div><div><span lang="en" data-lang="en">Placed and routed design</span><span lang="zh-CN" data-lang="zh">完成布局布线的设计</span></div></div>
+<div class="nc-hand"><svg class="nc-glyph" aria-hidden="true" viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M9 9H39V39H9ZM13 13H23V27H13ZM27 13H35V20H27ZM27 24H35V35H27ZM13 31H23V35H13Z"/><path d="M13 4V9M13 39V44M4 13H9M39 13H44"/><path d="M19 4V9M19 39V44M4 19H9M39 19H44"/><path d="M25 4V9M25 39V44M4 25H9M39 25H44"/><path d="M31 4V9M31 39V44M4 31H9M39 31H44"/><path d="M37 4V9M37 39V44M4 37H9M39 37H44"/></svg><div><b>KLayout</b><span lang="en" data-lang="en">Routed design and cell layouts</span><span lang="zh-CN" data-lang="zh">布线结果与单元版图</span></div><div><span lang="en" data-lang="en">Merged GDSII layout</span><span lang="zh-CN" data-lang="zh">合并后的 GDSII 版图</span></div></div>
+<div class="nc-parallel">
+ <a href="#timing"><b>OpenSTA</b><span lang="en" data-lang="en">Final netlist, cell timing, constraints and parasitics. Which paths are late?</span><span lang="zh-CN" data-lang="zh">读最终网表、时序库、约束与寄生参数。信号在哪条路径上迟到了？</span></a>
+ <a href="#layout-check"><b>KLayout</b><span lang="en" data-lang="en">Layout, reference netlist and rule decks. Are spacing and connectivity correct?</span><span lang="zh-CN" data-lang="zh">读版图、参考网表和工艺规则。间距是否合规？连线是否正确？</span></a>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">The last two checks use different views of the same design. OpenSTA can read wire resistance and capacitance from a SPEF file. KLayout needs the right <a data-citation href="https://openroad-flow-scripts.readthedocs.io/en/latest/user/FlowVariables.html">DRC and LVS rule files</a> for the process. A GDSII file alone tells you neither how fast the circuit runs nor which checks actually ran.</span><span lang="zh-CN" data-lang="zh">最后两项检查读取的是同一设计的不同数据。OpenSTA 可从 SPEF 文件读取导线的寄生电阻和电容。KLayout 做物理验证还需要对应工艺的<a data-citation href="https://openroad-flow-scripts.readthedocs.io/en/latest/user/FlowVariables.html">规则文件</a>。生成了 GDSII，仍要核对哪些检查实际运行过、时序有没有达标。</span></p>
+<div class="nc-group" data-comparison="synthesis">
+<h3 id="synthesis" class="parallel-text"><span lang="en" data-lang="en">Logic synthesis</span><span lang="zh-CN" data-lang="zh">逻辑综合</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Compare the same RTL with the same cell library, clock and memory macros. A design that uses flip-flops for the entire weight array will have a very different area from one using an SRAM macro.</span><span lang="zh-CN" data-lang="zh">比较综合工具前，先统一 RTL、标准单元库、目标时钟和存储器实现。一个方案用触发器拼出整块权重存储，另一个用专门的 SRAM 存储模块，面积差别很可能主要来自这里。</span></p>
+<div class="nc-products" role="table" aria-labelledby="synthesis">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://yosyshq.readthedocs.io/projects/yosys/en/latest/using_yosys/verilog.html">Yosys</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Open-source synthesis framework. Optimizes logic and maps it to a target cell library or supported FPGA primitives.</span><span lang="zh-CN" data-lang="zh">开源综合框架。优化逻辑，把设计映射到目标标准单元库或受支持的 FPGA 基本单元。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Start here to inspect a small netlist. Its built-in frontend accepts a subset of SystemVerilog. Try the constructs you use early.</span><span lang="zh-CN" data-lang="zh">适合先读懂小核心的网表。内置前端只支持部分 SystemVerilog，关键语法要尽早试综合。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/implementation-and-signoff/rtl-synthesis-test/design-compiler.html">Design Compiler</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Synopsys synthesis with timing, area and power constraints and options for physical estimates.</span><span lang="zh-CN" data-lang="zh">Synopsys 的综合工具，根据时序、面积和功耗约束优化网表，也能利用物理信息改进估计。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Choose it when the project has compatible Synopsys libraries, scripts and downstream checks. Validate estimates after routing.</span><span lang="zh-CN" data-lang="zh">项目已有匹配的 Synopsys 库、约束脚本和后续检查流程时优先考虑。布线后还要复核估计。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/synthesis/genus-synthesis-solution.html">Genus</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Cadence logic and physical synthesis, with links to the Innovus implementation flow.</span><span lang="zh-CN" data-lang="zh">Cadence 的逻辑和物理综合工具，可与 Innovus 交换物理设计信息。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A natural fit if Innovus is the downstream tool. Compare timing after placement as well as gate count.</span><span lang="zh-CN" data-lang="zh">后续用 Innovus 时可减少流程衔接工作。评估时同时看布局后时序和门数。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">A <strong>process design kit (PDK)</strong> supplies the process rules and device models. The open <a data-citation href="https://skywater-pdk.readthedocs.io/en/main/status.html">SKY130 PDK</a> supports experiments with a 130 nm process. Its open release has experimental status. For manufacturing, use the libraries, tool versions and checks approved for the target process.</span><span lang="zh-CN" data-lang="zh"><strong>工艺设计套件（PDK）</strong>提供设计规则和器件模型。可以用开放版 <a data-citation href="https://skywater-pdk.readthedocs.io/en/main/status.html">SKY130 PDK</a> 在 130 纳米工艺上练习。公开版本处于实验阶段，正式流片时要采用目标工艺认可的库、工具版本和检查流程。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">If the weight store needs 1,024 entries of eight bits, <a data-citation href="https://openram.org/">OpenRAM</a> can generate an SRAM macro and its layout, timing and other views for supported configurations. A qualified memory compiler or a ready-made macro may already exist for the process. Check port counts, read latency and supported dimensions before using either.</span><span lang="zh-CN" data-lang="zh">例如要存 1,024 个 8 位权重，可以先查工艺库有没有现成的 SRAM 模块。若目标工艺和配置受支持，<a data-citation href="https://openram.org/">OpenRAM</a> 还能按需求生成存储模块及其版图、时序模型等文件。无论用现成模块还是自行生成，都要核对端口数、读取延迟和可用的深度、位宽。</span></p>
+<div class="nc-group" data-comparison="placement">
+<h3 id="placement" class="parallel-text"><span lang="en" data-lang="en">Placement and routing</span><span lang="zh-CN" data-lang="zh">布局布线</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Having a layout file does not mean the chip is ready to fabricate. Check congestion around the memory blocks, timing after routing and the physical verification reports.</span><span lang="zh-CN" data-lang="zh">拿到 GDSII 版图文件后，先看存储模块周围是否拥堵、布线后时序能否达标。还要完成物理验证，才能判断设计距离流片有多远。</span></p>
+<div class="nc-products" role="table" aria-labelledby="placement">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://openroad.readthedocs.io/en/latest/main/README.html">OpenROAD</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Plans chip regions and power delivery, places cells, builds clock trees and routes connections.</span><span lang="zh-CN" data-lang="zh">规划芯片区域和供电网络，放置单元、构建时钟树、完成布线。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Good for comparing two floorplans on a supported open platform. Check the memory models before trusting area estimates.</span><span lang="zh-CN" data-lang="zh">适合在受支持的开放平台比较两种布局。判断面积前先核对存储器模型。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/implementation-and-signoff/physical-implementation/ic-compiler.html">IC Compiler II</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Synopsys physical implementation, from floorplanning and placement through clock and routing optimization.</span><span lang="zh-CN" data-lang="zh">Synopsys 的物理实现工具，从布局规划、单元放置到时钟和布线优化。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A good match for an existing Synopsys flow with validated floorplan scripts and PrimeTime timing checks.</span><span lang="zh-CN" data-lang="zh">已有验证过的 Synopsys 布局脚本，后续用 PrimeTime 检查时序时，优先沿用。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/resources/datasheets/innovus-implementation-system-ds.html">Innovus</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Cadence implementation system for placement, clock distribution and routing with timing optimization.</span><span lang="zh-CN" data-lang="zh">Cadence 的物理实现系统，在单元放置、时钟分配和布线过程中优化时序。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Useful with Genus and Tempus when the team already exchanges constraints and timing corrections between them.</span><span lang="zh-CN" data-lang="zh">团队用 Genus 综合、Tempus 分析时序时，可复用已有的约束和时序修复流程。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">For a first layout, run the example in <a data-citation href="https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html">OpenROAD Flow Scripts</a>. These scripts orchestrate Yosys, OpenROAD and other tools with a platform configuration and clock constraints. Replace the example core only after its reports look sensible.</span><span lang="zh-CN" data-lang="zh">第一次做版图，可以先跑 <a data-citation href="https://openroad-flow-scripts.readthedocs.io/en/latest/tutorials/FlowTutorial.html">OpenROAD Flow Scripts</a> 的示例。这套脚本负责读取工艺平台配置和时钟约束，按顺序调用 Yosys、OpenROAD 等工具。先弄懂示例报告，再换成自己的计算核心。</span></p>
+</section>
+<section>
+<h2 id="signoff" class="parallel-text"><span lang="en" data-lang="en">Timing, power and physical checks</span><span lang="zh-CN" data-lang="zh">时序、功耗与版图</span></h2>
+<div class="nc-group" data-comparison="timing">
+<h3 id="timing" class="parallel-text"><span lang="en" data-lang="en">Timing analysis</span><span lang="zh-CN" data-lang="zh">信号能否按时到达</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">If a signal is required at 10 ns and arrives at 10.4 ns, setup slack is −0.4 ns. The circuit can pass a functional test and still miss the next clock edge. Confirm clocks, exceptions and operating conditions before interpreting slack.</span><span lang="zh-CN" data-lang="zh">某条路径要求信号在 10 纳秒前到达，实际用了 10.4 纳秒，建立时间裕量就是 −0.4 纳秒。功能仿真即使算对了，也可能赶不上下一个时钟沿。解读裕量之前先核对时钟、例外路径和工作条件。</span></p>
+<div class="nc-products" role="table" aria-labelledby="timing">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://github.com/The-OpenROAD-Project/OpenSTA">OpenSTA</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Reads a netlist, Liberty timing libraries and SDC constraints. Can include wire parasitics from SPEF and report setup and hold paths.</span><span lang="zh-CN" data-lang="zh">读取网表、Liberty 时序库和 SDC 约束，可加入 SPEF 文件中的连线寄生参数，报告建立和保持时间。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Start here to identify the slowest paths in an open flow and see which gates or wires consume the budget.</span><span lang="zh-CN" data-lang="zh">用开源流程查关键路径时，先看耗时集中在哪几个门或哪段连线上。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/implementation-and-signoff/signoff/primetime.html">PrimeTime</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Synopsys static timing sign-off across operating modes and process, voltage and temperature corners.</span><span lang="zh-CN" data-lang="zh">Synopsys 的静态时序签核工具，检查不同工作模式和工艺、电压、温度组合。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use the approved tool and library versions when the process requires this flow. Reuse established timing scripts.</span><span lang="zh-CN" data-lang="zh">工艺指定这条签核流程时，按认可的版本和时序库运行，可沿用已有分析脚本。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/silicon-signoff/tempus-timing-signoff-solution.html">Tempus</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Cadence timing sign-off with paths for feeding timing corrections back into physical implementation.</span><span lang="zh-CN" data-lang="zh">Cadence 的时序签核工具，能把定位到的时序问题反馈给物理实现流程。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Consider it in an approved Innovus flow when repeated timing fixes and rechecks are needed.</span><span lang="zh-CN" data-lang="zh">工艺支持且需要和 Innovus 反复修复、复查时序时，衔接更直接。</span></div>
+  </div>
+</div>
+</div>
+<div class="nc-group" data-comparison="power">
+<h3 id="power" class="parallel-text"><span lang="en" data-lang="en">Power and supply integrity</span><span lang="zh-CN" data-lang="zh">电路耗电与供电能力</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Use a representative workload and the same time window. A module can draw acceptable average power yet cause a local voltage drop when many channels switch at once.</span><span lang="zh-CN" data-lang="zh">用同一段有代表性的输入和相同的时间窗口比较。即便平均功耗达标，多路信号同时翻转的一瞬间，局部电压仍可能跌得过低。</span></p>
+<div class="nc-products" role="table" aria-labelledby="power">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/implementation-and-signoff/signoff/primepower.html">PrimePower</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Uses switching activity and design data to estimate power, including clocks, leakage and glitches.</span><span lang="zh-CN" data-lang="zh">结合信号翻转活动与设计数据估算功耗，可分析时钟、漏电和毛刺带来的开销。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Choose it to locate a power hotspot or compare how much two clock-gating designs save.</span><span lang="zh-CN" data-lang="zh">想查哪个模块最耗电，或比较两种时钟门控方案能省多少功耗时使用。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/tools/digital-design-and-signoff/silicon-signoff/voltus-ic-power-integrity-solution.html">Voltus</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Analyzes power and the supply network, including resistive voltage drop and electromigration risk.</span><span lang="zh-CN" data-lang="zh">除了分析功耗，还检查供电网络上的电阻压降和电迁移风险。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it when the question is whether the power grid can deliver current where and when the circuit needs it.</span><span lang="zh-CN" data-lang="zh">担心一片阵列同时启动时供电跟不上，或局部电流过于集中时，要进一步检查电源网络。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">Log the source of each power number. An estimate using simulated switching activity describes a model. A meter on a board may include the memory, host processor and regulators. Compare like boundaries and check the <a data-citation href="https://docs.amd.com/r/en-US/ug907-vivado-power-analysis-optimization/Specifying-Switching-Activity-for-Power-Analysis">coverage of switching activity</a>.</span><span lang="zh-CN" data-lang="zh">记录功耗时标明来源。仿真波形给出的是模型估算，板上电表还可能量到外存、处理器和稳压器的开销。比较时要统一测量范围，并核对<a data-citation href="https://docs.amd.com/r/en-US/ug907-vivado-power-analysis-optimization/Specifying-Switching-Activity-for-Power-Analysis">开关活动的覆盖情况</a>。</span></p>
+<div class="nc-group" data-comparison="layout-check">
+<h3 id="layout-check" class="parallel-text"><span lang="en" data-lang="en">Layout and physical verification</span><span lang="zh-CN" data-lang="zh">版图查看与物理验证</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Design rule checking (DRC) tests geometry such as wire spacing. Layout versus schematic (LVS) compares extracted connectivity with the intended circuit. A missing connection can pass spacing checks. An incorrect gap can still leave the intended connections intact.</span><span lang="zh-CN" data-lang="zh">设计规则检查（DRC）看线宽、间距等几何条件。版图与原理图一致性检查（LVS）把版图中提取出的电路和设计网表比对。一条线漏接，间距仍可能合规。两条线挨得过近，连接关系也可能完全正确。</span></p>
+<div class="nc-products" role="table" aria-labelledby="layout-check">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row" data-stacks="open">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.klayout.de/doc/manual/lvs_overview.html">KLayout</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Browses hierarchical layouts and locates violations. Can run DRC and LVS with compatible scripts.</span><span lang="zh-CN" data-lang="zh">浏览多层次版图，定位违规坐标。配合相应规则脚本，也可以执行 DRC 和 LVS。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Start here to inspect a GDSII file and jump between reported errors. Check the available rule decks.</span><span lang="zh-CN" data-lang="zh">想打开 GDSII 查看版图、按报告逐个定位错误时先用它。做检查前核对工艺规则脚本。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://github.com/RTimothyEdwards/magic">Magic</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Edits layout geometry, checks design rules and extracts devices and connections.</span><span lang="zh-CN" data-lang="zh">编辑版图几何图形，检查设计规则，提取器件和连线。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Convenient for hand-editing a small cell and extracting a netlist to check with Netgen.</span><span lang="zh-CN" data-lang="zh">适合手工修改小单元，再把提取出的网表交给 Netgen 比对。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row" data-stacks="synopsys cadence">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.siemens.com/en-us/products/ic/calibre-design/physical-verification/">Calibre</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Siemens verification suite. nmDRC checks geometry and nmLVS checks circuit equivalence against the source netlist.</span><span lang="zh-CN" data-lang="zh">西门子的物理验证套件。nmDRC 查几何规则，nmLVS 核对版图提取电路与原始网表。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it when the foundry supplies qualified rule decks for the specified version. A license alone cannot establish sign-off.</span><span lang="zh-CN" data-lang="zh">代工厂提供相应版本的签核规则文件时选用。购买软件授权本身不能保证通过签核。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">In the Magic flow, <a data-citation href="https://github.com/RTimothyEdwards/netgen">Netgen</a> compares two netlists. A mismatch can point to a short, open or device mismatch. <a data-citation href="https://www.siemens.com/en-us/products/ic/calibre-design/circuit-verification/">Calibre nmLVS</a> covers the same verification question in a foundry flow. For either, confirm pin naming and the mapping of device parameters.</span><span lang="zh-CN" data-lang="zh">在 Magic 流程里，<a data-citation href="https://github.com/RTimothyEdwards/netgen">Netgen</a> 负责比对两份网表，查找开路、短路或器件不匹配。<a data-citation href="https://www.siemens.com/en-us/products/ic/calibre-design/circuit-verification/">Calibre nmLVS</a> 在相应的工艺流程中也能完成这项工作。两种流程都要先核对引脚命名和器件参数的对应关系。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">A timing miss may call for shorter routes, new placement or an extra pipeline register. A connectivity mismatch calls for comparing layout pins and nets. If the RTL changes, rerun the functional tests and check the new latency. Before fabrication, the team also needs a test strategy for the manufactured parts and the signoff checks required by its foundry.</span><span lang="zh-CN" data-lang="zh">时序不达标，先看能否缩短连线、调整单元位置，必要时增加一级流水线。连接关系不符，就回查引脚和走线。只要改了 RTL，都要重跑功能测试，核对结果是否晚了一拍。流片前还要规划芯片制成后如何测试，并完成代工厂要求的签核。</span></p>
+<p class="parallel-text" id="silicon"><span lang="en" data-lang="en">After fabrication, <a data-citation href="https://www.ti.com/en-us/about-ti/worldwide-manufacturing/assembly-test">assembly and production tests</a>, put the chip on a test board. Replay the original updates and measure operating frequency and power at known voltages and temperatures. A correct value of 127 verifies this one case. The measurements let you revisit the timing and power estimates.</span><span lang="zh-CN" data-lang="zh">芯片经过制造、<a data-citation href="https://www.ti.com/en-us/about-ti/worldwide-manufacturing/assembly-test">封装和生产测试</a>后，把样片装到测试板上，重放最初的输入，在明确的电压和温度下测量工作频率与功耗。读回 127 只能说明这个用例通过了。拿实测值与流片前的估计对照，才能判断时序和功耗预算是否合适。</span></p>
+</section>
+<section>
+<h2 id="analog" class="parallel-text"><span lang="en" data-lang="en">Analog circuits</span><span lang="zh-CN" data-lang="zh">模拟电路设计</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">So far the neuron has stored a number in a register. If a capacitor stores the state instead, leakage and transistor currents determine when the voltage crosses a threshold. That calls for a schematic editor, device models and a circuit solver.</span><span lang="zh-CN" data-lang="zh">前面用寄存器保存神经元状态。假如改用电容保存电荷，电压多久越过阈值，就要看漏电和晶体管电流。此时才需要画原理图、加载器件模型、求解电路。</span></p>
+<div class="nc-group" data-comparison="schematics">
+<h3 id="schematics" class="parallel-text"><span lang="en" data-lang="en">Schematic and custom layout</span><span lang="zh-CN" data-lang="zh">画原理图与定制版图</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">For a small experiment, draw a capacitor, current source and discharge path. For custom silicon, first find which editor has device symbols and parameterized cells in the process kit.</span><span lang="zh-CN" data-lang="zh">做小实验，先画一个电容、一条充电支路和一条放电支路。要做定制芯片，先查工艺包为哪套环境提供了器件符号和参数化单元。</span></p>
+<div class="nc-products" role="table" aria-labelledby="schematics">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://xschem.sourceforge.io/stefan/index.html">Xschem</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Draws hierarchical schematics and exports a SPICE netlist describing the devices and connections.</span><span lang="zh-CN" data-lang="zh">绘制分层原理图，输出记录器件和连接关系的 SPICE 网表。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use with ngspice for a small circuit when compatible models are available. Use a separate layout editor.</span><span lang="zh-CN" data-lang="zh">有兼容器件模型时，配合 ngspice 就能观察小电路。画版图还要另选编辑器。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/tools/custom-ic-analog-rf-design/virtuoso-ai-studio.html">Virtuoso</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Cadence environment for schematic entry, custom layout and managing simulation experiments.</span><span lang="zh-CN" data-lang="zh">Cadence 的定制设计环境，涵盖原理图、定制版图和仿真实验管理。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A practical choice when a process kit targets Virtuoso and the team already runs Spectre simulations.</span><span lang="zh-CN" data-lang="zh">工艺包支持 Virtuoso、团队已有 Spectre 仿真配置时，能复用器件库和测试环境。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.synopsys.com/implementation-and-signoff/custom-design-platform/custom-compiler.html">Custom Compiler</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Synopsys environment for transistor-level schematics and custom physical layout.</span><span lang="zh-CN" data-lang="zh">Synopsys 的定制设计环境，用于晶体管级原理图和版图设计。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Choose it with compatible process libraries and Synopsys workflows. Check model and layout support before switching.</span><span lang="zh-CN" data-lang="zh">已有配套工艺库和 Synopsys 工程时优先考虑。迁移前核实模型和版图单元是否可用。</span></div>
+  </div>
+</div>
+</div>
+<div class="nc-group" data-comparison="spice">
+<h3 id="spice" class="parallel-text"><span lang="en" data-lang="en">Circuit simulation</span><span lang="zh-CN" data-lang="zh">求解电压与电流</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Use a transient simulation to measure the time from an input pulse to the threshold crossing. Use the same device models, initial conditions and tolerances when comparing solvers.</span><span lang="zh-CN" data-lang="zh">做瞬态仿真，测输入脉冲到电压越过阈值之间的时间。比较仿真器时，要统一器件模型、初始条件和误差容限。</span></p>
+<div class="nc-products" role="table" aria-labelledby="spice">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://ngspice.sourceforge.io/ngspice-tutorial.html">ngspice</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Solves the circuit described in a SPICE netlist and produces voltage and current waveforms.</span><span lang="zh-CN" data-lang="zh">根据 SPICE 网表和模型求解电路，得到节点电压和支路电流波形。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">A starting point for open circuit experiments. Confirm that each device model is supported.</span><span lang="zh-CN" data-lang="zh">适合用开放模型做充放电实验。先确认仿真器能读懂所需的器件模型。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://www.cadence.com/en_US/home/resources/datasheets/spectre-simulation-platform-ds.html">Spectre</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Cadence analog simulation engine for transistor and circuit analysis, including runs across process conditions.</span><span lang="zh-CN" data-lang="zh">Cadence 的模拟电路求解引擎，可在多种工艺条件下分析晶体管和电路行为。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it when the project has validated Spectre models and a matching simulation setup. Check licenses and model versions.</span><span lang="zh-CN" data-lang="zh">工艺包提供经过验证的 Spectre 模型和测试配置时优先考虑。核对授权和模型版本。</span></div>
+  </div>
+</div>
+</div>
+</section>
+<section>
+<h2 id="environment" class="parallel-text"><span lang="en" data-lang="en">Workstations and reproducible builds</span><span lang="zh-CN" data-lang="zh">开发主机与运行环境</span></h2>
+<div class="nc-group" data-comparison="computers">
+<h3 id="computers" class="parallel-text"><span lang="en" data-lang="en">Choosing a host</span><span lang="zh-CN" data-lang="zh">电脑该升级什么</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Measure the slow step first. If compilation, memory pressure or waveform files are the bottleneck, a faster training GPU will leave that part of the job untouched.</span><span lang="zh-CN" data-lang="zh">先测时间花在哪一步。编译慢、内存不足、波形文件挤满磁盘，分别要看处理器、内存和存储。换一块训练用的显卡，很难解决这三类问题。</span></p>
+<div class="nc-products" role="table" aria-labelledby="computers">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader">CPU</div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Builds models, runs simulation processes and handles much of synthesis and layout.</span><span lang="zh-CN" data-lang="zh">负责编译模型、运行仿真进程，并承担综合和布局布线中的大量计算。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Start with a laptop or desktop. More cores help when many tests can run independently. Measure a single run as well.</span><span lang="zh-CN" data-lang="zh">小模块先用现有笔记本或台式机。能同时跑许多独立用例时再考虑多核工作站，同时测一下单个用例耗时。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader">RAM</div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Holds live simulation state, the gate netlist and routing data while tools run.</span><span lang="zh-CN" data-lang="zh">保存正在使用的仿真状态、门级网表和布线数据。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Track peak memory and paging. Reduce parallel jobs before buying RAM if only large batches exceed capacity.</span><span lang="zh-CN" data-lang="zh">看内存峰值和换页情况。如果只有并发跑满时才超出容量，先减少并发数。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader">SSD</div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Stores builds, checkpoints and waveform dumps and feeds them back to the viewer.</span><span lang="zh-CN" data-lang="zh">保存编译产物、模型检查点和波形文件，调试时还要把它们读回来。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">If traces dominate disk usage, record fewer signals or a smaller time window before expanding storage.</span><span lang="zh-CN" data-lang="zh">波形占满磁盘时，先缩短记录时间，只抓故障附近的信号。仍有瓶颈再扩容。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader">GPU</div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Accelerates supported tensor operations in training and batch inference. Its VRAM holds weights and activations.</span><span lang="zh-CN" data-lang="zh">加速训练和批量推理中的张量运算，显存存放权重和中间激活。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use an existing GPU for training. Check explicit GPU support in the particular design tool before budgeting for an upgrade.</span><span lang="zh-CN" data-lang="zh">已有 GPU 优先用于训练。若想加快芯片设计步骤，先确认具体工具和版本是否支持 GPU 加速。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">A useful division of labor is to write code, debug small modules and inspect waveforms on a personal computer. Put long regressions and layout jobs on a machine with enough CPU cores and RAM, and run training on a GPU when the workload warrants it.</span><span lang="zh-CN" data-lang="zh">有多台机器时，可以在日常电脑上写代码、调小模块、看波形。长时间的回归测试和布局布线交给核心数与内存更充裕的工作站。训练规模大了，再把训练任务放到 GPU 上。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A teammate can import NumPy but cannot launch the simulator. The Python packages, native executables and system libraries are three separate things to check. Find which layer differs before adding a tool.</span><span lang="zh-CN" data-lang="zh">同事能导入 NumPy，却启动不了仿真器。此时要分别核对 Python 包、仿真器可执行文件和系统库。先找到差异出在哪一层，再决定用什么工具。</span></p>
+<div class="nc-group" data-comparison="packages">
+<h3 id="packages" class="parallel-text"><span lang="en" data-lang="en">Reproducing dependencies</span><span lang="zh-CN" data-lang="zh">复现项目依赖</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">Both tools can lock versions. Check whether the environment also needs native libraries distributed through Conda.</span><span lang="zh-CN" data-lang="zh">两者都能锁定依赖版本。选择时先看项目是否还依赖通过 Conda 分发的编译器或本地库。</span></p>
+<div class="nc-products" role="table" aria-labelledby="packages">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://pixi.prefix.dev/latest/">Pixi</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Manages Conda and PyPI dependencies, environments and project tasks.</span><span lang="zh-CN" data-lang="zh">管理 Conda 和 PyPI 依赖，也能定义项目环境和常用命令。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Use it for a mixture of numerical libraries, native tools and Python. Check that your target packages exist for your platform.</span><span lang="zh-CN" data-lang="zh">数值库、原生工具和 Python 混用时优先考虑。先确认软件源提供目标平台所需的包。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.astral.sh/uv/">uv</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Manages Python versions, virtual environments and locked Python projects.</span><span lang="zh-CN" data-lang="zh">管理 Python 版本、虚拟环境和项目依赖，生成锁文件。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Choose it for a Python test suite when the simulator and system tools are already provisioned separately.</span><span lang="zh-CN" data-lang="zh">如果仿真器由系统统一安装，项目只管理 Python 测试依赖，用它就很直接。</span></div>
+  </div>
+</div>
+</div>
+<div class="nc-group" data-comparison="containers">
+<h3 id="containers" class="parallel-text"><span lang="en" data-lang="en">Reproducing the runtime</span><span lang="zh-CN" data-lang="zh">复现系统环境</span></h3>
+<p class="parallel-text"><span lang="en" data-lang="en">A lockfile records package choices. A container image can also package the simulator, shell and system libraries. It still needs access to host devices and any required licenses.</span><span lang="zh-CN" data-lang="zh">锁文件记录装哪些包，容器镜像还能封装仿真器、命令行工具和系统库。开发板、驱动和商业授权仍要在主机侧安排。</span></p>
+<div class="nc-products" role="table" aria-labelledby="containers">
+<div class="nc-row nc-cols" role="row"><div role="columnheader"><span lang="en" data-lang="en">Option</span><span lang="zh-CN" data-lang="zh">选项</span></div><div role="columnheader"><span lang="en" data-lang="en">What it does</span><span lang="zh-CN" data-lang="zh">作用与产出</span></div><div role="columnheader"><span lang="en" data-lang="en">When to choose it</span><span lang="zh-CN" data-lang="zh">适用场景与取舍</span></div></div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.docker.com/build/">Docker</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Builds a versioned image of the tools and their runtime from a Dockerfile. Runs the image in containers.</span><span lang="zh-CN" data-lang="zh">按 Dockerfile 构建包含工具及运行库的镜像，再用容器执行任务。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Reuse an existing image and build pipeline for team regression tests. Keep simulation data out of the image.</span><span lang="zh-CN" data-lang="zh">团队已有镜像和构建流程时适合直接复用。把测试数据单独挂载，换样本不用重建镜像。</span></div>
+  </div>
+  <div class="nc-row nc-item" role="row">
+    <div class="nc-name" role="rowheader"><a data-citation href="https://docs.podman.io/en/latest/">Podman</a></div>
+    <div class="nc-job" role="cell"><span lang="en" data-lang="en">Runs OCI containers without a permanent central daemon and supports rootless use.</span><span lang="zh-CN" data-lang="zh">可在没有常驻中央守护进程的情况下运行 OCI 容器，支持普通用户模式。</span></div>
+    <div class="nc-when" role="cell"><span lang="en" data-lang="en">Consider it on a shared Linux host. Verify volume permissions and USB access with a small test first.</span><span lang="zh-CN" data-lang="zh">共享 Linux 主机限制后台服务时值得考虑。先用小例子验证目录权限和 USB 设备访问。</span></div>
+  </div>
+</div>
+</div>
+<p class="parallel-text"><span lang="en" data-lang="en">For the open-source digital tools, <a data-citation href="https://github.com/YosysHQ/oss-cad-suite-build">OSS CAD Suite</a> bundles tools such as Verilator, Yosys and SBY. Check the contents of your platform build and which Python environment cocotb uses. Adding a second copy of the same executable can complicate debugging.</span><span lang="zh-CN" data-lang="zh">想一次准备好几种开源数字设计工具，可以先查 <a data-citation href="https://github.com/YosysHQ/oss-cad-suite-build">OSS CAD Suite</a>。它打包了 Verilator、Yosys、SBY 等工具。核对对应平台的组件列表和 cocotb 用的 Python 环境，避免同一台机器上有两套工具却用错版本。</span></p>
+</section>
+<section>
+<h2 id="kit" class="parallel-text"><span lang="en" data-lang="en">A first working setup</span><span lang="zh-CN" data-lang="zh">第一套环境怎么配</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Reuse what already works.</strong> On an existing Python machine, keep the model, NumPy reference and working environment. Add a simulator, cocotb and a waveform viewer. Run one boundary case through them before setting up more software. For the eight-bit example, the test passes when the intermediate result is 128 and the stored value is 127.</span><span lang="zh-CN" data-lang="zh"><strong>先复用手头的电脑和软件。</strong>已经能跑 Python 模型，就保留现有环境和 NumPy 参考程序。先补一个仿真器、cocotb 和波形查看器。拿开头的例子验收，能看到中间结果 128、最终写回 127，再往下走。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Let a measurement justify the board.</strong> Check resource use and timing for the target FPGA in its own toolchain. Borrow the board and measure input, computation and output separately. If almost all the time goes into transferring data, adding arithmetic units will do little for latency.</span><span lang="zh-CN" data-lang="zh"><strong>拿着要测的问题去借板。</strong>先用目标 FPGA 的工具链检查资源和时序。上板后分别测量数据写入、核心计算和结果读回的耗时。如果时间大多花在传输上，增加运算单元对延迟就没多少帮助。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Use the layout path for an area question.</strong> Hold the process, clock and memory type fixed. Implement one version with a single compute lane and one with four. Compare area, worst timing slack and power under the same load. Only then can you tell what those three extra lanes cost.</span><span lang="zh-CN" data-lang="zh"><strong>想知道多做几个并行单元值不值，就去做版图。</strong>固定工艺、时钟和存储器类型，分别实现单通道和四通道两版电路。在相同负载下比较面积、最差时序裕量和功耗，就能看清多出来的三个通道要付出多少代价。</span></p>
+<div class="nc-links"><a href="#workflow"><span lang="en" data-lang="en">Design flow</span><span lang="zh-CN" data-lang="zh">回到流程图</span></a><a href="#compare"><span lang="en" data-lang="en">Compare tools</span><span lang="zh-CN" data-lang="zh">对比工具</span></a></div>
+</section>
+<template id="nc-nav">
+  <div class="nc-links"><a href="#compare"><span lang="en" data-lang="en">Compare options</span><span lang="zh-CN" data-lang="zh">对比本组</span></a><a href="#workflow"><span lang="en" data-lang="en">Design flow</span><span lang="zh-CN" data-lang="zh">流程总览</span></a></div>
+</template>
+</div>
+<script type="module" src="/assets/content/learning-chip/compare.js"></script>
+</body>
+</html>
