@@ -1,5 +1,6 @@
 export const site = {
   name: 'FENG / 知识实验室', author: 'Dapeng Feng', authorZh: '冯大鹏', url: 'https://dapengfeng.github.io',
+  scholar: 'https://scholar.google.com/citations?hl=zh-CN&user=NLzJTWMAAAAJ&view_op=list_works&sortby=pubdate',
   description: '从具体的问题与观察出发，把复杂的原理讲清楚，把值得留意的细节记录下来。冯大鹏的个人知识实验室。',
 };
 export const categories = [

@@ -1,0 +1,155 @@
+{
+  "piefpn": {
+    "question": [
+      "Why does a tiny car’s position in an aerial image matter?",
+      "航拍图里的小车换个位置，为什么就可能漏检？"
+    ],
+    "lead": [
+      "Imagine cropping the same aerial photograph twice. A parked car appears near the edge of one crop and in the middle of the other. Even with the same pixels on the car, the detector can pick up different clues about its position.",
+      "把同一张航拍照片裁两次，让一辆停着的小车先落在画面边缘，再落在中央。车身的像素完全一样，检测器能利用的位置线索却可能发生变化。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Border cues",
+          "边界线索"
+        ],
+        "text": [
+          "To preserve the size of a feature map, a convolutional network can pad its edges with extra values. A filter near the border sees some of that padding. The farther the car lies from the border, the weaker this clue to its position becomes.",
+          "为了让卷积前后的特征图保持相同大小，网络会在边缘补上一圈数值。卷积核扫到边缘时能读到这些填充值，借此推断位置。小车越靠近画面中央，这条线索就越弱。"
+        ]
+      },
+      {
+        "name": [
+          "Complex encoding",
+          "复数编码"
+        ],
+        "text": [
+          "PieFPN gives each location an explicit representation of where it lies in the image. The encoder processes the real and imaginary parts of this representation together. A real-valued decoder then produces position features that the detector can use.",
+          "PieFPN 为特征图上的每个位置显式编码，记录它在整幅画面中的绝对位置。编码器用复数表示这些信息，联合处理实部和虚部，再由实值解码器生成检测网络能使用的位置特征。"
+        ]
+      },
+      {
+        "name": [
+          "Multiscale fusion",
+          "多尺度融合"
+        ],
+        "text": [
+          "A feature pyramid represents the same scene at several resolutions. PieFPN combines the decoded position features with this pyramid so the detector can use both the car’s outline and its location. The backbone can retain its ImageNet pretraining.",
+          "特征金字塔用多种分辨率描述同一片停车场。解码后的位置特征融入金字塔，检测器就能结合小车的轮廓和它在画面中的位置来画框，主干网络也能沿用在 ImageNet 上预训练的权重。"
+        ]
+      }
+    ],
+    "evidence": [
+      "The authors evaluated oriented object detection on DOTA-v2.0, where a box can rotate to follow the object. They report higher detection scores for the complex-valued designs than for their real-valued counterparts.",
+      "论文在 DOTA-v2.0 航拍数据集上评测旋转目标检测，检测框可以随物体朝向旋转。实验中，复数编码方案的检测成绩高于相应的实数方案。"
+    ],
+    "limit": [
+      "The two crops illustrate a possible source of error. To measure how often this happens, one would need to track detections of the same objects as their positions in the crop change.",
+      "两次裁图说明了漏检的一种可能原因。要量化这种现象，还需追踪同一批目标在裁图中变换位置时的检出率。"
+    ],
+    "source": "https://link.springer.com/article/10.1007/s00521-024-09917-2"
+  },
+  "point-guided": {
+    "question": [
+      "How can a single-camera detector learn from point clouds?",
+      "单目检测器能从点云中学到什么？"
+    ],
+    "lead": [
+      "A nearby compact car and a distant van can occupy the same width in a photograph. During training, a point cloud gives the network a second view of each vehicle with clues to its shape and distance.",
+      "近处的小轿车和远处的厢式货车，在照片里可能一样宽。训练时，同一辆车的三维点云能为图像网络提供有关车身形状和距离的线索。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Object pairs",
+          "实例配对"
+        ],
+        "text": [
+          "Start with a proposed rectangle around a car in the training image. Pair it with the 3D points on that particular car. If two cars are parked side by side, each image region needs its own matching set of points.",
+          "训练时，先在图像中取一个可能框住车辆的二维候选区域，再找出落在这辆车上的三维点。即使两辆车并排停放，每个候选区域也要和对应车辆的点云配成一对。"
+        ]
+      },
+      {
+        "name": [
+          "Feature alignment",
+          "特征对齐"
+        ],
+        "text": [
+          "One network extracts features from the image region. A second network describes the arrangement of the points. A contrastive training objective encourages the image features to resemble the point features for the same car, giving the image network a reason to retain cues to 3D shape.",
+          "图像网络从候选区域提取特征，点云网络从三维点的排列中提取特征。对比学习让同一辆车的两组特征在特征空间里靠近，促使图像网络保留与车身立体形状有关的线索。"
+        ]
+      },
+      {
+        "name": [
+          "Monocular prediction",
+          "单目预测"
+        ],
+        "text": [
+          "At inference, the detector takes a single image. It uses the visual features shaped by this training to predict a 3D box around the car. The box describes where the vehicle is, how large it is and which way it faces.",
+          "预测时，检测器只接收一张照片。图像网络根据训练中学到的视觉线索，为车身估计一个三维包围框。这个框的中心表示车辆在空间中的位置，长宽高和旋转角描述车身尺寸与朝向。"
+        ]
+      }
+    ],
+    "evidence": [
+      "The authors tested whether learning to mimic point features improved monocular 3D detection on KITTI and ApolloScape. They report gains on both driving datasets.",
+      "论文用 KITTI 和 ApolloScape 两个道路场景数据集，检验模仿点云特征能否提高单目三维检测精度。作者在两组实验中都观察到了提升。"
+    ],
+    "limit": [
+      "At inference, distance still has to be estimated from the image. If another car hides most of the vehicle, more than one combination of size and distance may fit the visible outline.",
+      "单张照片里的距离仍需估计。车身大半被前车挡住时，多种尺寸和距离的组合都可能符合画面中露出的轮廓。"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34460409/"
+  },
+  "geometry-contrast": {
+    "question": [
+      "What can a 3D detector learn from unlabeled LiDAR scans?",
+      "没有标注框，三维检测器能从点云中学到什么？"
+    ],
+    "lead": [
+      "Drawing a 3D box around every passing car takes time. GCC-3D uses two clues already present in a sequence of LiDAR scans to pretrain a detector. Nearby points outline local surfaces, and motion can reveal which parts of a scene belong together.",
+      "给每辆经过的车画三维框很费时。GCC-3D 用激光雷达扫描序列里现成的两条线索做预训练。相邻的点勾勒局部表面，连续几帧里的运动则提示哪些部分可能属于同一个物体。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Voxel contrast",
+          "体素对比"
+        ],
+        "text": [
+          "Rotate a scan to create a second view and divide each view into small 3D cells called voxels. Use the known rotation to locate a voxel in the second view. Nearby cells get more weight in training, encouraging the network to give them similar features.",
+          "将一帧点云旋转得到第二个视图，把两幅视图都划分成三维小格，即体素。根据旋转角度算出原体素在新视图中的位置。离这个位置越近的体素，训练时获得的权重越大，网络越倾向于给它们相似的特征。"
+        ]
+      },
+      {
+        "name": [
+          "Motion grouping",
+          "运动分组"
+        ],
+        "text": [
+          "Use the sensor vehicle’s motion to bring consecutive scans into the same coordinate system. Mark cells where the average point position has shifted beyond a threshold. Group neighboring marked cells in a bird’s-eye view to form a candidate object, or pseudo-instance.",
+          "根据采集车辆自身的运动，把相邻两帧点云对齐到同一坐标系。若体素中各点的平均位置变化超过阈值，就标记该体素。再从俯视图中把相邻的标记连成一片，每片代表一个候选物体，称为伪实例。"
+        ]
+      },
+      {
+        "name": [
+          "Cluster consistency",
+          "聚类一致性"
+        ],
+        "text": [
+          "Cluster the features of these candidate objects. For each view of the same candidate, the network estimates the probability that it belongs to each cluster. Training brings the two probability distributions closer, preserving information about several plausible matches.",
+          "把各个候选物体的特征聚类。对于同一物体的两个视图，网络分别计算它属于每个簇的概率。训练让两组概率分布尽量一致，即使一个物体与多个簇的中心都很相似，这些相似关系也能保留下来。"
+        ]
+      }
+    ],
+    "evidence": [
+      "Table 5 reports results for CenterPoint-pp using 5% of the nuScenes annotations. Mean average precision on the full validation set rose from 25.79% with random initialization to 32.75% with GCC-3D pretraining.",
+      "论文表 5 中，CenterPoint-pp 使用 nuScenes 的 5% 标注训练。在完整验证集上，随机初始化时的平均精度均值（mAP）为 25.79%，经 GCC-3D 预训练后达到 32.75%。"
+    ],
+    "limit": [
+      "The 5% figure refers to the share of labels used for fine-tuning. Estimates of total data needs must also account for the unlabeled scans used in pretraining.",
+      "5% 指微调时使用的标注比例。估算数据需求时，还要计入预训练使用的未标注点云。"
+    ],
+    "source": "https://openaccess.thecvf.com/content/ICCV2021/papers/Liang_Exploring_Geometry-Aware_Contrast_and_Clustering_Harmonization_for_Self-Supervised_3D_Object_ICCV_2021_paper.pdf"
+  }
+}

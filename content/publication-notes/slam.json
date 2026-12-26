@@ -1,0 +1,206 @@
+{
+  "s3e": {
+    "question": [
+      "How can we test whether robots help each other localize?",
+      "怎样检验多车协作能否提高定位精度？"
+    ],
+    "lead": [
+      "Three robots mapping a campus may share a route for several minutes or see the same building just once. S3E lets us test how much those shared views help by replaying the same journeys with different algorithms.",
+      "三辆车在校园里建图，有时一路同行，有时只在路口看过同一栋楼。S3E 记录了这些行程，让不同算法在相同条件下接受检验。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Fleet recording",
+          "多车采集"
+        ],
+        "text": [
+          "Three ground robots follow four route patterns, including concentric and intersecting circles. Each records stereo images, LiDAR scans and inertial measurements. The routes vary how often a robot revisits a place or passes a spot another robot has seen.",
+          "三辆地面车按同心圆、相交圆等四种路线组合行驶，沿途记录双目图像、激光点云和惯性数据。路线决定了每辆车何时重返旧地，又有多少机会经过同伴走过的路段。"
+        ]
+      },
+      {
+        "name": [
+          "Timing and calibration",
+          "同步与标定"
+        ],
+        "text": [
+          "Outdoors, the vehicles share satellite time. In a tunnel, one vehicle distributes its clock over the wireless network. Calibrating the relative positions and orientations of onboard sensors lets us project a laser return onto the image taken at that instant.",
+          "室外有卫星信号时，各车用卫星时间对时。进入隧道后，由其中一辆车通过无线网络授时。再标定车上各传感器之间的相对位置和朝向，就能把激光测到的点投到同一时刻的照片上。"
+        ]
+      },
+      {
+        "name": [
+          "Trajectory evaluation",
+          "轨迹评测"
+        ],
+        "text": [
+          "Replay each recording with single-robot and collaborative systems. Outdoors, compare their estimated paths with a reference from high-precision satellite positioning and inertial data. The absolute trajectory error quantifies how far each estimate strays from the reference.",
+          "把同一组记录分别交给单车和多车协作算法。在室外，用高精度卫星定位和惯性数据生成参考轨迹，再按时间对齐各车的估计位置。绝对轨迹误差衡量的就是估计轨迹偏离参考轨迹的程度。"
+        ]
+      }
+    ],
+    "evidence": [
+      "The paper reports 13 outdoor and 5 indoor sequences covering over 28 km in total. Tables V–VII separate outdoor runs without ranging, indoor runs and outdoor runs with ultra-wideband ranging.",
+      "论文收录了 13 段室外序列和 5 段室内序列，总里程超过 28 公里。表 V 至 VII 分别列出室外无测距、室内和室外有超宽带测距三组结果。"
+    ],
+    "limit": [
+      "Some indoor runs have reference positions only at the start and finish. A small endpoint error can hide a large detour in the middle.",
+      "部分室内路线只记录了起点和终点的参考位置。即使终点误差很小，途中也可能出现过明显偏移。"
+    ],
+    "source": "https://arxiv.org/pdf/2210.13723"
+  },
+  "colrio": {
+    "question": [
+      "How can range measurements tie robot trajectories together?",
+      "车间测距怎样把多条轨迹连起来？"
+    ],
+    "lead": [
+      "Two vehicles take different roads around a campus. Their maps share few landmarks, yet the vehicles can still measure how far apart they are. CoLRIO uses those distances to check how their estimated paths fit together.",
+      "两辆车沿校园里不同的道路行驶，地图上很难找到共同地标。只要两车还能相互测距，CoLRIO 就能用这些距离检验两条轨迹的相对位置。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Local odometry",
+          "单车里程计"
+        ],
+        "text": [
+          "Each vehicle aligns the latest laser scan with its own map. It finds nearby points first and then compares their reflected intensities. Combining these matches with inertial measurements gives the vehicle a running estimate of its motion between keyframes.",
+          "每辆车先把新一帧激光点云与自己的局部地图对齐。算法先按空间距离找邻近点，再从中筛出反射强度相近的点，结合惯性测量，估计相邻关键帧之间车辆移动了多远、转了多少。"
+        ]
+      },
+      {
+        "name": [
+          "Inter-robot ranging",
+          "车间测距"
+        ],
+        "text": [
+          "Ultra-wideband radios measure the distance between two vehicles without fixed anchors. The server compares each reading with the distance implied by the two estimated positions at that instant. As the vehicles move, these discrepancies constrain how their paths can fit together.",
+          "两车用超宽带无线电直接测距，无需预先架设固定基站。服务器根据同一时刻两车的估计位置算出间距，再与实测值相减。随着车辆不断移动，这些差值会约束两条轨迹的相对位置。"
+        ]
+      },
+      {
+        "name": [
+          "Joint optimization",
+          "联合优化"
+        ],
+        "text": [
+          "When two vehicles visit the same place, the server adds a link between their keyframes. It checks these links for consistency, then jointly adjusts all paths using odometry and range data. The server sends the corrected poses back to the vehicles.",
+          "两车先后经过同一地点时，服务器会把两次观测对应的关键帧连起来。它先检查这些连接能否相互印证，再结合各车的里程计和测距数据一起调整轨迹，把校正后的位置和朝向发回车端。"
+        ]
+      }
+    ],
+    "evidence": [
+      "On the campus Large_Loop sequence, Table II reports an absolute translation error of 6.16 m for the front end alone, 1.97 m with joint optimization but no ranging and 1.47 m with ranging.",
+      "论文表 II 显示，在校园大环线 Large_Loop 上，单车前端的绝对平移误差为 6.16 米。多车联合优化后为 1.97 米，加入车间测距后降至 1.47 米。"
+    ],
+    "limit": [
+      "A single distance leaves the bearing unknown. On the Rotation sequence, the reported error was 0.26 m both with and without ranging.",
+      "单次测距无法确定另一辆车的方位。在 Rotation 序列上，是否使用测距数据对结果没有影响，两次误差均为 0.26 米。"
+    ],
+    "source": "https://arxiv.org/html/2402.11790v1"
+  },
+  "relead": {
+    "question": [
+      "Why can a moving vehicle appear to slide backward in a tunnel?",
+      "车在隧道里向前开，定位轨迹为何会倒退？"
+    ],
+    "lead": [
+      "A long tunnel gives a laser scanner plenty of wall points. Sliding a scan a few metres along the tunnel can leave those points almost perfectly aligned. RELEAD checks which directions the scene can reliably constrain.",
+      "隧道里可以扫到密密麻麻的墙面点。把整帧点云沿隧道平移几米，这些点依然可能贴合墙面。RELEAD 先判断这段路的几何形状能帮车辆确定哪些方向的运动。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Weak directions",
+          "辨识退化方向"
+        ],
+        "text": [
+          "Take a point on a side wall. Moving it sideways changes its distance to the wall, while moving it along the tunnel barely changes that distance. RELEAD combines such tests across many points to assess how well each translation and rotation direction is constrained.",
+          "选取侧墙上的一个激光点，横向挪动它，点到墙面的距离就会改变。沿隧道挪动它，距离几乎不变。算法汇总许多点对各个方向平移和转动的敏感程度，找出几何信息不足的方向。"
+        ]
+      },
+      {
+        "name": [
+          "Constrained update",
+          "约束位姿更新"
+        ],
+        "text": [
+          "Inertial measurements predict the next vehicle pose. Laser scan alignment proposes a correction. The filter projects that correction onto the set of updates allowed by the geometric constraints, keeping useful lateral adjustments while limiting spurious movement along the tunnel.",
+          "系统用惯性测量预测车辆的位置和朝向，再由点云配准给出修正量。滤波器把修正量投影到几何约束允许的范围内，保留墙面支持的横向修正，限制测量噪声引起的纵向滑移。"
+        ]
+      },
+      {
+        "name": [
+          "Robust smoothing",
+          "稳健平滑"
+        ],
+        "text": [
+          "Sudden exposure changes near a tunnel portal can throw visual odometry off. The back end combines visual, laser and inertial estimates over a short time window. It progressively reduces the influence of inconsistent observations and feeds the refined pose back to the front end.",
+          "驶出隧道时，曝光突变可能让视觉里程计误判车速和方向。后端在一小段时间窗口内联合处理视觉、激光和惯性数据，逐步降低异常观测的权重，再把校正后的位姿送回前端。"
+        ]
+      }
+    ],
+    "evidence": [
+      "The road tunnel tests covered 2,942 m. In a separate outlier test on S3E Playground_2 α, Table I reports a translation RMSE of 15.16 m for fusion without robust weighting and 0.31 m for the full system.",
+      "公路隧道测试总长 2,942 米。论文表 I 还列出了一组操场上的异常观测实验。在 S3E 的 Playground_2 α 序列上，未做稳健处理时，融合后的平移均方根误差为 15.16 米，加入稳健处理后为 0.31 米。"
+    ],
+    "limit": [
+      "On the same playground run, the LiDAR–inertial front end alone achieved 0.12 m. The benefit of adding a camera depends on the reliability of its measurements.",
+      "同一段操场数据上，仅用激光与惯性测量的前端误差为 0.12 米。视觉信息能带来多少收益，取决于观测质量。"
+    ],
+    "source": "https://arxiv.org/html/2402.18934v1"
+  },
+  "scl-slam": {
+    "question": [
+      "How can a robot recognize a place it has visited before?",
+      "绕行一圈，机器人怎样认出原来的路口？"
+    ],
+    "lead": [
+      "Small errors in every turn can leave two copies of the same junction on a robot’s map. SCL-SLAM uses the surrounding 3D structure to recognize a return visit and correct the accumulated drift.",
+      "每次转弯都偏一点，机器人绕行一圈后，地图上就可能多出一个相同的路口。SCL-SLAM 借助周围物体的空间分布认出旧地，校正一路累积的偏差。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Scan by scan",
+          "逐帧定位"
+        ],
+        "text": [
+          "A laser scanner samples points at different instants as the robot moves. FAST-LIO2 combines inertial readings with laser scans to estimate the motion, bringing the points in each scan into a common frame and tracking the robot’s position and orientation.",
+          "激光雷达扫完一圈需要时间，转弯时前后采到的点对应着不同的车身朝向。前端用 FAST-LIO2 融合激光与惯性测量，估计这段时间内的运动，把各点换算到同一时刻的坐标系下。"
+        ]
+      },
+      {
+        "name": [
+          "Place recognition",
+          "识别旧地"
+        ],
+        "text": [
+          "The system selects keyframes for place recognition. Scan Context divides the area around the robot into rings and sectors and records the highest point in each occupied cell. Matching these compact height patterns against past scans retrieves likely revisits.",
+          "系统挑出关键帧，借助 Scan Context 按距离和方位将周围地面划成同心圆环和扇区。每个网格记录落入其中的激光点的最大高度，再用整张高度表检索相似的历史场景。"
+        ]
+      },
+      {
+        "name": [
+          "Loop correction",
+          "闭环校正"
+        ],
+        "text": [
+          "Odometry links consecutive poses along the path. A verified revisit adds a new link between poses that may be minutes apart. Pose graph optimization adjusts the path to satisfy both kinds of links, bringing the two copies of the junction back together on the map.",
+          "里程计把相邻时刻的位姿依次连起来。确认重访后，系统在相隔很久的两个位姿之间补上一条连接，形成闭环。后端调整沿途各个节点的位置和朝向，让同一路口的两次观测在地图上重新对齐。"
+        ]
+      }
+    ],
+    "evidence": [
+      "The authors evaluated localization accuracy and real-time operation on public datasets and a physical robot across different environments and route scales. They also extended the system to a centralized multi-robot setup.",
+      "作者用公开数据集和实体机器人，在不同环境和路线尺度下评估定位精度与实时性，并将系统扩展到由中央服务器处理多台机器人观测的场景。"
+    ],
+    "limit": [
+      "Two different intersections can share the same height pattern. A similar descriptor provides a candidate location, and a mistaken loop can distort the whole map.",
+      "两个不同路口也可能有相似的高度分布。检索得到的地点仍需核实，一次误闭环就可能扭曲整幅地图。"
+    ],
+    "source": "https://doi.org/10.1109/ICUS55513.2022.9987005"
+  }
+}

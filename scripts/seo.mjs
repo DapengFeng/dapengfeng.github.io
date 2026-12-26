@@ -16,7 +16,7 @@ export const sharingImage = post => `/assets/social/${post ? post.slug : 'site'}
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
 // One canonical bilingual document; no fictitious hreflang alternatives for UI modes.
-export function optimizePage(html, url, post, pageMetadata) {
+export function optimizePage(html, url, post, pageMetadata, researchEntity) {
   const $ = cheerio.load(html);
   const info = post ? [post.titleEn, post.title, post.descriptionEn, post.description] : pageMetadata || pageInfo[url];
   if (!info || info.some(value => typeof value !== 'string' || !value.trim())) throw Error(`Missing bilingual search metadata: ${url}`);
@@ -46,11 +46,15 @@ export function optimizePage(html, url, post, pageMetadata) {
 
   const personId = absolute('/about/#person'), websiteId = absolute('/#website'), pageId = `${canonical}#webpage`;
   const graph = [
-    {'@type': 'Person', '@id': personId, name: site.author, alternateName: site.authorZh, url: absolute('/about/'), sameAs: ['https://github.com/DapengFeng']},
+    {'@type': 'Person', '@id': personId, name: site.author, alternateName: site.authorZh, url: absolute('/about/'), sameAs: ['https://github.com/DapengFeng', site.scholar]},
     {'@type': 'WebSite', '@id': websiteId, url: absolute('/'), name: 'FENG / Knowledge Lab', alternateName: 'FENG / 知识实验室', inLanguage: ['en', 'zh-CN'], author: {'@id': personId}},
     {'@type': url === '/about/' ? 'AboutPage' : post || url === '/' || url === '/404.html' ? 'WebPage' : 'CollectionPage', '@id': pageId, url: canonical, name: title, description, inLanguage: ['en', 'zh-CN'], isPartOf: {'@id': websiteId}, primaryImageOfPage: {'@type': 'ImageObject', url: image, width: 1200, height: 630}},
   ];
   if (url === '/about/') graph[2].mainEntity = {'@id': personId};
+  if (researchEntity) {
+    graph[2].mainEntity = researchEntity;
+    graph[2]['@type'] = url === '/publications/' ? 'CollectionPage' : 'WebPage';
+  }
   if (url !== '/' && url !== '/404.html') {
     const trail = [{name: 'Home / 首页', item: absolute('/')}];
     if (post) trail.push({name: 'Knowledge notebook / 知识库', item: absolute('/blog/')});

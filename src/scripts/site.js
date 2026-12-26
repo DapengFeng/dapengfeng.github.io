@@ -114,7 +114,7 @@
     try { const all=await loadSearch(); if(query!==input.value.trim().toLowerCase())return;
       const tokens=query.split(/\s+/).filter(Boolean);
       const found=all.map((record,order)=>({record,order,score:searchScore(record,tokens)})).filter(item=>item.score>=0).sort((a,b)=>b.score-a.score||a.order-b.order).slice(0,12).map(item=>item.record);
-      results.innerHTML=found.length?found.map(p=>`<a class="search-result" href="${esc(p.url)}"><small>${p.date?esc(p.date)+' · ':''}${bi(p.categoryEn||'Note',p.categoryZh||'笔记')}</small><strong>${bi(p.titleEn||p.title,p.title||p.titleEn)}</strong><span>${bi(excerpt(p,'en',tokens),excerpt(p,'zh',tokens))}</span></a>`).join(''):`<div class="empty-state">${bi('No matching notes. Try another keyword.','没有找到匹配的笔记，试试其他关键词。')}</div>`;
+      results.innerHTML=found.length?found.map(p=>`<a class="search-result" href="${esc(p.url)}"><small>${p.date?esc(p.date)+' · ':''}${bi(p.categoryEn||'Note',p.categoryZh||'笔记')}</small><strong>${p.kind==='publication'?esc(p.title):bi(p.titleEn||p.title,p.title||p.titleEn)}</strong><span>${bi(excerpt(p,'en',tokens),excerpt(p,'zh',tokens))}</span></a>`).join(''):`<div class="empty-state">${bi('No matching notes. Try another keyword.','没有找到匹配的笔记，试试其他关键词。')}</div>`;
     }catch{results.innerHTML=bi('Search could not load. Please try again.','搜索暂时无法加载，请重试。');}
   }
   function openSearch(){revealHeader();if(!dialog.open)dialog.showModal();input.focus();search();}

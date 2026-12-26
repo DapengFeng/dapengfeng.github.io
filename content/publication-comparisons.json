@@ -1,0 +1,71 @@
+{
+  "ma-slam": [
+    {
+      "label": ["Time to ≥93% coverage (s) · Env-3 · Table II", "达到 93% 覆盖率的用时（秒）· Env-3 · 表 II"],
+      "rows": [
+        ["Frontier", 453.82],
+        ["MA-SLAM", 365.98]
+      ]
+    },
+    {
+      "label": ["Path length to ≥93% coverage (m) · Env-3 · Table II", "达到 93% 覆盖率的里程（米）· Env-3 · 表 II"],
+      "rows": [
+        ["Frontier", 171.45],
+        ["MA-SLAM", 146.95]
+      ]
+    }
+  ],
+  "pul-slam": [
+    {
+      "label": ["Mean time to termination (s) · Env-4, 10 trials · Table 2", "探索结束时的用时（秒）· Env-4，10 次均值 · 表 2"],
+      "rows": [
+        ["Frontier", 778.67],
+        ["PUL-SLAM", 272.06]
+      ]
+    },
+    {
+      "label": ["Mean path length at termination (m) · Env-4, 10 trials · Table 2", "探索结束时的里程（米）· Env-4，10 次均值 · 表 2"],
+      "rows": [
+        ["RRT", 90.15],
+        ["PUL-SLAM", 52.26]
+      ]
+    }
+  ],
+  "cartgs": [
+    {
+      "label": ["Approx. mean iterations per sequence · Monocular Replica · Fig. 4b", "每条序列的平均优化次数（约）· Replica 单目 · 图 4b"],
+      "rows": [
+        [["Pixel-wise", "按像素"], 4600],
+        [["Splat-wise", "按高斯投影"], 15400]
+      ]
+    }
+  ],
+  "colrio": [
+    {
+      "label": ["Absolute translation error (m) · Campus Large_Loop · Table II", "绝对平移误差（米）· 校园 Large_Loop · 表 II"],
+      "rows": [
+        [["Front end", "单车前端"], 6.16],
+        [["CoLRIO w/o UWB", "CoLRIO 无测距"], 1.97],
+        [["CoLRIO with UWB", "CoLRIO 有测距"], 1.47]
+      ]
+    }
+  ],
+  "relead": [
+    {
+      "label": ["Translation RMSE (m) · S3E Playground_2 α · Table I", "平移均方根误差（米）· S3E Playground_2 α · 表 I"],
+      "rows": [
+        ["RELEAD-Fusion", 15.16],
+        ["RELEAD", 0.31]
+      ]
+    }
+  ],
+  "geometry-contrast": [
+    {
+      "label": ["Validation mAP (%) · CenterPoint-pp, 5% nuScenes labels · Table 5", "验证集 mAP（%）· CenterPoint-pp，5% nuScenes 标注 · 表 5"],
+      "rows": [
+        [["Random init.", "随机初始化"], 25.79],
+        ["GCC-3D", 32.75]
+      ]
+    }
+  ]
+}

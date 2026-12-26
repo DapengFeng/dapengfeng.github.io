@@ -1,0 +1,206 @@
+{
+  "ma-slam": {
+    "question": [
+      "Where should a robot explore next?",
+      "机器人下一站该去哪儿？"
+    ],
+    "lead": [
+      "A robot reaches a junction in an unfamiliar building. One doorway leads to rooms it has already mapped. Another opens onto a new wing. How can the robot use its map to choose a useful destination?",
+      "机器人走到一处岔路。一扇门通往已经测过的房间，另一扇门后还有整片区域等待探索。它怎样借助手里的地图选出下一个目标？"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Encode the map",
+          "编码地图"
+        ],
+        "text": [
+          "MA-SLAM groups neighboring grid cells into blocks. For each block it counts free, occupied and unknown cells. It gives the policy three aligned layers showing the map, the area already explored and the robot’s current position.",
+          "MA-SLAM 把相邻栅格合成小块，统计每块里空地、障碍物和未知区域各占多少。再把简化后的地图、已经探索的范围和机器人当前位置分成三层，按坐标对齐后送入决策网络。"
+        ]
+      },
+      {
+        "name": [
+          "Pick a distant goal",
+          "选择远目标"
+        ],
+        "text": [
+          "The network proposes a point that may lie beyond known free space. The system groups nearby frontier points, excludes goals known to be unreachable and picks the representative frontier point closest to the proposal.",
+          "网络建议的目标可能落在地图空白处。系统沿着已知空地与未知区域的交界寻找候选点，剔除已确认无法到达的点，再将邻近点聚类。从各组代表点中选出离建议位置最近的一个。"
+        ]
+      },
+      {
+        "name": [
+          "Plan the route",
+          "规划路径"
+        ],
+        "text": [
+          "A variant of A* searches the known map for a route to that goal. A local planner adjusts the robot’s speed to avoid obstacles. Fresh scans update the map and reveal new frontiers for the next decision.",
+          "目标确定后，全局规划器用 A* 的变体在已知区域里寻找通路。行进中，局部规划器调整速度以避开障碍物。激光雷达持续补全沿途的地图，新出现的探索边界又成为下一轮决策的依据。"
+        ]
+      }
+    ],
+    "evidence": [
+      "In the paper’s Env-3 simulation, MA-SLAM took 365.98 s and traveled 146.95 m to reach 93% coverage. Frontier exploration took 453.82 s and traveled 171.45 m to reach the same threshold.",
+      "论文表 II 的仿真场景 Env-3 中，达到 93% 的地图覆盖率时，MA-SLAM 用时 365.98 秒，行驶 146.95 米。沿探索边界选点的 Frontier 方法用时 453.82 秒，行驶 171.45 米。"
+    ],
+    "limit": [
+      "The stopping rule matters. In Env-2, MA-SLAM reached 93% coverage sooner than Frontier but traveled 1.79 m farther. Time and distance can rank the same run differently.",
+      "比较路线时要固定覆盖率。在 Env-2 中，同样达到 93% 覆盖率，MA-SLAM 更早到达，路程却比 Frontier 多了 1.79 米。省时和省路是两项不同的指标。"
+    ],
+    "source": "https://arxiv.org/pdf/2511.14330"
+  },
+  "pul-slam": {
+    "question": [
+      "When should a robot stop exploring?",
+      "机器人什么时候该停止探索？"
+    ],
+    "lead": [
+      "A robot can keep moving while its map barely grows. Repeated passes through a hallway consume time, and poor localization can make the map harder to trust. How can a robot tell whether the next meter is worthwhile?",
+      "机器人一直在走，地图却几乎没有变大。在同一条走廊里反复兜圈既耗时间，位置估计也可能越走越偏。下一米还值得走吗？"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Estimate pose",
+          "估计位姿"
+        ],
+        "text": [
+          "Laser scans help estimate the robot’s position and heading. The covariance of that estimate describes how widely the possible poses spread. PUL-SLAM uses a determinant-based measure of that spread in its training reward.",
+          "机器人用激光扫描估计自己的位置和朝向。估计值周围还有一片可能的范围，范围的大小和方向由协方差描述。PUL-SLAM 从协方差的行列式提取一个衡量位姿不确定性的量，用于训练。"
+        ]
+      },
+      {
+        "name": [
+          "Weigh the trade-off",
+          "权衡路线"
+        ],
+        "text": [
+          "The policy chooses whether to go forward or turn using the scan and current map coverage. Training rewards new coverage with a term sensitive to pose uncertainty. When the area gained per meter falls below a threshold, travel incurs a penalty.",
+          "策略根据激光扫描和地图覆盖率选择直行、左转或右转。训练时，发现新区域能得到奖励，奖励大小还取决于定位的把握。每米路程新发现的面积低于阈值时，继续行驶就会被扣分。"
+        ]
+      },
+      {
+        "name": [
+          "Detect stalls",
+          "检测停滞"
+        ],
+        "text": [
+          "One detector checks whether successive scans stay nearly identical. Another tracks how much new area appears over a time window. Either can end a stalled training episode, including a loop in which the robot is still moving.",
+          "一个检测器检查连续多帧激光扫描是否几乎相同，另一个在一段时间内统计地图新增面积。前者能发现原地卡住，后者还能识别一直在动却反复绕圈的情形。训练时，任一检测器确认停滞，就结束当前探索回合。"
+        ]
+      }
+    ],
+    "evidence": [
+      "Across ten trials per method in the Env-4 simulation, PUL-SLAM averaged 272.06 s and 52.26 m. That took about 65% less time than Frontier at 778.67 s and covered about 42% less distance than RRT at 90.15 m.",
+      "仿真场景 Env-4 中，每种方法各跑 10 次。PUL-SLAM 平均用时 272.06 秒，行驶 52.26 米。用时比 Frontier 的 778.67 秒少约 65%，路程比快速探索随机树方法的 90.15 米短约 42%。"
+    ],
+    "limit": [
+      "Check coverage at termination. In Env-3, PUL-SLAM stopped at 94.13% and Frontier at 99.68%. A job that requires mapping every accessible room may need a different stopping rule.",
+      "结束时还得看地图覆盖率。在 Env-3 中，PUL-SLAM 停止时覆盖了 94.13%，Frontier 覆盖了 99.68%。如果任务要求逐间检查每个可达房间，就需要另行评估停止条件。"
+    ],
+    "source": "https://arxiv.org/pdf/2511.04180"
+  },
+  "geode": {
+    "question": [
+      "Why can a robot lose its place in a tunnel?",
+      "隧道里看得见墙，为什么还会迷路？"
+    ],
+    "lead": [
+      "Two long tunnel walls give a laser scanner thousands of returns. Those points can tell a robot how far it is from the wall while leaving its progress along the tunnel uncertain.",
+      "激光雷达从隧道两侧的墙面收到成千上万个回波。机器人知道自己离墙多远，却很难判断刚刚沿隧道前进了几米。"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Spot degeneracy",
+          "识别退化"
+        ],
+        "text": [
+          "Imagine sliding one scan along a smooth stretch of tunnel. The points still fit the walls at many positions. Move the scan sideways and the mismatch quickly grows. This difference reveals which motion the geometry constrains poorly.",
+          "试着把一帧点云沿笔直光滑的隧道向前挪一点，墙上的点依旧能和上一帧贴合。再横着挪同样的距离，两侧墙面就明显错开了。几何形状对前进方向的约束很弱，这就是一种几何退化。"
+        ]
+      },
+      {
+        "name": [
+          "Sync the sensors",
+          "同步采集"
+        ],
+        "text": [
+          "GEODE uses three sensor rigs with different LiDARs, each paired with stereo cameras and an inertial measurement unit. A timing board synchronizes the sensors. Calibration relates their coordinate frames so that observations of the same motion line up.",
+          "GEODE 的三套采集设备选用不同的激光雷达，并配有双目相机和惯性测量单元。硬件同步模块让传感器对准同一时刻，标定参数把各自的观测转换到统一坐标系，便于还原同一次运动。"
+        ]
+      },
+      {
+        "name": [
+          "Compare paths",
+          "对照轨迹"
+        ],
+        "text": [
+          "Run a localization method on a recorded sequence and align the estimated path with the reference. Measure position error at corresponding times. Inspect where the paths separate and record any section in which tracking fails.",
+          "把一段传感器记录送入定位算法，把估计轨迹与参考轨迹对齐，再按时间逐点计算位置偏差。沿路线检查两条轨迹从哪里开始分离，同时记下哪些路段算法丢失了定位，无法继续给出结果。"
+        ]
+      }
+    ],
+    "evidence": [
+      "GEODE includes 64 trajectories covering more than 64 km across seven environments. The metro sequences include smooth shield tunnels and tunnels with irregular walls, allowing a closer look at how wall geometry affects localization.",
+      "GEODE 收录 7 类环境中的 64 条轨迹，总里程超过 64 公里。仅地铁隧道就有内壁光滑的盾构段和表面起伏的矿山法施工段，可以分别观察两种几何条件下的定位误差。"
+    ],
+    "limit": [
+      "Sensor configuration and motion vary across recordings. To compare algorithms, start with the same recording, the same inputs and the same alignment rule. Report failed runs alongside trajectory error.",
+      "不同序列的设备和运动方式可能不同。比较算法时，先固定录制序列、输入传感器和轨迹对齐方式，再把失败次数与轨迹误差一起报告。"
+    ],
+    "source": "https://thisparticle.github.io/geode/"
+  },
+  "cartgs": {
+    "question": [
+      "Which views deserve another update?",
+      "哪些画面值得再优化一次？"
+    ],
+    "lead": [
+      "A camera turns toward a new corner. The mapper has already refined the first wall many times, yet the newly visible door frame is still blurry. How should it spend the time before the next image arrives?",
+      "相机转过墙角，先前那面墙已经反复优化了许多次，刚进入画面的门框还很模糊。下一帧到来之前，建图程序该把计算时间花在哪里？"
+    ],
+    "steps": [
+      {
+        "name": [
+          "Parallel gradients",
+          "并行求梯度"
+        ],
+        "text": [
+          "One Gaussian can cover many pixels. When many threads update its gradient at once, they contend for the same memory. CaRtGS assigns each thread a Gaussian splat and shares intermediate pixel states across threads to reduce that contention.",
+          "一个三维高斯投影到画面上，会覆盖许多像素。多个线程同时给它累加梯度，就会争用同一处内存。CaRtGS 让每个线程负责一个高斯投影，在线程之间传递像素的中间计算结果，减少写入冲突。"
+        ]
+      },
+      {
+        "name": [
+          "Allocate iterations",
+          "分配迭代"
+        ],
+        "text": [
+          "Each keyframe keeps its latest rendering loss and an update budget. Once every budget is spent, the frames with the largest losses receive two updates each. The rest get one each. A view that still looks wrong earns another chance to improve.",
+          "系统为每个关键帧记录最近一次渲染误差和剩余优化次数。当所有关键帧都用完次数后，误差最大的一组关键帧各分到两次优化机会，其余各分到一次。这样，刚进入地图、细节还没还原的画面就有机会多算一次。"
+        ]
+      },
+      {
+        "name": [
+          "Prune the map",
+          "精简高斯点"
+        ],
+        "text": [
+          "As the map gains detail, the system adds more Gaussians. A penalty on average opacity encourages those that contribute little to fade. Pruning Gaussians below an opacity threshold limits the growth of the map.",
+          "随着画面细节增多，地图里也会增加高斯点。优化时，系统把平均不透明度加入损失函数，让对画面贡献很小的高斯点逐渐变淡。低于不透明度阈值的点会被移除，从而控制地图规模。"
+        ]
+      }
+    ],
+    "evidence": [
+      "Figure 4 compares two backward passes on monocular Replica sequences. Switching from Photo-SLAM’s pixel-wise pass to a splat-wise pass raised the average total number of optimization iterations per sequence from about 4,600 to 15,400.",
+      "论文图 4 比较了 Replica 单目序列上的两种反向传播方式。将 Photo-SLAM 按像素分配的计算改为按高斯投影分配后，每条序列平均完成的优化总次数从约 4,600 次增至 15,400 次。"
+    ],
+    "limit": [
+      "The count measures optimization work completed during mapping. To judge image quality, compare the rendered views with the reference images. To judge memory cost, also check how many Gaussians remain.",
+      "迭代次数衡量建图过程中完成了多少轮优化。判断画质要把渲染结果和参考图像对照，评估内存开销还要看地图最终保留了多少个高斯点。"
+    ],
+    "source": "https://arxiv.org/pdf/2410.00486"
+  }
+}

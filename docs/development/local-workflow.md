@@ -52,6 +52,21 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
   HTML 扫描、元信息校验、目录生成与样式隔离。
 
+- `content/publications.json`, `content/publication-notes/`, `content/publication-comparisons.json`, `scripts/publications.mjs`, `scripts/publication-figures.mjs`
+
+  The research atlas at `/publications/` uses the publisher’s title, author order, venue and DOI. File papers by issue or conference year, noting earlier online publication separately. Each ID joins the bilingual reading notes to three focus regions in an original SVG. For quantitative comparisons, keep the setup, units and source table with the data. An author manuscript can support the text without becoming a separate publication.
+
+  研究论文页按出版社登记的题名、署名顺序、刊物或会议及 DOI 收录。按卷期年或会议年归档，另注更早的在线发表年份。每篇论文的 ID 关联双语解读和原创示意图中的三个焦点。实验对比保留条件、单位和图表出处。作者公开稿可用于核对论文内容，同一成果只列一次。
+
+  <details>
+  <summary>Research map illustration / 研究地图插图</summary>
+
+  [lidar-town.webp](../../content/assets/publications/lidar-town.webp) · Built-in imagegen / 内置 imagegen
+
+  > A landscape 3:2 editorial plate for a bilingual robotics research website. A small four-wheeled lidar rover maps a Chinese riverside town at night. It crosses an arched stone bridge, leaving a single glowing amber trajectory. Traditional tiled roofs and trees dissolve into precise jade lidar scan lines and point clouds. Oblique bird’s-eye view, exquisite copperplate engraving and fine Chinese landscape brushwork on near-black green paper. Keep the whole scene in one isolated oval vignette, fading to solid #101310 on all four sides. No lettering, labels, borders or logos.
+
+  </details>
+
 - `scripts/build.mjs`
 
   Static pages, RSS, the search index, and the sitemap.

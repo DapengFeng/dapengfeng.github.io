@@ -75,6 +75,18 @@ try{
  await page.locator('#lab-lif > .reading-explore > summary').click();
  const before=await page.locator('#lif-detail').innerText();await page.locator('#lif-input').fill('0.5');await page.locator('#lif-input').dispatchEvent('input');assert.notEqual(await page.locator('#lif-detail').innerText(),before);assert.ok((await page.locator('#lif-detail').innerText()).includes('no threshold crossing'));
  await page.locator('[data-language-choice="zh"]').click();assert.equal(await first.locator('[data-lang="en"]').isVisible(),false);assert.equal(await first.locator('[data-lang="zh"]').isVisible(),true);assert.ok(await page.evaluate(()=>Boolean(window.SpikeNotes)));
+ await page.goto('http://localhost:4175/publications/');
+ await page.locator('.pub-pin[data-region="slam"]').focus();
+ assert.ok(await page.locator('[data-preview="slam"]').isVisible());
+ await page.keyboard.press('Enter');
+ await page.waitForSelector('#slam[aria-current]');
+ await page.locator('.pub-query input').fill('CaRtGS');
+ assert.equal(await page.locator('.pub-row:visible').count(),1);
+ await page.locator('#cartgs h3 a').click();
+ await page.locator('.pub-marker[data-step="2"]').click();
+ assert.equal(await page.locator('[data-layer].is-active').getAttribute('data-layer'),'2');
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('[data-layer].is-active').count(),0);
  await page.goto('http://localhost:4175/blog/rust-vs-cpp-blog.html');await page.locator('#step-next').click();await page.locator('[data-code-mode="fixed"]').first().click();assert.equal(errors.length,0,errors.join('\n'));
  await page.goto('http://localhost:4175/blog/benchmark-with-evidence.html');await page.locator('[data-language-choice="en"]').click();const lab=page.locator('[data-benchmark-lab]');await lab.locator('[data-benchmark-run]').click();await page.waitForFunction(()=>document.querySelector('[data-benchmark-lab] [data-benchmark-result]').textContent.includes('Verified'));assert.equal(await lab.locator('[data-benchmark-export]').isEnabled(),true);
  const downloadPromise=page.waitForEvent('download');await lab.locator('[data-benchmark-export]').click();const download=await downloadPromise;const data=JSON.parse(await fs.readFile(await download.path(),'utf8'));assert.equal(data.samples.plain.length,15);assert.equal(data.samples.unrolled.length,15);assert.ok(data.expected>0);
