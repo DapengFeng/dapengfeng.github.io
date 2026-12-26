@@ -42,9 +42,9 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
 - `scripts/profile.mjs`, `src/styles/profile.css`
 
-  Author profile, selected works, public links and projects. See [publishing](../authoring/publishing.md) for the selection rules.
+  Author profile, selected works and public links. See [publishing](../authoring/publishing.md) for the selection rules.
 
-  作者介绍、代表作、公开主页与项目入口。取文规则见[发布指南](../authoring/publishing.md)。
+  作者介绍、代表作与公开主页入口。取文规则见[发布指南](../authoring/publishing.md)。
 
   <details>
   <summary>Selected work illustration / 代表作插图</summary>

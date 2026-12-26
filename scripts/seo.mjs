@@ -10,7 +10,6 @@ import {site, categories} from './config.mjs';
 
 const pageInfo = {
   '/': [`${site.author} · ${editorial.about.role.en}`, `${site.authorZh} · ${editorial.about.role.zh}`, site.descriptionEn, site.description],
-  '/projects/': ['Projects and datasets', '项目与数据', 'Explore robotics software, multi-sensor datasets and reproducible parallel computing benchmarks from Dapeng Feng and collaborators.', '浏览冯大鹏参与的机器人研究项目、多传感器数据集，以及并行计算压测的源码和数据。'],
   '/blog/': ['Dapeng Feng’s notebook', '冯大鹏的笔记', 'Follow a question into the code, measurements or photographs behind it. Browse Dapeng Feng’s bilingual essays and series.', '从一个问题出发，走进背后的代码、实测数据或旅行现场。浏览冯大鹏的双语文章与专题。'],
   '/categories/': ['Topics', '按主题阅读', 'Explore Dapeng Feng’s writing on mathematics, physics, computation, benchmarking, neuroscience, finance and travel.', '按数学、物理、系统、基准测试、神经科学、金融与旅行浏览冯大鹏的文章。'],
   '/archive/': ['Chronology', '写作时间线', 'Read Dapeng Feng’s essays in order of first publication, from early notes on algorithms to interactive studies of perception and computation.', '按首次发表时间读冯大鹏的笔记，从早期算法记录到感知与计算的交互实验。'],

@@ -15,7 +15,7 @@ html[data-language="both"] :is(.hero-copy,.profile-page) h1 .i18n>[data-lang="zh
   font-size: .55em;
   margin-top: 10px;
 }
-.home-math-stage .home-overline,.profile-eyebrow,.work-kind,.project-meta {
+.home-math-stage .home-overline,.profile-eyebrow,.work-kind {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -30,14 +30,14 @@ html[data-language="both"] :is(.hero-copy,.profile-page) h1 .i18n>[data-lang="zh
   background: currentColor;
 }
 .home-math-stage .home-intro-name { font: 500 25px/1.5 var(--display); }
-.profile-links,.project-links,.follow-list>div {
+.profile-links,.follow-list>div {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 26px;
 }
 .profile-links { font-size: 18px; }
-:is(.profile-links,.project-links,.follow-list, .profile-page figcaption) a,.work-experiment {
+:is(.profile-links,.follow-list, .profile-page figcaption) a,.work-experiment {
   display: inline-block;
   padding-block: 4px;
   color: #bef1af;
@@ -46,7 +46,7 @@ html[data-language="both"] :is(.hero-copy,.profile-page) h1 .i18n>[data-lang="zh
   text-underline-offset: .33em;
   text-decoration-thickness: 1px;
 }
-:is(.profile-links,.project-links,.follow-list, .profile-page figcaption) a:hover,.work-experiment:hover {
+:is(.profile-links,.follow-list, .profile-page figcaption) a:hover,.work-experiment:hover {
   color: var(--lime);
   text-decoration-color: currentColor;
 }
@@ -67,14 +67,14 @@ html[data-language="both"] :is(.hero-copy,.profile-page) h1 .i18n>[data-lang="zh
 }
 .work-main { width: 100%; flex: 1; }
 .work-kind { margin-top: 12px; }
-.work h3,.project h2,.profile-follow h2,.profile-letter h2 {
+.work h3,.profile-follow h2,.profile-letter h2 {
   margin: 8px 0 14px;
   font: 500 clamp(27px,2.3vw,36px)/1.3 var(--display);
   text-wrap: balance;
 }
 :is(.profile-work,.profile-page,.profile-follow) :is(h1,h2,h3) .i18n>[data-lang] { line-height: inherit; }
-.work-main:hover h3,.project h2 a:hover { color: var(--lime); }
-.work p,.project p,.profile-follow p {
+.work-main:hover h3 { color: var(--lime); }
+.work p,.profile-follow p {
   margin: 0 0 18px;
   color: var(--muted);
   font-size: 17px;
@@ -106,34 +106,6 @@ html[data-language="zh"] :is(.profile-work,.profile-page,.profile-follow) p .i18
 .profile-letter p { margin: 0 0 1.2em; font-size: 19px; color: #d9e1d1; line-height: 1.95; }
 .profile-letter p:last-child { margin-bottom: 0; }
 
-.projects-page>header { padding-block: clamp(44px,6vw,84px); }
-.projects-page h1 { font-size: clamp(48px,5.4vw,78px); }
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  column-gap: clamp(32px,6vw,96px);
-  padding-bottom: 40px;
-}
-.project {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border);
-  padding: 28px 0 48px;
-}
-.project>div { flex: 1; display: flex; flex-direction: column; align-items: start; }
-.project-art { display: block; width: min(100%,460px); margin: 0 auto 26px; }
-.project-art svg { width: 100%; height: auto; }
-.project-links { margin-top: auto; gap: 8px 20px; overflow-wrap: anywhere; }
-.project-meta { flex-wrap: wrap; gap: 4px 18px; letter-spacing: .02em; }
-.project-meta>span:last-child { color: var(--quiet); }
-.local-study {
-  grid-column: 1/-1;
-  display: grid;
-  grid-template-columns: minmax(0,2fr) minmax(0,3fr);
-  align-items: center;
-  gap: 6vw;
-}
-.local-study .work-art { max-width: 460px; margin-inline: auto; }
 @media(max-width:960px) {
   .home-math-stage .hero-copy h1 { font-size: clamp(46px,7vw,64px); margin: 10px 0; }
   .home-math-stage .hero-copy :is(.home-overline,h1) .i18n { flex-direction: row; align-items: baseline; flex-wrap: wrap; gap: 0 12px; }
@@ -142,14 +114,12 @@ html[data-language="zh"] :is(.profile-work,.profile-page,.profile-follow) p .i18
   .profile-links { gap: 10px 20px; font-size: 17px; }
 }
 @media(max-width:800px) {
-  .profile-page .about-grid,.profile-letter,.profile-follow,.project-grid,.local-study,.work-list { grid-template-columns: minmax(0,1fr); }
+  .profile-page .about-grid,.profile-letter,.profile-follow,.work-list { grid-template-columns: minmax(0,1fr); }
   .work-list { row-gap: 36px; }
   .work:not(:first-child) { border-top: 1px solid var(--border); padding-top: 16px; }
   .work-art { max-width: 400px; margin-inline: auto; }
   .profile-letter { gap: 12px; }
   .profile-letter p { font-size: 18px; }
-  .project { padding-block: 16px 32px; }
-  .local-study { gap: 12px; }
   .follow-list>div { gap: 8px 18px; }
 }
 @media(max-width:480px) {

@@ -11,7 +11,6 @@ Start from the reader's intended gain: understanding an idea or noticing a speci
 | Page / 页面 | Reader's task and design priority / 读者任务与设计重点 |
 | --- | --- |
 | Homepage / 首页 | Show the author and field alongside the daily mathematics. Give each selected work one question and a direct route to the experiment. Keep recent writing and subscriptions easy to find.<br>首屏并列呈现作者、研究方向和每日数学。每件代表作用一个问题引入，读者可直达实验。保留最近更新与订阅入口。 |
-| Projects / 项目 | Identify the repository owner and link the research, code and data. Separate illustrative examples from measured results.<br>标明仓库归属，关联论文、源码和数据。区分示意算例和实测结果。
 | Notebook / 知识库 | In the gallery, use a distinct illustration and a concrete question for each essay. Keep filtering, sorting and reading time available in list view.<br>图文模式下，每篇用独立题图和一个具体问题引入。列表模式保留筛选、排序和阅读时长。 |
 | Series / 专题 | Understand the learning goal, prerequisites and order, including what each part contributes.<br>了解学习目标、所需基础、阅读顺序与每一期的作用。 |
 | Technical article / 技术文章 | Follow a phenomenon through its mechanism and a checkable example; keep each explanation near its figure, equation or code.<br>从现象理解机制与可检验的例子，让解释靠近对应图示、公式或代码。 |

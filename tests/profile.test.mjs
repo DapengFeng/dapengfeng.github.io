@@ -41,20 +41,24 @@ test('each illustrated work opens the corresponding experiment', async () => {
   await access('dist/assets/content/profile/works.webp');
 });
 
-test('projects link to their paper, full repository and downloadable results', async () => {
-  const $ = await page('/projects/');
-  const index = JSON.parse(await read('/search-index.json')).filter(p=>p.kind==='project');
-  assert.ok((await read('/sitemap.xml')).includes(site.url + '/projects/'));
-  assert.equal(index.length,$('.project:not(.local-study)').length);
-  assert.ok(index.length > 0);
-  for (const p of index) {
-    const id = p.url.split('#')[1], entry = $('#'+id);
-    assert.equal(entry.find('h2 a').attr('href'),'/publications/'+id+'/');
-    assert.match(entry.find('.project-links a').first().attr('href'),/^https:\/\/github\.com\/[^/]+\/[^/]+/);
-    assert.equal((await page('/publications/'+id+'/'))('h1').length,1);
+test('navigation and discovery omit the retired projects page', async () => {
+  await assert.rejects(access('dist/projects/index.html'), {code:'ENOENT'});
+  for (const url of ['/', '/about/', '/publications/']) {
+    const $ = await page(url);
+    assert.equal($('a[href^="/projects/"]').length,0);
   }
-  assert.equal($('#benchmark a[download]').length,2);
-  for (const a of $('#benchmark a[download]').toArray()) await access('dist'+$(a).attr('href'));
+  const index = JSON.parse(await read('/search-index.json'));
+  assert.ok(!index.some(entry=>entry.kind==='project' || entry.url.startsWith('/projects/')));
+  assert.ok(!(await read('/sitemap.xml')).includes(site.url + '/projects/'));
+});
+
+test('benchmark source and results remain downloadable from the article', async () => {
+  const $ = await page('/blog/parallel-libraries-dense-sparse.html');
+  for (const file of ['source.zip','results.csv']) {
+    const href = '/assets/content/parallel-libraries/' + file;
+    assert.ok($(`a[href="${href}"]`).length);
+    await access('dist' + href);
+  }
 });
 
 test('RSS languages share canonical IDs and use the article title in the selected language', async () => {

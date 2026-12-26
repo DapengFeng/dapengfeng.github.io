@@ -1,8 +1,6 @@
 import {pair} from './i18n.mjs';
 import {site, escape as e} from './config.mjs';
 import {editorial} from './editorial-views.mjs';
-import {drawPaper} from './publication-figures.mjs';
-import {papers} from './publications.mjs';
 
 const text = item => pair(item.en,item.zh);
 const byName = () => pair(site.author,site.authorZh);
@@ -22,7 +20,6 @@ export function identity() {
     <nav class="profile-links" aria-label="Work / 作品">
       <a href="#work">${pair('Selected work','代表作')}</a>
       <a href="/publications/">${pair('Research','研究论文')}</a>
-      <a href="/projects/">${pair('Projects','开源项目')}</a>
     </nav>
   </div>
   <div class="hero-profile">
@@ -36,8 +33,7 @@ export function identity() {
 
 export function selectedWork() {
   return `<section class="site-width profile-work" id="work" aria-labelledby="work-title">
-    <div class="section-heading"><h2 id="work-title">${pair('Selected work','代表作')}</h2>
-    <a href="/projects/" class="quiet-link">${pair('Project library','项目与数据')}</a></div>
+    <div class="section-heading"><h2 id="work-title">${pair('Selected work','代表作')}</h2></div>
     <div class="work-list">${editorial.works.map((work,i)=>`<article class="work">
       <a href="${work.url}" class="work-main">
         <span class="work-art" aria-hidden="true" style="--offset:${50*i}%"></span>
@@ -71,7 +67,6 @@ export function aboutPage() {
         <p class="profile-bio">${text(editorial.mission.summary)}</p>
         <nav class="profile-links" aria-label="Research / 研究">
           <a href="/publications/">${pair('Publications','研究论文')}</a>
-          <a href="/projects/">${pair('Projects','项目与数据')}</a>
           <a href="#follow">${pair('Contact','联系与订阅')}</a>
         </nav>
       </div>
@@ -86,54 +81,5 @@ export function aboutPage() {
       <p>${pair('In these pages I try to leave enough of the trail for you to check a result, question a choice or see a familiar place differently.','我想把这些过程也写下来。你可以复算一个结果，质疑一次选择，也可以跟我一起，再看一眼某个熟悉的地方。')}</p></div>
     </section>
     ${channels()}
-  </main>`;
-}
-
-const resources = [
-  ['cartgs','3DGS · SLAM','Explore how a real-time mapper distributes its work across Gaussians and keyframes. The implementation and experiment settings accompany the paper.','实时建图时，哪些关键帧值得多算一次？对照论文读源码，查看高斯点和关键帧的更新策略。'],
-  ['s3e','Multi-robot SLAM','Replay synchronized observations from three robots. Compare trajectories with and without inter-robot ranging on the same route.','回放三台机器人在同一路线上采集的多传感器数据，比较加入机器人间测距信息前后的定位轨迹。'],
-  ['geode','LiDAR · IMU','Compare localization across seven kinds of environments where geometry alone can leave parts of the motion ambiguous.','利用七类场景的激光雷达数据，比较不同定位方法在几何约束不足时的表现。'],
-  ['colrio','ROS 2 · UWB','Study how a central estimator combines local odometry and distances between robots into a shared trajectory estimate.','从单车里程计出发，查看中央服务器怎样利用机器人之间的测距结果，联合优化多条轨迹。'],
-];
-export const projects=resources.map(([id,tool,en,zh])=>{
-  const paper=papers.find(p=>p.id===id);
-  if(!paper?.repository)throw Error('Missing repository for '+id);
-  return {...paper,tool,en,zh};
-});
-function project(p) {
-  const repo=new URL(p.repository).pathname.slice(1);
-  return `<article class="project" id="${p.id}">
-    <a class="project-art" href="/publications/${p.id}/" aria-label="${e(p.name)}">${drawPaper(p.id)}</a>
-    <div>
-      <div class="project-meta">${p.topic==='datasets'?pair('Dataset','数据集'):pair('Software','研究代码')}<span>${e(p.tool)}</span></div>
-      <h2><a href="/publications/${p.id}/">${e(p.name)}</a></h2>
-      <p>${pair(p.en,p.zh)}</p>
-      <div class="project-links"><a href="${e(p.repository)}">GitHub · ${e(repo)}</a>
-        ${p.project?`<a href="${e(p.project)}">${pair('Project site','项目主页')}</a>`:''}
-        <a href="/publications/${p.id}/">${pair('Visual guide','论文图解')}</a>
-      </div>
-    </div>
-  </article>`;
-}
-export function projectsPage() {
-  const lab=editorial.works.find(work=>work.anchor==='schedule-comparison');
-  return `<main id="main" class="site-width profile-page projects-page">
-    <header><div class="profile-eyebrow">${byName()}</div>
-      <h1>${pair('Projects & data','项目与数据')}</h1>
-      <p class="profile-bio">${pair('Code and datasets from research I co-authored, plus the source and results behind my engineering tests.','从机器人定位与建图到并行计算，查阅我参与的研究论文，下载源码、数据集和实测结果。')}</p>
-      <nav class="profile-links" aria-label="Projects / 项目">${projects.map(p=>`<a href="#${p.id}">${p.name}</a>`).join('')}<a href="#benchmark">${pair('Benchmark','并行压测')}</a></nav>
-    </header>
-    <div class="project-grid">
-      ${projects.map(project).join('')}
-      <article class="project local-study" id="benchmark">
-        <a href="${lab.url}" aria-label="Benchmark / 并行压测" class="work-art" style="--offset:100%"></a>
-        <div><div class="project-meta">${pair('Reproducible study','可复现实验')}<span>C++ · Rust · Python</span></div>
-          <h2><a href="${lab.url}">${text(lab.title)}</a></h2>
-          <p>${pair('Compare runtime and memory for dense and sparse matrix operations. Download the source and CSV results to rerun the workloads on your own machine.','比较稠密与稀疏矩阵运算的耗时和内存占用。下载源码和原始结果，在自己的机器上复跑相同负载。')}</p>
-          <div class="project-links"><a href="${lab.url}#${lab.anchor}">${text(lab.action)}</a>
-          <a download href="/assets/content/parallel-libraries/source.zip">${pair('Source · ZIP','源码 · ZIP')}</a><a download href="/assets/content/parallel-libraries/results.csv">${pair('Results · CSV','数据 · CSV')}</a></div>
-        </div>
-      </article>
-    </div>
   </main>`;
 }
