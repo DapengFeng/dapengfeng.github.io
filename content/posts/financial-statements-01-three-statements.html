@@ -117,14 +117,14 @@
 <tr><th scope="row"><span data-lang="en">Cash paid to suppliers</span><span data-lang="zh">向供应商支付货款</span></th><td>−35</td></tr>
 <tr><th scope="row"><span data-lang="en">Cash operating expenses</span><span data-lang="zh">支付租金、工资等</span></th><td>−20</td></tr>
 <tr><th scope="row"><span data-lang="en">Interest and tax paid</span><span data-lang="zh">支付利息与所得税</span></th><td>−14</td></tr>
-<tr><th scope="row"><span data-lang="en">Operating cash flow (CFO)</span><span data-lang="zh">经营活动现金流量净额</span></th><td>+11</td></tr>
+<tr data-trace="shop-operations"><th scope="row"><span data-lang="en">Operating cash flow (CFO)</span><span data-lang="zh">经营活动现金流量净额</span></th><td>+11</td></tr>
 <tr><th scope="row"><span data-lang="en">Equipment purchase (investing)</span><span data-lang="zh">购置设备（投资活动）</span></th><td>−60</td></tr>
-<tr><th scope="row"><span data-lang="en">Equity contribution and borrowing (financing)</span><span data-lang="zh">股东投入与借款（筹资活动）</span></th><td>+140</td></tr>
+<tr data-trace="shop-financing"><th scope="row"><span data-lang="en">Equity contribution and borrowing (financing)</span><span data-lang="zh">股东投入与借款（筹资活动）</span></th><td>+140</td></tr>
 <tr><th scope="row"><span data-lang="en">Opening cash</span><span data-lang="zh">期初现金</span></th><td>0</td></tr>
 <tr><th scope="row"><span data-lang="en">Closing cash</span><span data-lang="zh">期末现金</span></th><td>91</td></tr>
 </tbody></table></div>
 
-<p class="parallel-text"><span data-lang="en">The closing bank balance is 0 + 11 − 60 + 140 = 91. The financing inflow explains why the shop has substantial cash even though operations generated only 11. Borrowing is cash received, but it is not revenue. Equipment purchases use cash, but only this year’s depreciation is expensed in the example. Cash receipts and payments therefore do not correspond one for one with revenue and expenses.</span><span data-lang="zh">期末银行存款余额为 0＋11−60＋140＝91。经营活动只带来 11 的净流入，账上却有 91，是因为商店还收到了股东投入和银行借款。借款到账不等于取得营业收入；购置设备需要支付现金，但本例只将本年的折旧额计入费用。这说明，现金收支与收入、费用并不一一对应。</span></p>
+<p class="parallel-text"><span data-lang="en">Where did the closing balance of 91 come from? The shop started with zero. <span data-trace="shop-operations">Operations brought in 11</span> against an equipment bill of 60, leaving 49 to fund. <span data-trace="shop-financing">Shareholders and the bank supplied 140</span>, enough to cover the gap and leave 91. Borrowing adds cash without creating revenue. The equipment costs 60 in cash, but only this year’s depreciation enters expenses here.</span><span data-lang="zh">期末账上有 91，靠卖货能攒下这么多钱吗？商店期初没有存款，<span data-trace="shop-operations">经营活动净流入 11</span>，连买设备的 60 都不够，还差 49。<span data-trace="shop-financing">股东投入和银行借款合计 140</span>，补上这 49，才余下 91。借款到账，营业收入并没有增加。设备款一次付清，本例计入当年费用的却只有这一年的折旧。</span></p>
 
 <p class="parallel-text"><span data-lang="en">We can also start from net profit and reconcile to operating cash flow. Add back depreciation: it reduced profit, but recording it did not require another cash payment. Subtract the increase in receivables because some revenue has not been collected. Subtract the increase in inventory because some purchases have not yet become cost of goods sold. Add the increase in payables because part of the supplier bill remains unpaid. Opening balances are zero here; in a real report use the changes, not the ending balances.</span><span data-lang="zh">还可以从净利润出发，调节得到经营现金流。折旧减少了利润，但计提折旧时无需再次支付现金，因此将其加回。应收账款增加，说明部分收入尚未收现；存货增加，说明部分采购尚未转为已售商品成本，因此扣除两项增加额。应付账款增加，说明部分货款尚未支付，因此加回。本例期初余额都为零；计算这些调整项目时，应使用相应的增减额，不能直接代入期末余额。</span></p>
 

@@ -63,11 +63,11 @@
   <span lang="zh-CN" data-lang="zh">Chen 等人在 2023 年通过搜索更新程序得到了 Lion。用 <span data-math="g_t" data-display="inline"></span> 表示当前批次的梯度，<span data-math="m_{t-1}" data-display="inline"></span> 表示这一步开始前保存的动量，λ 表示解耦权重衰减系数。下面两次加权都读取同一份旧动量。第一次决定这一步往哪边走，第二次把信息存给下一批数据。<a data-citation href="https://github.com/google/automl/blob/master/lion/lion_pytorch.py">作者的 PyTorch 实现</a>。</span>
 </p>
 
-<div class="shared-equation" data-math="\begin{aligned} c_t &amp;= \beta_1 m_{t-1}+(1-\beta_1)g_t,\\ \theta_{t+1} &amp;= (1-\eta_t\lambda)\theta_t-\eta_t\operatorname{sign}(c_t),\\ m_t &amp;= \beta_2m_{t-1}+(1-\beta_2)g_t .\end{aligned}"></div>
+<div data-trace="two-averages" class="shared-equation" data-math="\begin{aligned} c_t &amp;= \beta_1 m_{t-1}+(1-\beta_1)g_t,\\ \theta_{t+1} &amp;= (1-\eta_t\lambda)\theta_t-\eta_t\operatorname{sign}(c_t),\\ m_t &amp;= \beta_2m_{t-1}+(1-\beta_2)g_t .\end{aligned}"></div>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">With the reference values 0.9 and 0.99, a fresh gradient supplies 10% of the direction estimate and 1% of the new stored average. If the old scalar momentum is +1 and the new gradient is −12, the first mixture is −0.3 and the stored mixture is +0.87. The gradient-driven step moves the parameter up while the history remains positive. Lion stores one running tensor per parameter tensor, compared with two in ordinary AdamW. Activations, gradients and parameter copies count separately.</span>
-  <span lang="zh-CN" data-lang="zh">按参考实现中的 0.9 和 0.99，当前梯度在方向估计中占 10%，在新存入的动量中占 1%。例如，某一坐标的旧动量是 +1，新梯度是 −12，两次加权分别得到 −0.3 和 +0.87。单看梯度贡献，这一步会让参数增大，留给下一步的动量仍是正数。每组参数只需保存一组同形状的动量，常规 AdamW 则保存一阶矩和二阶矩两组。这里算的是优化器状态，训练还需要为激活值、梯度和参数副本留出空间。</span>
+  <span lang="en" data-lang="en">How hard must a new gradient push to reverse the step? With momentum +1, the <span data-trace="two-averages">two weighted sums</span> change sign at different points. Solve 0.9 + 0.1g = 0 and 0.99 + 0.01g = 0. The thresholds are −9 and −99. If the old scalar momentum is +1 and the new gradient is −12, the first mixture is −0.3 and the stored mixture is +0.87. The gradient-driven step moves the parameter up while the history remains positive. Lion stores one running tensor per parameter tensor, compared with two in ordinary AdamW. Activations, gradients and parameter copies count separately.</span>
+  <span lang="zh-CN" data-lang="zh">迎面来一个负梯度，得有多大才能让这一步掉头？取旧动量 +1，用参考实现的两个系数，把<span data-trace="two-averages">两次加权的结果</span>分别写成 0.9 + 0.1g 和 0.99 + 0.01g。前者在 g = −9 时归零，后者要等到 g = −99。取中间的 −12，算出 −0.3 和 +0.87。单看梯度贡献，这一步会让参数增大，留给下一步的动量仍是正数。每组参数只需保存一组同形状的动量，常规 AdamW 则保存一阶矩和二阶矩两组。这里算的是优化器状态，训练还需要为激活值、梯度和参数副本留出空间。</span>
 </p>
 
 <h2 class="parallel-text" id="overshoot">
@@ -80,11 +80,11 @@
   <span lang="zh-CN" data-lang="zh">仍用本专题的二次函数，从 (1, 0.01) 出发，动量初始化为零。两个坐标的梯度都是 1，可第二个坐标离谷底只有 0.01。取 η = 0.1、λ = 0，符号步让两个坐标各减去 0.1。这个函数的 Hessian 矩阵 H 的对角元素为 1 和 100，非对角元素为零。二次函数的泰勒展开到二阶就给出了损失的实际变化。</span>
 </p>
 
-<div class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ g^\mathsf{T}d&amp;=-0.2,\\ \tfrac12 d^\mathsf{T}H d&amp;=\tfrac12(0.1^2+100\cdot0.1^2)=0.505,\\ f(0.9,-0.09)-f(1,0.01)&amp;=+0.305.\end{aligned}"></div>
+<div data-trace="overshoot-cost" class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ g^\mathsf{T}d&amp;=-0.2,\\ \tfrac12 d^\mathsf{T}H d&amp;=\tfrac12(0.1^2+100\cdot0.1^2)=0.505,\\ f(0.9,-0.09)-f(1,0.01)&amp;=+0.305.\end{aligned}"></div>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">Loss rises from 0.505 to 0.81. The initial slope is downhill, but the high-curvature coordinate crosses the bottom and climbs the opposite side. At this particular starting point the change is <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>. Any positive step smaller than <span data-math="4/101" data-display="inline"></span> therefore lowers the loss on this iteration. The bound changes with the starting point. Near a smooth minimum a fixed sign step can keep crossing the minimum.</span>
-  <span lang="zh-CN" data-lang="zh">损失从 0.505 升到了 0.81。出发时确实是下坡，但曲率大的那个坐标越过谷底，又爬上了对面。从这个起点计算，损失变化为 <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>，所以这一步取小于 <span data-math="4/101" data-display="inline"></span> 的正步长，损失就会下降。换一个起点，这个界限也会变。接近光滑极小点时，固定长度的符号步可能反复跨过极小点。</span>
+  <span lang="en" data-lang="en">The slope promised a saving of 0.2. <span data-trace="overshoot-cost">Curvature added back 0.505</span>, so the loss rose from 0.505 to 0.81. The initial slope is downhill, but the high-curvature coordinate crosses the bottom and climbs the opposite side. At this particular starting point the change is <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>. Any positive step smaller than <span data-math="4/101" data-display="inline"></span> therefore lowers the loss on this iteration. The bound changes with the starting point. Near a smooth minimum a fixed sign step can keep crossing the minimum.</span>
+  <span lang="zh-CN" data-lang="zh">顺着初始斜率算，原以为能省下 0.2，<span data-trace="overshoot-cost">曲率这一项却又加回 0.505</span>。两笔合起来，损失净增 0.305，从 0.505 升到了 0.81。出发时确实是下坡，但曲率大的那个坐标越过谷底，又爬上了对面。从这个起点计算，损失变化为 <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>，所以这一步取小于 <span data-math="4/101" data-display="inline"></span> 的正步长，损失就会下降。换一个起点，这个界限也会变。接近光滑极小点时，固定长度的符号步可能反复跨过极小点。</span>
 </p>
 
 <h2 class="parallel-text" id="batch-evidence">

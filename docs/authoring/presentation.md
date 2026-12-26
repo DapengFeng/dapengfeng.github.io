@@ -49,6 +49,16 @@ Use the shared reading styles: technical articles start from 18px body text and 
 
 [文章模板](../../examples/article.html)包含双语段落、行内与编号 AMS 公式、配色 C++ 片段、可编辑完整 C++ 程序、共用交互图、表格和说明块。将源码复制到 `content/posts/` 后构建，即可预览站点样式和控件。
 
+## Following a detail / 从文字追到证据
+
+Apply the [attention principle](writing.md) to the smallest useful unit. Give the claim and its nearby evidence the same `data-trace` key. Use one key per relationship within an article and share it across languages. Choose a phrase and the exact table row, formula, diagram element or photograph that explains it. A photograph may specify `data-detail="72 48"` on its figure for a point 72% across and 48% down the displayed image. Verify the point at phone and desktop widths.
+
+按[注意力原则](writing.md)，在一句话中选出值得核对的短语，给它和邻近的表格行、公式、图中节点或照片加相同的 `data-trace`。每组对应关系在一篇文章里使用独立标识，两个语言版本共用。若照片中的焦点离左边 72%、离顶部 48%，可以给对应的 figure 加上 `data-detail="72 48"`。应在手机与桌面宽度下核对位置。
+
+Keep every claim legible at rest. Moving the pointer, focusing the phrase with the keyboard or tapping it should reveal a relationship without scrolling or shifting the text. Leave native links, selection, code, math markup and existing controls intact. Verify each language separately with the pointer away and with scripts disabled.
+
+移开鼠标，结论与依据仍要完整可读。悬停、键盘聚焦或轻触只需指明关系，避免强制滚动、移动行文或模糊周围正文。保留链接、文本选择、代码、公式及原有控件的操作。分别在单语和双语下检查静态阅读与关闭脚本后的效果。
+
 ## Visual cues and compact layout / 视觉提示与紧凑布局
 
 Use recognizable icons, consistent control dimensions, hover/focus states and input styling for familiar actions. Play, step, reset, copy, share and discussion need no repeated instruction banners; editable fields should look editable. Keep localized accessible names, keyboard access, selected/disabled states, necessary labels and units, explanations of unfamiliar actions and actionable errors.

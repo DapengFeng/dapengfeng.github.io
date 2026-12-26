@@ -1,0 +1,89 @@
+#article-content .lesson :is(.valley-study,.loss-study) {
+  container-type: inline-size;
+  margin: 2rem 0; padding: 26px 0 22px;
+  border-block: 1px solid #b7ce9f3b;
+  background: radial-gradient(ellipse at 64% 50%, #6ea37e0f, transparent 70%);
+}
+#article-content :is(.valley-study,.loss-study)[hidden] { display:none; }
+#article-content :is(.valley-study,.loss-study) figcaption {
+  text-align: start; font: 500 24px/1.5 var(--display);
+  color: #f3efdf; margin: 0 0 18px;
+}
+#article-content :is(.valley-study,.loss-study) :is(small,.valley-rates > span) [data-lang] + [data-lang] { margin-inline-start: .6em; }
+#article-content .lesson .loss-samples table { display: table; width: 100%; font-variant-numeric: tabular-nums; }
+#article-content .loss-samples :is(th,td) { text-align: end; white-space: nowrap; }
+#article-content .loss-samples tr > :first-child { text-align: start; }
+#article-content :is(.valley-study,.loss-study) small {
+  display: block; color: #bfcbb7; margin: 14px 0 0; font-size: 16px; line-height: 1.65;
+}
+#article-content :is(.valley-study,.loss-study) svg {
+  display: block; width: 100%; height: auto; border: 0; background: transparent;
+}
+.valley-measure { display: grid; grid-template-columns: 30% 1fr; gap: 4%; align-items: center; }
+.valley-rates > span { color: #bfcbb7; font-size: 16px; }
+#article-content :is(.valley-rates,.loss-lines) button {
+  display: flex; background: transparent; color: #d8ded0; border: 0; border-radius: 0;
+  font: 17px/1.5 var(--font); min-width: 0; padding: 10px 0; min-height: 44px;
+}
+#article-content .valley-rates button {
+  display: grid; grid-template-columns: minmax(70px,40%) 1fr; align-items:center; width: 100%;
+  text-align: start; border-bottom: 1px solid #899e772b;
+}
+#article-content .valley-rates button > span { grid-column: 2; }
+.valley-rates button b { grid-row: 1/3; font: 18px var(--mono); }
+#article-content .valley-rates button.observed { color: #ffcd80; border-bottom-color: currentColor; }
+#article-content .valley-projection text {
+  font: 21px var(--mono); stroke: #101310; fill: #ffdf9c;
+  stroke-width: 6px; paint-order: stroke;
+}
+.valley-projection output {
+  display: flex; justify-content: center; gap: 0 6%; flex-wrap: wrap; color: #ffda8c;
+  font: 17px/1.65 var(--mono); white-space: nowrap;
+}
+.loss-lines { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4%; }
+#article-content .loss-lines button {
+  flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:8px;
+  color:var(--method-color); border-top: 2px solid var(--method-color);
+}
+#article-content .loss-lines button:first-child { border-top-style:dashed; }
+#article-content .loss-lines button:last-child { border-top-style:dotted; }
+#article-content .loss-lines button.observed { background: linear-gradient(var(--trace-wash),transparent); }
+.loss-lines b { font: 17px var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#article-content .loss-study text { fill: #c5d0bb; font: 17px var(--mono); }
+.loss-study svg { cursor: crosshair; }
+.loss-study .run-quiet { opacity: .21; }
+#article-content .loss-study label {
+  display: flex; align-items: center; gap: 0 14px; flex-wrap:wrap; padding-top: 14px;
+  font-size:16px; color:#d3dfc7;
+}
+.loss-study output { color:#ffda8c; font: 17px var(--mono); }
+#article-content .loss-study input { flex:1; min-width: 140px; accent-color:#dce8cd; height:36px; cursor:pointer; }
+@container (max-width: 590px) {
+  .valley-measure { display: flex; flex-direction:column; gap: 16px; }
+  .valley-projection { width:100%; max-width: 440px; }
+  .valley-projection output { font-size: 16px; gap: 0 4%; }
+  .valley-rates { width:100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:6px; }
+  .valley-rates > span { grid-column:1/-1; }
+  #article-content .valley-rates button { display: flex; flex-direction:column; text-align: center; gap:4px; font-size:15px; overflow-wrap:anywhere; }
+  .valley-rates button b,.loss-lines b { font-size:15px; }
+  #article-content .valley-projection text { font-size: 24px; }
+  #article-content .loss-study text { font-size:24px; }
+  .loss-lines { gap: 8px; }
+  #article-content .loss-lines button { flex-direction: column; font-size: 15px; justify-content: start; }
+  #article-content .loss-study input { flex-basis:100%; margin:0; }
+}
+@container (max-width: 355px) {
+  .valley-rates { grid-template-columns: 1fr 1fr; }
+  .valley-projection output { font-size: 14px; }
+  .loss-lines b { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  #article-content .lesson .loss-samples :is(th,td) { padding: .65em .25em; font-size: 14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .run-line { transition: opacity .14s ease; }
+  .valley-route circle { animation: arrive .22s ease-out; }
+  @keyframes arrive { from { opacity:0; } }
+}
+@media screen { #article-content .loss-study:not([hidden]) + .loss-static { display:none; } }
+@media print { #article-content :is(.valley-study,.loss-study) { display:none; } }

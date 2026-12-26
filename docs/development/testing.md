@@ -87,6 +87,10 @@ The [SMC article](../../content/posts/smart-money-concepts.html) uses twelve syn
 
 ## Visual acceptance / 视觉验收
 
+Run `npm run test:reading` after changing [text and evidence cues](../authoring/presentation.md). It checks pointer, keyboard and touch interactions, language switching, narrow screens and the optimizer figures with scripts disabled.
+
+改动[图文联动](../authoring/presentation.md)后运行 `npm run test:reading`，检查鼠标、键盘、触屏、语言切换、窄屏排版，以及关闭脚本后的优化器图表。
+
 For the financial series, inspect whole reading sections as well as isolated figures: lists must not inherit narrow numeric columns. Check the Apple growth chart's zero line and common scale, the cash-flow waterfall's accumulated levels, and unbroken numbers in the mobile cash equation. Cover Chinese, English and bilingual modes, including the three-year ledger and the keyboard-operated contents panel on both sides of 1100px.
 
 财报专题不仅截取单张图，也检查完整阅读段落，避免普通列表继承狭窄的数字栏。核对 Apple 增速图的零线与统一尺度、现金流瀑布图的累计位置，以及手机现金等式的数字完整性。覆盖中、英、双语，检查三年底表及 1100px 断点两侧的目录键盘操作。

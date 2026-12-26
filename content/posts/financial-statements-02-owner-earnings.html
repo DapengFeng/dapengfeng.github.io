@@ -76,17 +76,17 @@
     <ol class="fs-bridge">
       <li><strong>30</strong><span class="parallel-text"><span lang="en" data-lang="en">Start with net income after interest and tax.</span><span lang="zh-CN" data-lang="zh">从已经扣除利息与所得税的净利润开始。</span></span></li>
       <li><strong>+6</strong><span class="parallel-text"><span lang="en" data-lang="en">Add back depreciation: it reduced profit without a current operating cash payment.</span><span lang="zh-CN" data-lang="zh">加回折旧：它减少了利润，却不对应当期经营活动中的现金支出。</span></span></li>
-      <li><strong>−20</strong><span class="parallel-text"><span lang="en" data-lang="en">Subtract the increase in receivables: customers have not yet paid for these sales.</span><span lang="zh-CN" data-lang="zh">扣除应收账款增加：这些销售的货款尚未收回。</span></span></li>
+      <li data-trace="receivables"><strong>−20</strong><span class="parallel-text"><span lang="en" data-lang="en">Subtract the increase in receivables: customers have not yet paid for these sales.</span><span lang="zh-CN" data-lang="zh">扣除应收账款增加：这些销售的货款尚未收回。</span></span></li>
       <li><strong>−20</strong><span class="parallel-text"><span lang="en" data-lang="en">Subtract the increase in inventory: 50 purchased less 30 consumed.</span><span lang="zh-CN" data-lang="zh">扣除存货增加：购入 50，耗用 30，剩下 20。</span></span></li>
-      <li><strong>+15</strong><span class="parallel-text"><span lang="en" data-lang="en">Add the increase in payables: suppliers have financed part of the purchases.</span><span lang="zh-CN" data-lang="zh">加上应付账款增加：供应商暂时垫付了部分采购资金。</span></span></li>
+      <li data-trace="supplier-credit"><strong>+15</strong><span class="parallel-text"><span lang="en" data-lang="en">Add the increase in payables: suppliers have financed part of the purchases.</span><span lang="zh-CN" data-lang="zh">加上应付账款增加：供应商暂时垫付了部分采购资金。</span></span></li>
       <li><strong>=11</strong><span class="parallel-text"><span lang="en" data-lang="en">Cash flow from operations, or CFO.</span><span lang="zh-CN" data-lang="zh">得到经营活动现金流净额，简称 CFO。</span></span></li>
     </ol>
     <figcaption class="parallel-text fs-caption"><span lang="en" data-lang="en">This reconciles profit with operating cash flow; it does not calculate profit again. Opening receivables, inventory and payables were zero in this start-up example.</span><span lang="zh-CN" data-lang="zh">这是核对利润与经营现金流之间的关系，不是再算一遍利润。这个初创企业算例的期初应收账款、存货与应付账款均为零。</span></figcaption>
   </figure>
 
 <p class="parallel-text">
-    <span lang="en" data-lang="en">Check this against actual receipts and payments: customer collections of 80, less payments to suppliers of 35, other operating payments of 20, interest of 4 and tax of 10, leave 11. Adding back depreciation does not make equipment free. Its purchase is recorded in investing cash flow; its eventual replacement still requires money.</span>
-    <span lang="zh-CN" data-lang="zh">再用实际收付款核对：收回货款 80，减去付给供应商的 35、其他经营付款 20、利息 4、税款 10，仍然剩下 11。加回折旧，并不意味着设备免费：购置设备的付款列在投资活动现金流中，日后更换设备仍要花钱。</span>
+    <span lang="en" data-lang="en">Rebuild the 11 from the bank account. Of 100 in sales, <span data-trace="receivables">20 remains uncollected</span>, so customers paid 80. Of 50 in purchases, <span data-trace="supplier-credit">15 is still owed to suppliers</span>, so the shop paid 35. Deduct 20 in other operating payments, 4 in interest and 10 in tax to get 11. Adding back depreciation leaves the original purchase in investing cash flow. A replacement will still cost cash.</span>
+    <span lang="zh-CN" data-lang="zh">从银行流水再算一遍。卖了 100，<span data-trace="receivables">还有 20 没收回来</span>，实际到账 80。采购了 50，<span data-trace="supplier-credit">还欠供应商 15</span>，实际只付了 35。再扣掉其他经营支出 20、利息 4 和税款 10，正好剩 11。算经营现金流时加回折旧，买设备的钱仍记在投资活动里，将来换设备还得花钱。</span>
   </p>
 
 <h2 class="parallel-text" id="working-capital" data-fs-section="03"><span lang="en" data-lang="en">Working capital is cash committed to doing business</span><span lang="zh-CN" data-lang="zh">营运资本，是为了做生意而占用的钱</span></h2>

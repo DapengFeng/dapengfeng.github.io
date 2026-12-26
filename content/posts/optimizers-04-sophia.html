@@ -63,11 +63,11 @@
   <span lang="zh-CN" data-lang="zh">为了单独观察更新规则，这一步直接把真实梯度代入 m，把真实 Hessian 对角线代入 h，暂时略过两次移动平均。取 γ = 0.5、η = 0.1、λ = 0，并令 ε 小于 0.5。第一个坐标会碰到位移上限，第二个坐标则完整保留曲率修正。</span>
 </p>
 
-<div class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ m&amp;=(1,1),\qquad h=(1,100),\\ m/(\gamma h)&amp;=(2,0.02),\\ \eta u^\star&amp;=(-0.1,-0.002).\end{aligned}"></div>
+<div data-trace="short-step" class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ m&amp;=(1,1),\qquad h=(1,100),\\ m/(\gamma h)&amp;=(2,0.02),\\ \eta u^\star&amp;=(-0.1,-0.002).\end{aligned}"></div>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">The new point (0.9, 0.008) has loss 0.4082, down from 0.505. The sign step of the same coordinate limit gave 0.81. This isolates the value of exact axis-aligned curvature in this example. Rotate the surface by 45 degrees and both diagonal entries become 50.5, while the principal curvatures remain 1 and 100. The coupling between coordinates now carries the missing information. A diagonal preconditioner cannot recover the principal directions from those two equal entries.</span>
-  <span lang="zh-CN" data-lang="zh">新位置 (0.9, 0.008) 的损失是 0.4082，低于出发时的 0.505。上期用相同位移上限得到的符号步，损失升到了 0.81。这次差异来自已知的精确曲率，而且主轴恰好和坐标轴对齐。如果把曲面旋转 45 度，两个对角元素都会变成 50.5，两个主曲率却仍为 1 和 100。差别转移到了描述坐标耦合的非对角元素，仅凭两个相等的对角元素无法找回主轴方向。</span>
+  <span lang="en" data-lang="en">Watch the second coordinate. Starting at 0.01, the sign step took off 0.1 and landed at −0.09. Sophia takes off <span data-trace="short-step">only 0.002</span> and lands at 0.008. The first coordinate ends at 0.9 in both cases. That one difference takes the loss from an initial 0.505 to 0.4082 with Sophia and 0.81 with the sign step. This isolates the value of exact axis-aligned curvature in this example. Rotate the surface by 45 degrees and both diagonal entries become 50.5, while the principal curvatures remain 1 and 100. The coupling between coordinates now carries the missing information. A diagonal preconditioner cannot recover the principal directions from those two equal entries.</span>
+  <span lang="zh-CN" data-lang="zh">只盯着第二个坐标。从 0.01 出发，上期的符号步减去 0.1，走到了 −0.09。Sophia <span data-trace="short-step">只减去 0.002</span>，停在了 0.008。两个算法的横坐标都落在 0.9。纵向这一步走多远，决定了损失是从 0.505 降到 0.4082，还是升到 0.81。这次差异来自已知的精确曲率，而且主轴恰好和坐标轴对齐。如果把曲面旋转 45 度，两个对角元素都会变成 50.5，两个主曲率却仍为 1 和 100。差别转移到了描述坐标耦合的非对角元素，仅凭两个相等的对角元素无法找回主轴方向。</span>
 </p>
 
 <h2 class="parallel-text" id="estimators">

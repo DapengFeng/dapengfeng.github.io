@@ -35,5 +35,65 @@ try{
   const text=await searchResult.locator('small').innerText();
   assert.equal(text.includes('SYSTEMS'),mode!=='zh');assert.equal(text.includes('系统与性能'),mode!=='en');
  }
- console.log('Reading regressions passed: language-aware sorting, filter persistence, category headings, and search metadata.');
+ const article='http://localhost:4195/blog/optimizers-01-gradient-and-momentum.html';
+ await page.goto(article);
+ const term=page.locator('.trace-term[data-trace="step53"]:visible').first();
+ const sample=page.locator('tr[data-trace="step53"]');
+ const step=page.locator('.loss-study input');
+ const hover=async node=>{
+  await node.evaluate(n=>n.scrollIntoView({block:'center',behavior:'instant'}));
+  await node.hover();
+ };
+ await hover(term);
+ assert.equal(await sample.evaluate(n=>n.classList.contains('trace-lit')),true);
+ assert.equal(await step.inputValue(),'53');
+ await page.mouse.move(1,1);
+ assert.equal(await page.locator('.trace-lit').count(),0);
+ await hover(sample.locator('td').first());
+ assert.equal(await term.evaluate(n=>n.classList.contains('trace-lit')),true);
+ assert.equal(await page.locator('.trace-column').innerText(),'GD');
+ await page.mouse.move(1,1);
+ await term.focus();
+ assert.equal(await page.locator('tr.trace-lit').count(),1);
+ await page.keyboard.press('Escape');
+ assert.equal(await page.locator('.trace-lit').count(),0);
+ await step.focus();
+ await page.keyboard.press('ArrowLeft');
+ assert.equal(await page.locator('.loss-study output').innerText(),'t = 52');
+ const heavy=page.locator('.loss-lines button').nth(1);
+ await hover(heavy);
+ assert.equal(await page.locator('.run-quiet').count(),2);
+ await page.mouse.move(1,1);
+ assert.equal(await page.locator('.run-quiet').count(),0);
+
+ const position=page.locator('.valley-projection output span').last();
+ assert.equal(await position.innerText(),'y₂ = 4');
+ await hover(page.locator('.trace-term[data-trace="damped"]:visible').first());
+ assert.equal(await position.innerText(),'y₂ = 0.64');
+ await page.mouse.move(1,1);
+ assert.equal(await position.innerText(),'y₂ = 4');
+ await page.locator('[data-rate="0.01"]').click();
+ await page.mouse.move(1,1);
+ assert.equal(await position.innerText(),'y₂ = 0');
+
+ const mobile=await browser.newPage({hasTouch:true,viewport:{width:320,height:700},locale:'zh-CN'});
+ await mobile.goto(article);
+ await mobile.locator('button[data-rate="0.02"]').tap();
+ assert.equal(await mobile.locator('.valley-projection output span').last().innerText(),'y₂ = 1');
+ await mobile.locator('.trace-term[data-trace="slope"]:visible').first().tap();
+ assert.equal(await mobile.locator('div[data-trace="slope"].trace-lit').count(),1);
+ await mobile.evaluate(()=>document.querySelector('[data-language-choice=both]').click());
+ assert.equal(await mobile.locator('.trace-lit').count(),0);
+ await mobile.evaluate(()=>document.fonts.ready);
+ assert.ok(await mobile.locator('.valley-study,.loss-study,.loss-lines button').evaluateAll(
+  nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+ await mobile.close();
+
+ const plain=await browser.newPage({javaScriptEnabled:false});
+ await plain.goto(article);
+ assert.equal(await plain.locator('.loss-study').isVisible(),false);
+ assert.ok(await plain.locator('.loss-static img').first().isVisible());
+ assert.ok(await plain.locator('tr[data-trace="step53"]').isVisible());
+ await plain.close();
+ console.log('Reading checks passed for navigation, languages, paired evidence and optimizer charts.');
 }finally{await browser.close();server.close();}

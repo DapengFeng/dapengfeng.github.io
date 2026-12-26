@@ -10,6 +10,12 @@ These standards guide new work and revision; they do not claim every existing pa
 
 以下标准用于新增内容与修改，不代表每个现有页面都已达到，也不要求相同的标题、篇幅或声音。准确和忠于材料是底线；节奏、开头与结构应随内容变化。元信息和阅读入口的实现见[文章发布](publishing.md)，视觉组织见[排版与交互规范](presentation.md)。
 
+## Attention is all you need
+
+Give each passage one thing worth noticing. Ask what the reader would predict, put the decisive detail within sight and explain how it changes that prediction. A turn in a story can do the work of a number in a proof. Cut a repetition or a competing aside before adding emphasis. The [presentation guide](presentation.md) describes how to connect evidence to text.
+
+每一段都要知道，读者此刻最该看哪里。先引出一个值得判断的问题，让关键证据出现在读者眼前，再写清这个细节怎样改变判断。它可以是两条曲线交换位置的那一步，也可以是照片里一个容易错过的眼神。若两处内容同时争夺注意力，先删去重复与岔题的文字。图文联动见[设计与排版](presentation.md)。
+
 ## Decide what the reader will gain / 先想清读者能得到什么
 
 Before drafting, write a short working note: who is reading, what they already know, what question or experience holds the piece together, and what they should understand or notice afterward. Identify the evidence, photograph or example that can carry that promise. This is a drafting aid, not a block that must appear on the page. Narrow an oversized promise instead of padding the article to match it.
