@@ -13,7 +13,7 @@ const types = {journal:['Journal','期刊'], conference:['Conference','会议']}
 const data = file => JSON.parse(readFileSync('content/'+file,'utf8'));
 const notes = Object.assign({}, ...readdirSync('content/publication-notes')
   .filter(file=>file.endsWith('.json')).map(file=>data('publication-notes/'+file)));
-const papers = data('publications.json').sort((a,b)=>b.year-a.year);
+export const papers = data('publications.json').sort((a,b)=>b.year-a.year);
 const comparisons = data('publication-comparisons.json');
 const paperUrl = p => `/publications/${p.id}/`;
 const doiUrl = p => 'https://doi.org/'+p.doi;
@@ -145,6 +145,36 @@ function comparison(p) {
   }).join('');
 }
 
+function keyframeBudget(source) {
+  // Eq. (8), k = d = 4. Keep the fixed maximum between slider steps to avoid ties.
+  const views=[['Wall','墙面',0.04],['Desk','书桌',0.08],['Window','窗户',0.13],['Door frame','门框',0.18]];
+  const maxLoss=0.24, initial=views.at(-1)[2];
+  return `<section id="keyframe-budget" class="pub-budget" aria-labelledby="budget-title">
+    <div>
+      <h2 id="budget-title">${pair('Four views, five updates','四个视角，五次优化')}</h2>
+      <p>${pair('Suppose all four keyframes have used up their updates. Each gets one more. With the paper’s default divisor of 4, the quarter with the highest loss gets a second update. Here that leaves just one extra turn.','假设四个关键帧的优化次数刚好全部用完。下一轮，每帧先分到一次。按论文的默认设置（除数为 4），损失排在前四分之一的帧再分一次。四个视角里，只有一个能多算一次。')}</p>
+      <p>${pair('What if the door frame comes into focus? Once its loss falls below the window’s, the extra turn goes to the window. Doubling the largest loss would still earn that view only two updates. Only the ranking matters here.','如果门框逐渐清晰，损失降到窗户之下，额外的一次就转给窗户。反过来，即使把最高的损失再翻一倍，这一帧也只分到两次。分配次数看的是损失排名。')}</p>
+      <a href="${e(source)}#page=5">${pair('Allocation rule · Eq. (8)','分配规则 · 式 (8)')}</a>
+    </div>
+    <figure>
+      <figcaption id="budget-caption">${pair('Illustrative losses · One allocation round','假设损失值 · 单轮分配示意')}</figcaption>
+      <table aria-labelledby="budget-caption">
+        <thead><tr><th scope="col">${pair('View','视角')}</th><th scope="col">${pair('Last loss','最近损失')}</th><th scope="col">${pair('Updates','优化次数')}</th></tr></thead>
+        <tbody>${views.map(([en,zh,loss])=>`<tr${loss===initial?' class="has-extra"':''}>
+          <th scope="row">${pair(en,zh)}</th>
+          <td><div><span class="pub-bar" style="--length:${100*loss/maxLoss}%" aria-hidden="true"></span><span data-loss>${loss.toFixed(2)}</span></div></td>
+          <td data-updates>${loss===initial?2:1}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <label hidden>${pair('Door frame loss','门框损失')}<input id="door-loss" type="range" min="0.02" max="${maxLoss}" step="0.02" value="${initial}"></label>
+      <div role="status" aria-atomic="true">
+        <span>${pair('The door frame gets the extra update.','门框多分到一次优化。')}</span>
+        <span hidden>${pair('The window gets the extra update.','窗户多分到一次优化。')}</span>
+      </div>
+    </figure>
+  </section>`;
+}
+
 function reading(p) {
   const note=notes[p.id], topic=topics[p.topic];
   const related=papers.filter(q=>q.topic===p.topic && q!==p);
@@ -155,6 +185,7 @@ function reading(p) {
       <h1>${pair(...note.question)}</h1>
       <p>${pair(...note.lead)}</p>
       <div class="pub-actions"><a class="lime-button" href="${doiUrl(p)}">${pair('Read paper','阅读原文')}</a>
+      ${p.id==='cartgs'?`<a href="#keyframe-budget">${pair('Try the scheduler','试试关键帧调度')}</a>`:''}
       <a href="#citation">${pair('Citation','引用信息')}</a>${scholar()}</div>
     </header>
     <section class="pub-method" aria-labelledby="method-heading">
@@ -173,6 +204,7 @@ function reading(p) {
         </section>`).join('')}
       </div>
     </section>
+    ${p.id==='cartgs'?keyframeBudget(note.source):''}
     <section class="pub-evidence">
       <div><h2>${pair('Evaluation','怎样验证')}</h2><p>${pair(...note.evidence)}</p>
         ${comparison(p)}

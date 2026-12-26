@@ -13,7 +13,7 @@ try{
  await page.addInitScript(()=>localStorage.setItem('feng-language','en'));
  const posts=(await fs.readdir('content/posts')).filter(f=>f.endsWith('.html'));
  const series=(await fs.readdir('dist/series').catch(()=>[])).map(id=>'/series/'+id+'/');
- const urls=['/','/blog/','/categories/','/archive/','/about/','/publications/','/publications/cartgs/','/404.html',...series,...posts.map(f=>'/blog/'+f)];
+ const urls=['/','/blog/','/categories/','/archive/','/about/','/projects/','/publications/','/publications/cartgs/','/404.html',...series,...posts.map(f=>'/blog/'+f)];
  async function audit(url,mode){
   const violations=await page.evaluate(async()=>{
    const result=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa']}});

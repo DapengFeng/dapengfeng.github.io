@@ -7,7 +7,7 @@ const before=process.argv.includes('--audit'),server=serve(4191);
 const browser=await chromium.launch({executablePath:chromiumExecutable(),headless:true,args:['--no-sandbox']});
 const posts=(await fs.readdir('content/posts')).filter(f=>f.endsWith('.html'));
  const series=(await fs.readdir('dist/series').catch(()=>[])).map(id=>'/series/'+id+'/');
-const urls=['/','/blog/','/categories/','/archive/','/about/','/publications/','/publications/cartgs/','/404.html',...series,...posts.map(p=>'/blog/'+p)];
+const urls=['/','/blog/','/categories/','/archive/','/about/','/projects/','/publications/','/publications/cartgs/','/404.html',...series,...posts.map(p=>'/blog/'+p)];
 try{
  const page=await browser.newPage(),errors=[],tight=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(()=>localStorage.setItem('feng-language','both'));
  for(const url of urls){

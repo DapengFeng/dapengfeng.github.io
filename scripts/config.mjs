@@ -1,7 +1,10 @@
 export const site = {
   name: 'FENG / 知识实验室', author: 'Dapeng Feng', authorZh: '冯大鹏', url: 'https://dapengfeng.github.io',
   scholar: 'https://scholar.google.com/citations?hl=zh-CN&user=NLzJTWMAAAAJ&view_op=list_works&sortby=pubdate',
-  description: '从具体的问题与观察出发，把复杂的原理讲清楚，把值得留意的细节记录下来。冯大鹏的个人知识实验室。',
+  github: 'https://github.com/DapengFeng',
+  x: 'https://x.com/dp_feng',
+  descriptionEn: 'Dapeng Feng studies robot perception and mapping, exploring intelligence and computation through experiments, code and interactive diagrams.',
+  description: '冯大鹏的个人知识实验室。以机器人感知和建图为起点，用实验、代码和交互图解探究智能与计算。',
 };
 export const categories = [
   { id: 'math', name: '数学与算法', en: 'MATHEMATICS', symbol: '∑', description: '从抽象公式，到直觉与图形', color: '#bcf46e' },

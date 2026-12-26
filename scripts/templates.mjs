@@ -8,6 +8,7 @@ import {shareTrigger,articleSharing} from './sharing.mjs';
 import {loadSupport,supportTrigger,supportDialog} from './support.mjs';
 import {collectSeries,seriesMetadata,renderSeriesPreviews} from './series.mjs';
 import { categories, site, escape as e } from './config.mjs';
+import {identity,selectedWork,aboutPage,projectsPage,profileStyles,channels} from './profile.mjs';
 export function art(type, id = '') {
  const key = `g-${type}-${id}`;
  let shapes = '';
@@ -31,9 +32,9 @@ export function art(type, id = '') {
  return `<svg class="card-art" viewBox="0 0 600 200" aria-hidden="true"><defs><pattern id="${key}" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#a8bfac" stroke-opacity=".07" stroke-width=".6"/></pattern></defs><rect width="600" height="200" fill="url(#${key})"/>${shapes}</svg>`;
 }
 export function header(active='') {
- return `<a class="site-skip" href="#main">跳到主要内容</a><header class="lab-header"><div class="site-width header-row"><a class="lab-brand" href="/" aria-label="FENG 知识实验室首页"><span class="brand-glyph">f<span>.</span></span><span>FENG<span class="brand-divider">/</span><span class="brand-descriptor">知识实验室</span></span></a><nav class="desktop-nav" aria-label="主导航">${[['/','探索','home'],['/blog/','知识库','blog'],['/categories/','分类','categories'],['/archive/','时间线','archive'],['/publications/','论文','publications'],['/about/','关于','about']].map(([href,title,id])=>`<a href="${href}" ${active===id?'aria-current="page"':''}>${title}</a>`).join('')}</nav><button class="search-trigger" aria-label="搜索知识库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>搜索知识</span><kbd>⌘ K</kbd></button><a class="github-link" href="https://github.com/DapengFeng" target="_blank" rel="noopener noreferrer" aria-label="GitHub（新窗口）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.61-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82c.85 0 1.7.11 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a><button class="mobile-menu" aria-label="展开导航" aria-expanded="false">☰</button></div></header>`;
+ return `<a class="site-skip" href="#main">跳到主要内容</a><header class="lab-header"><div class="site-width header-row"><a class="lab-brand" href="/" aria-label="冯大鹏的知识实验室首页"><img width="36" height="36" src="/assets/favicon.svg" alt=""><span class="brand-name">Dapeng Feng</span></a><nav class="desktop-nav" aria-label="主导航">${[['/','首页','home'],['/publications/','论文','publications'],['/projects/','项目','projects'],['/blog/','知识库','blog'],['/categories/','分类','categories'],['/archive/','时间线','archive'],['/about/','关于','about']].map(([href,title,id])=>`<a href="${href}" ${active===id?'aria-current="page"':''}>${title}</a>`).join('')}</nav><button class="search-trigger" aria-label="搜索知识库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>搜索知识</span><kbd>⌘ K</kbd></button><a class="github-link" href="${site.github}" target="_blank" rel="noopener noreferrer" aria-label="GitHub（新窗口）"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.61-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.6 9.6 0 0 1 12 6.82c.85 0 1.7.11 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a><button class="mobile-menu" aria-label="展开导航" aria-expanded="false">☰</button></div></header>`;
 }
-export function footer() { return `<footer class="lab-footer site-width"><div><a class="footer-name" href="/">FENG<span> / 知识实验室</span></a><p>保持好奇，把复杂的事想明白。</p></div><div class="footer-links"><a href="/archive/">文章归档</a><a href="/feed.xml">RSS</a><a href="https://github.com/DapengFeng">GitHub</a><span>© ${new Date().getFullYear()} ${pair(site.author,site.authorZh)}</span></div></footer>`; }
+export function footer() { return `<footer class="lab-footer site-width"><div><a class="footer-name" href="/">FENG<span> / 知识实验室</span></a><p>${pair(editorial.mission.title.en,editorial.mission.title.zh)}</p></div><div class="footer-links"><a href="/archive/">文章归档</a><a href="/feed.xml">RSS</a><a href="/about/#follow">${pair('Contact','联系我')}</a><span>© ${new Date().getFullYear()} ${pair(site.author,site.authorZh)}</span></div></footer>`; }
 export function shell({title, description=site.description, body, active='', url='/', extraHead='', extraScripts=''}) {
  const token=process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
  if(token&&!/^[a-f0-9]{32}$/i.test(token))throw Error('CLOUDFLARE_WEB_ANALYTICS_TOKEN must be the 32-character token from the Cloudflare Web Analytics snippet, not a variable name or the full snippet.');
@@ -72,18 +73,15 @@ export function home(posts,scene,date) {
   {url:'/series/reading-financial-statements/',symbol:'≋',en:'Read a business through its accounts',zh:'和巴菲特、芒格一起读财报',descriptionEn:'Connect cash, business quality and price through real disclosures and worked examples.',description:'用真实披露与算例，把现金、生意质量和买入价格连起来。'},
   {url:'/blog/?category=travel',symbol:'⌁',en:'Places & observations',zh:'在路上的观察',descriptionEn:'Places, everyday life, and moments worth keeping in words and photographs.',description:'用照片与文字，留下一个地方的风景、日常与片刻。'}
  ];
- return shell({title:'让知识，变得可见',active:'home',body:`
+ return shell({title:site.author,active:'home',body:`
  <main id="main" class="home-editorial">
   <section class="home-math-stage" data-daily-math aria-labelledby="home-title">
    <div class="home-hero site-width">
-    <div class="hero-copy"><div class="overline home-overline"><span class="status-dot"></span>${pair('A PERSONAL KNOWLEDGE LAB','个人知识实验室')}<span class="hero-serial" data-current-month>VOL. ${new Intl.DateTimeFormat('en',{month:'numeric',timeZone:'Asia/Shanghai'}).format(new Date()).padStart(3,'0')}</span></div><h1 id="home-title">让知识，<br><em>变得可见。</em></h1></div>
-    <div class="hero-profile">
-     <div class="home-intro"><p class="home-intro-name">${pair(editorial.mission.title.en,editorial.mission.title.zh)}</p><p class="hero-description">${pair(editorial.mission.summary.en,editorial.mission.summary.zh)}</p></div>
-     <div class="hero-actions"><a class="lime-button" href="#recent">${pair('Start with a note','从一篇笔记开始')}</a><a class="quiet-link" href="/blog/">${pair('Browse the notebook','浏览知识库')}</a></div>
-    </div>
+    ${identity()}
    </div>
    <div class="daily-math-background"><canvas id="surface-canvas" aria-hidden="true"></canvas><aside class="daily-math-note site-width" aria-labelledby="daily-math-title">${mathNote(scene)}</aside></div>${mathInitial(scene,date)}
   </section>
+  ${selectedWork()}
   <section class="site-width category-section home-routes" aria-labelledby="explore-title">
    <div class="section-heading"><h2 id="explore-title">${pair('Follow a thread','沿着一个问题深入')}</h2><a class="quiet-link" href="/categories/">${pair('All topics','全部分类')}</a></div>
    <nav class="reading-routes" aria-label="Reading paths / 阅读路径">${routes.map(route=>`<a href="${route.url}"><span class="route-symbol" aria-hidden="true">${route.symbol}</span><h3>${pair(route.en,route.zh)}</h3><p>${pair(route.descriptionEn,route.description)}</p></a>`).join('')}</nav>
@@ -92,8 +90,8 @@ export function home(posts,scene,date) {
    <div class="section-heading"><h2 id="recent-title">${pair('Recent notes','最近更新')}</h2><a class="quiet-link" href="/archive/">${pair('Timeline','时间线')}</a></div>
    <div class="recent-notes">${latest.map(p=>`<a href="${p.url}"><time datetime="${p.date}">${p.date.replaceAll('-','.')}</time><div><h3>${pair(p.titleEn,p.title)}</h3><p>${pair(p.cardDescriptionEn||p.descriptionEn,p.cardDescription||p.description)}</p></div></a>`).join('')}</div>
   </section>
-  <div class="site-width home-signoff"><p>${pair('Derivations, experiments, and moments worth keeping.','推导、实验，还有值得留下的片刻。')}</p><a href="/about/">${pair('About Dapeng','关于冯大鹏')}</a></div>
- </main>`,extraHead:'<link rel="stylesheet" href="/assets/math.css"><link rel="stylesheet" href="/assets/daily-math.css">',extraScripts:'<script type="module" src="/assets/surface.js"></script>'});
+  ${channels()}
+ </main>`,extraHead:'<link rel="stylesheet" href="/assets/math.css"><link rel="stylesheet" href="/assets/daily-math.css">'+profileStyles,extraScripts:'<script type="module" src="/assets/surface.js"></script>'});
 }
 export function library(posts) {
  const visible=posts.filter(p=>!p.archiveOnly);
@@ -102,16 +100,10 @@ export function library(posts) {
 export function categoryPage(posts) {return shell({title:'知识分类',url:'/categories/',active:'categories',body:`<main id="main" class="site-width"><div class="page-heading"><span class="overline">MAP OF KNOWLEDGE</span><h1>不同方向，无限联结<span>.</span></h1><p>建立索引，也发现知识之间的联系。</p></div>${categoryCards(posts)}${categories.map(c=>`<section class="category-group" id="${c.id}"><div class="section-heading"><h2 style="color:${c.color}"><span aria-hidden="true" class="category-symbol">${c.symbol}</span> ${pair(c.en,c.name)}</h2><a href="/blog/?category=${c.id}">浏览分类</a></div>${posts.filter(p=>p.category===c.id&&!p.archiveOnly).map(p=>`<a class="index-row" href="${p.url}"><time>${p.date}</time><h3>${e(p.title)}</h3><span>${p.tags.map(e).join(' / ')}</span></a>`).join('')}</section>`).join('')}</main>`});}
 export function archive(posts) {return shell({title:'时间线',url:'/archive/',active:'archive',body:`<main id="main" class="site-width narrow-page"><div class="page-heading"><span class="overline">A GROWING COLLECTION / ${posts.length} NOTES</span><h1>想法的时间线<span>.</span></h1><p>${pair('Revisit each exploration by its first publication date.','按首次分享时间，回看每一次探索。')}</p></div>${[...new Set(posts.map(p=>p.date.slice(0,4)))].map(year=>`<section class="timeline-year"><h2>${year}<span>${posts.filter(p=>p.date.startsWith(year)).length} NOTES</span></h2><div>${posts.filter(p=>p.date.startsWith(year)).map(p=>`<a class="timeline-entry" href="${p.url}"><time datetime="${p.date}">${p.date.slice(5).replace('-','.')}<small>${p.dateKind==='added'?'收录':'发布'}</small></time><div><span class="timeline-category">${categories.find(c=>c.id===p.category).name}${p.archiveOnly?' / 早期记录':''}</span><h3>${e(p.title)}</h3><p>${e(p.description)}</p></div></a>`).join('')}</div></section>`).join('')}</main>`});}
 export function about() {
- return shell({title:'关于实验室',url:'/about/',active:'about',body:`
- <main id="main" class="site-width narrow-page about-page">
-  <div class="page-heading"><span class="overline">${pair('BEHIND THE NOTEBOOK','笔记背后')}</span><h1>${pair(editorial.mission.title.en,editorial.mission.title.zh)}</h1><p>${pair('A personal knowledge lab by Dapeng Feng.','冯大鹏的个人知识实验室。')}</p></div>
-  <div class="about-grid"><div class="about-mark" aria-hidden="true">f<span>.</span><small>FENG</small></div><div class="prose">
-   <h2>${pair('Why I write','我为什么写')}</h2><p>${pair(editorial.about.mission.en,editorial.about.mission.zh)}</p>
-   <h2>${pair('How I work through an idea','怎样把一个问题想明白')}</h2><p>${pair(editorial.about.approach.en,editorial.about.approach.zh)}</p>
-   <h2>${pair('Sources and conversation','来源与交流')}</h2><p>${pair('Technical notes link to their sources and record assumptions and reproduction conditions. Questions and corrections belong with the article, where the explanation can be improved in context.','技术笔记链接原始来源，记录假设与复现条件。文章下的讨论区可以提问、纠错，把解释中尚未说清的地方继续补全。')}</p>
-   <a class="lime-button" href="https://github.com/DapengFeng">${pair('Find me on GitHub','在 GitHub 找到我')}</a><a class="quiet-link about-rss" href="/publications/">${pair('Research papers','研究论文')}</a><a class="quiet-link about-rss" href="/feed.xml">${pair('Subscribe via RSS','通过 RSS 订阅')}</a>
-  </div></div>
- </main>`});
+ return shell({title:site.author,url:'/about/',active:'about',extraHead:profileStyles,body:aboutPage()});
+}
+export function projects() {
+ return shell({title:'Projects',url:'/projects/',active:'projects',extraHead:profileStyles,body:projectsPage()});
 }
 export function article(p, posts, related = []) {
  const support=loadSupport();

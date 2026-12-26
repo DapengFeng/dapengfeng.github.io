@@ -87,6 +87,16 @@ try{
  assert.equal(await page.locator('[data-layer].is-active').getAttribute('data-layer'),'2');
  await page.keyboard.press('Escape');
  assert.equal(await page.locator('[data-layer].is-active').count(),0);
+ const updates=page.locator('.pub-budget tbody [data-updates]');
+ assert.deepEqual(await updates.allTextContents(),['1','1','1','2']);
+ await page.locator('#door-loss').evaluate(node=>{
+  node.value='0.12';node.dispatchEvent(new Event('input',{bubbles:true}));
+ });
+ assert.deepEqual(await updates.allTextContents(),['1','1','2','1']);
+ await page.goto('http://localhost:4175/blog/parallel-libraries-dense-sparse.html#schedule-comparison');
+ await page.locator('.pb-switches button[value="dense"]').click();
+ await page.locator('.pb-switches button[value="peak_tree_pss_mib"]').click();
+ assert.match(await page.locator('#schedule-comparison tbody tr').first().textContent(),/32\.9[\s\S]*129\.0/);
  await page.goto('http://localhost:4175/blog/rust-vs-cpp-blog.html');await page.locator('#step-next').click();await page.locator('[data-code-mode="fixed"]').first().click();assert.equal(errors.length,0,errors.join('\n'));
  await page.goto('http://localhost:4175/blog/benchmark-with-evidence.html');await page.locator('[data-language-choice="en"]').click();const lab=page.locator('[data-benchmark-lab]');await lab.locator('[data-benchmark-run]').click();await page.waitForFunction(()=>document.querySelector('[data-benchmark-lab] [data-benchmark-result]').textContent.includes('Verified'));assert.equal(await lab.locator('[data-benchmark-export]').isEnabled(),true);
  const downloadPromise=page.waitForEvent('download');await lab.locator('[data-benchmark-export]').click();const download=await downloadPromise;const data=JSON.parse(await fs.readFile(await download.path(),'utf8'));assert.equal(data.samples.plain.length,15);assert.equal(data.samples.unrolled.length,15);assert.ok(data.expected>0);

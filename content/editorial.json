@@ -5,20 +5,90 @@
       "zh": "保持好奇，认真看世界。"
     },
     "summary": {
-      "en": "Start with a question or an observation. Make complex ideas clear, and keep the details worth noticing.",
-      "zh": "从具体的问题与观察出发，把复杂的原理讲清楚，把值得留意的细节记录下来。"
+      "en": "I study how robots see and map the world. Here I use experiments, code and interactive diagrams to explore how intelligence and computation work.",
+      "zh": "我研究机器人如何感知空间、绘制地图。在这里，我用实验、代码和交互图解，探究智能与计算的原理。"
     }
   },
   "about": {
+    "role": {
+      "en": "Robotics researcher & engineer",
+      "zh": "机器人研究者与工程师"
+    },
     "mission": {
-      "en": "I hope each article helps a reader understand a question or notice a detail they might otherwise miss. This notebook records how I work through explanations, test my understanding, and observe everyday life, so an exploration can be followed, revisited, and discussed.",
-      "zh": "我希望每篇文章都能帮助读者看清一个问题，或注意到曾经忽略的细节。这里记录理解事物原理、检验判断与观察生活的过程，让一次探索可以被读懂、回看和继续讨论。"
+      "en": "A robot can measure its distance from both walls of a tunnel and still lose track of how far it has traveled. Questions like this draw me to spatial perception. I study what machines can infer from the images and measurements they collect as they move.",
+      "zh": "在隧道里，机器人量得准自己离两侧的墙有多远，却可能算不清刚才走了几米。我对空间感知的兴趣，就落在这样的细节里。一路上拍下的图像、测得的距离，究竟能告诉机器多少关于世界的事？"
     },
     "approach": {
-      "en": "Begin with a concrete question, phenomenon, or detail. Show the evidence and reasoning, using words, images, or experiments where they help. Record what has become clearer and what remains unresolved, then revise that understanding through new evidence and conversation.",
-      "zh": "从一个具体的问题、现象或细节开始，交代依据与思考过程，选择最能帮助理解的文字、图像或实验。写下已经弄清的部分，也留下尚未解决的问题，在新的证据与交流中继续修正。"
+      "en": "I like to start with a change small enough to test. Keep the number of nonzero entries in a matrix fixed, move them into a handful of rows, and time the same program again. Once a prediction meets a measurement, I know which part of my explanation to question.",
+      "zh": "我喜欢从一个能动手验证的问题写起。比如，保持矩阵中非零元素的总数不变，把它们集中到少数几行，再跑一遍同一段程序。等计时结果出来，我才知道，原先的解释里哪一处值得追问。"
+    },
+    "observation": {
+      "en": "Travel gives me a different reason to look closely. On Nan’ao Island, a red lighthouse caught my eye first. Looking back at the photograph, I find myself following the bridge piers until they disappear into the grey of the sea.",
+      "zh": "旅行时，我也喜欢多看一会儿。在南澳岛的海边，最先看见的是那座红灯塔。如今再翻到这张照片，目光却会沿着一排桥墩，一直走到海天相接的灰色里。"
     }
   },
+  "works": [
+    {
+      "url": "/publications/cartgs/",
+      "type": {
+        "en": "Research",
+        "zh": "原创研究"
+      },
+      "title": {
+        "en": "CaRtGS",
+        "zh": "CaRtGS 实时高斯建图"
+      },
+      "text": {
+        "en": "A new doorway is still blurry. Which frame should get the next update?",
+        "zh": "门框还很模糊。下次优化，应该选哪一帧？"
+      },
+      "anchor": "keyframe-budget",
+      "action": {
+        "en": "Allocate five updates",
+        "zh": "试着分配五次优化"
+      }
+    },
+    {
+      "url": "/blog/human-visual-system.html",
+      "type": {
+        "en": "Visual essay",
+        "zh": "原理图解"
+      },
+      "title": {
+        "en": "How we see",
+        "zh": "人的视觉系统"
+      },
+      "text": {
+        "en": "Keep your gaze still and watch a red cup disappear. Where did it go?",
+        "zh": "盯住十字，红杯就能从视野中消失。为什么？"
+      },
+      "anchor": "vision-blind-spot",
+      "action": {
+        "en": "Find your blind spot",
+        "zh": "找一找自己的盲点"
+      }
+    },
+    {
+      "url": "/blog/parallel-libraries-dense-sparse.html",
+      "type": {
+        "en": "Benchmark",
+        "zh": "工程实测"
+      },
+      "title": {
+        "en": "The cost of parallelism",
+        "zh": "并行计算的代价"
+      },
+      "text": {
+        "en": "The work stays the same. Why can a different distribution change which library wins?",
+        "zh": "非零元素总数相同，换个分布，哪个库更快？"
+      },
+      "anchor": "schedule-comparison",
+      "action": {
+        "en": "Compare the runs",
+        "zh": "对比压测结果"
+      }
+    }
+  ],
   "series": [
     {
       "id": "optimizer-methods",

@@ -40,6 +40,22 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
   使命与关于页文案、专题阅读指引、人工文章联系，以及共用布局的样式调整。推荐取文与配置归[发布指南](../authoring/publishing.md)维护。
 
+- `scripts/profile.mjs`, `src/styles/profile.css`
+
+  Author profile, selected works, public links and projects. See [publishing](../authoring/publishing.md) for the selection rules.
+
+  作者介绍、代表作、公开主页与项目入口。取文规则见[发布指南](../authoring/publishing.md)。
+
+  <details>
+  <summary>Selected work illustration / 代表作插图</summary>
+
+  [works.webp](../../content/assets/profile/works.webp) · Built-in imagegen / 内置 imagegen
+
+  > Create an extremely wide horizontal editorial triptych, intended as three adjacent cover illustrations on the portfolio of a robotics researcher. Wide landscape composition, three equal-width columns, separated ONLY by dark negative space, no borders. Each drawing must be compact, CENTERED inside its own third, fully visible in the middle 56% of the image height. The three pieces share a deep nearly black forest green background #101310. A delicate precise scientific engraving in the spirit of an old East Asian woodcut printed in finely etched gold, muted jade and celadon, softly fading at the edges like an astronomical atlas on dark paper. Close attention to composition, artistic detail, crisp high contrast.
+  > LEFT THIRD: a small traditional Chinese pavilion with upturned eaves on a rock crag, seen from a slight angle, dissolving on one side into hundreds of tiny glowing teal 3D point-cloud dots and a few fine wireframe scan lines. MIDDLE THIRD: an exquisite warm amber anatomical human eyeball in three-quarter view with a sharply detailed iris and sclera, the optic nerve trails away to the right, floating by itself. RIGHT THIRD: isometric closeup of an elegant square microprocessor, gold central die, parallel perfectly spaced pins with fine jade and gold traces in parallel paths fanning out from each edge exactly like an etched circuit. Each illustration the same visual scale. No labels, no letters, no numbers, no typographic elements. Keep all objects distinct, never overlapping. No paper background, no separators.
+
+  </details>
+
 - `scripts/templates.mjs`
 
   Shared HTML page templates.
@@ -67,11 +83,11 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
   </details>
 
-- `scripts/build.mjs`
+- `scripts/build.mjs`, `scripts/feeds.mjs`
 
-  Static pages, RSS, the search index, and the sitemap.
+  Static pages, the search index, the sitemap and three RSS feeds. `/feed.xml` remains bilingual. `/feed-en.xml` and `/feed-zh.xml` use localized titles and summaries. All three retain the same canonical article links and GUIDs.
 
-  静态页面、RSS、搜索索引与站点地图。
+  静态页面、搜索索引、站点地图与三份 RSS。`/feed.xml` 保持双语，`/feed-zh.xml` 和 `/feed-en.xml` 分别提供中文和英文标题及摘要。三者共用文章正式网址与条目标识。
 
 - `src/styles/typography.css`, `content/assets/fonts/`, `scripts/prepare-fonts.py`
 

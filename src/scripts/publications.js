@@ -122,3 +122,27 @@ for(const button of document.querySelectorAll('[data-copy-bib]')) {
     setTimeout(()=>status.replaceChildren(),3500);
   });
 }
+
+const budget=document.getElementById('keyframe-budget');
+if (budget) {
+  const slider=budget.querySelector('input');
+  const views=[...budget.querySelectorAll('tbody tr')];
+  const door=views.at(-1);
+  const [doorResult,windowResult]=budget.querySelectorAll('[role="status"] > span');
+  function allocate() {
+    const loss=slider.valueAsNumber;
+    door.querySelector('[data-loss]').textContent=loss.toFixed(2);
+    door.querySelector('.pub-bar').style.setProperty('--length',100*loss/Number(slider.max)+'%');
+    const losses=views.map(view=>Number(view.querySelector('[data-loss]').textContent));
+    const highest=views[losses.indexOf(Math.max(...losses))];
+    for(const view of views) {
+      view.classList.toggle('has-extra',view===highest);
+      view.querySelector('[data-updates]').textContent=view===highest?'2':'1';
+    }
+    doorResult.hidden=highest!==door;
+    windowResult.hidden=highest===door;
+  }
+  slider.parentElement.hidden=false;
+  slider.addEventListener('input',allocate);
+  allocate();
+}

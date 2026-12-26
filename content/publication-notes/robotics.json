@@ -178,8 +178,8 @@
           "分配迭代"
         ],
         "text": [
-          "Each keyframe keeps its latest rendering loss and an update budget. Once every budget is spent, the frames with the largest losses receive two updates each. The rest get one each. A view that still looks wrong earns another chance to improve.",
-          "系统为每个关键帧记录最近一次渲染误差和剩余优化次数。当所有关键帧都用完次数后，误差最大的一组关键帧各分到两次优化机会，其余各分到一次。这样，刚进入地图、细节还没还原的画面就有机会多算一次。"
+          "The mapper picks a keyframe at random from those with updates left. It optimizes the map from that view, records the latest training loss and subtracts one update. Only when every count reaches zero does the mapper use the losses to allocate the next round.",
+          "建图程序从还有剩余次数的关键帧中随机抽取一帧，用这个视角优化地图，记下最新的训练损失，再把该帧的剩余次数减一。等所有帧的次数都归零，程序才根据损失分配下一轮的次数。"
         ]
       },
       {
@@ -194,12 +194,12 @@
       }
     ],
     "evidence": [
-      "Figure 4 compares two backward passes on monocular Replica sequences. Switching from Photo-SLAM’s pixel-wise pass to a splat-wise pass raised the average total number of optimization iterations per sequence from about 4,600 to 15,400.",
-      "论文图 4 比较了 Replica 单目序列上的两种反向传播方式。将 Photo-SLAM 按像素分配的计算改为按高斯投影分配后，每条序列平均完成的优化总次数从约 4,600 次增至 15,400 次。"
+      "On eight monocular Replica sequences, switching to splat-wise gradients raised mean peak signal-to-noise ratio (PSNR) from 32.1 to 33.8 dB. Adding adaptive scheduling brought it to 34.6 dB (Fig. 6). That second gain of 0.8 dB isolates the scheduling step in this experiment. The authors ran each sequence five times on an RTX 4090.",
+      "在 Replica 的八条单目序列上，改用按高斯投影计算梯度后，平均峰值信噪比（PSNR）从 32.1 dB 升到 33.8 dB。再加入自适应调度，升至 34.6 dB（图 6）。在这组消融实验里，后面这 0.8 dB 才是加入调度带来的增益。作者在 RTX 4090 上对每条序列运行了五次。"
     ],
     "limit": [
-      "The count measures optimization work completed during mapping. To judge image quality, compare the rendered views with the reference images. To judge memory cost, also check how many Gaussians remain.",
-      "迭代次数衡量建图过程中完成了多少轮优化。判断画质要把渲染结果和参考图像对照，评估内存开销还要看地图最终保留了多少个高斯点。"
+      "With opacity regularization, mean PSNR fell to 34.1 dB as the Gaussian count roughly halved (Figs. 6–7). A large loss also tells us little about its cause. Suppose a camera holds still as someone walks through the doorway. A static map has to render the same view twice, once with the person and once without. Extra updates alone cannot resolve that conflict.",
+      "加上不透明度正则项后，高斯点数约减半，平均 PSNR 也回落到 34.1 dB（图 6、7）。损失大小还解释不了误差的来源。比如有人从门口走过，同一个视角先拍到人，后拍到空门框，静态地图很难同时还原这两幅画面。多算几次也无法消除这种矛盾。"
     ],
     "source": "https://arxiv.org/pdf/2410.00486"
   }

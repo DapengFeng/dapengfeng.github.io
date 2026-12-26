@@ -105,9 +105,9 @@ The financial-statements series begins with seven foundation lessons: connected 
 
 ## Site copy and reading entry points / 站点文案与阅读入口
 
-`content/editorial.json` contains bilingual homepage mission and about-page copy, series reading guides and curated article connections. `scripts/editorial-views.mjs` renders the guides and connections; `scripts/templates.mjs` composes the homepage and about page. README states the broader mission; `scripts/config.mjs` and `scripts/seo.mjs` supply site and page descriptions. When wording changes, review these surfaces for consistency without copying the full about page into each one. Content choices follow the [writing guide](writing.md).
+The bilingual mission, About text, selected works, series guides and related reading live in `content/editorial.json`. The homepage, profile and projects use `scripts/profile.mjs` and `scripts/templates.mjs`. Keep public profiles in `scripts/config.mjs` consistent with the author information in `scripts/seo.mjs`. See the [writing guide](writing.md) for the site's mission.
 
-`content/editorial.json` 保存双语首页使命、关于页文案、专题阅读指引和人工文章联系；`scripts/editorial-views.mjs` 渲染指引与联系，`scripts/templates.mjs` 组织首页和关于页。README 说明整体使命，`scripts/config.mjs` 与 `scripts/seo.mjs` 提供站点和页面描述。修改文案时检查这些位置是否一致，无需到处复制整段关于页。内容取舍遵循[写作指南](writing.md)。
+`content/editorial.json` 保存双语使命、关于页文案、代表作、专题指引和相关阅读。`scripts/profile.mjs` 与 `scripts/templates.mjs` 组织首页、关于页和项目页。保持 `scripts/config.mjs` 中的公开主页与 `scripts/seo.mjs` 中的作者信息一致。站点使命见[写作指南](writing.md)。
 
 ### Recommendation behavior / 推荐的实际行为
 
@@ -117,6 +117,8 @@ These lists are generated at build time. They do not vary by visitor or require 
 
 | Entry point / 入口 | Selection / 取文逻辑 | Source / 修改位置 |
 | --- | --- | --- |
+| Homepage “Selected work” / 首页“代表作” | Three hand-picked works in illustration order. Each links to the whole work and to an experiment by its stable section ID. Check the artwork and both links together when replacing a work.<br>按插图顺序人工选定三件作品。每件作品链接到全文和实验所在的小节，更换时一起核对插图、全文链接与小节锚点。 | `works` in `content/editorial.json`, `selectedWork()` in `scripts/profile.mjs` |
+| Projects and data / 项目与数据 | Curated paper IDs reuse repository and project URLs from the publication record. The benchmark also links to downloadable data and code.<br>按论文 ID 关联原始仓库和项目主页，工程实测另附数据与源码下载。 | `scripts/profile.mjs`, `content/publications.json` |
 | Homepage “Recent notes” / 首页“最近更新” | Up to four visible articles ordered by publication `date`. An `updated` value does not move an article to the front.<br>按发布 `date` 排序，取最多四篇；`updated` 不改变排序。 | `scripts/content.mjs`, `home()` in `scripts/templates.mjs` |
 | Article “Continue exploring” / 文末“继续探索” | Curated directed links first, then relevant automatic matches, up to three distinct articles.<br>人工指定的有向联系优先，再用自动相关结果补充，最多三篇且不重复。 | `content/editorial.json` → `related`; [related-reading rules / 相关阅读规则](#related-reading--相关阅读) |
 | Daily-math further reading / 每日数学延伸阅读 | Optional explicit links for that topic, preserved on its dated page.<br>按知识点填写可选的明确链接，日期页面保留对应关系。 | `content/daily-math/topics.json` → `related`; [daily mathematics / 每日数学](daily-mathematics.md) |
