@@ -48,20 +48,6 @@
       "The two crops illustrate a possible source of error. To measure how often this happens, one would need to track detections of the same objects as their positions in the crop change.",
       "两次裁图说明了漏检的一种可能原因。要量化这种现象，还需追踪同一批目标在裁图中变换位置时的检出率。"
     ],
-    "experiment": {
-      "question": [
-        "Does moving the crop change which cars we miss?",
-        "裁图窗口一移，漏掉的还是同一批车吗？"
-      ],
-      "method": [
-        "I’d take two equal-sized crops of each car, one with the car near an edge and one with it in the center. Keep the entire car visible at its original scale. Run the baseline and PieFPN on both crops with fixed confidence and overlap thresholds.",
-        "我会为每辆车裁两张同样大的图，一张让车靠近边缘，一张让车居中。车身都要完整入镜，像素尺寸保持不变。固定置信度和检测框重叠率阈值，让基线模型和 PieFPN 分别检测这两张图。"
-      ],
-      "criterion": [
-        "Count cars detected in only one of the two crops. If PieFPN improves overall accuracy but leaves this share unchanged, I’d still want evidence that it makes detections more stable as the crop moves.",
-        "统计只在一张图里被检出的车占多少。假如 PieFPN 的总体精度提高了，这个比例却没降，我就会继续追问它究竟能否减轻裁图位置对检测结果的影响。"
-      ]
-    },
     "source": "https://link.springer.com/article/10.1007/s00521-024-09917-2"
   },
   "point-guided": {
@@ -113,20 +99,6 @@
       "At inference, distance still has to be estimated from the image. If another car hides most of the vehicle, more than one combination of size and distance may fit the visible outline.",
       "单张照片里的距离仍需估计。车身大半被前车挡住时，多种尺寸和距离的组合都可能符合画面中露出的轮廓。"
     ],
-    "experiment": {
-      "question": [
-        "Does the point cloud have to match the car?",
-        "点云配错了车，训练还有效吗？"
-      ],
-      "method": [
-        "I’d train three detectors with the same images, labels and training schedule. The first sees images alone. The second gets matching point clouds. For the third, swap point clouds between vehicles of the same class at similar distances. Test all three on images alone.",
-        "我会固定图像、标注和训练步数，训练三个检测器。第一组只用图像，第二组给每辆车配上自己的点云，第三组在车型相同、距离相近的车之间互换点云。测试时三组都只看照片。"
-      ],
-      "criterion": [
-        "Compare 3D detection precision within each distance range. If the swapped pairs retain the full gain over the image baseline, that gain alone cannot tell us whether matching each individual car matters.",
-        "按距离分组比较三维检测精度。若互换点云后，相对纯图像模型的增益仍然一样大，就还不能把这份增益归因于图像和点云逐车配对。"
-      ]
-    },
     "source": "https://pubmed.ncbi.nlm.nih.gov/34460409/"
   },
   "geometry-contrast": {
@@ -178,20 +150,6 @@
       "The 5% figure refers to the share of labels used for fine-tuning. Estimates of total data needs must also account for the unlabeled scans used in pretraining.",
       "5% 指微调时使用的标注比例。估算数据需求时，还要计入预训练使用的未标注点云。"
     ],
-    "experiment": {
-      "question": [
-        "How much depends on which 5% we label?",
-        "换一批 5% 的标注，差距还在吗？"
-      ],
-      "method": [
-        "I’d draw several subsets, each covering 5% of the labeled nuScenes training samples. On each subset I’d fine-tune the same GCC-3D checkpoint and train a randomly initialized counterpart with the same schedule. Keep the validation set fixed.",
-        "我会从 nuScenes 训练集抽取几批样本，每批占有标注样本的 5%。每批都做一组对照，一次从同一个 GCC-3D 预训练权重开始，一次随机初始化。训练步数和验证集保持一致。"
-      ],
-      "criterion": [
-        "For each pair, subtract the baseline mAP from the pretrained model’s mAP. If the sign changes across subsets, I’d report the individual gaps alongside the mean before recommending this setup for a small labeling budget.",
-        "每组都用预训练模型的 mAP 减去随机初始化模型的 mAP。如果差值时正时负，我会把各组差值和均值放在一起，先看结果对样本选择有多敏感，再决定是否推荐这种低标注预算的训练方案。"
-      ]
-    },
     "source": "https://openaccess.thecvf.com/content/ICCV2021/papers/Liang_Exploring_Geometry-Aware_Contrast_and_Clustering_Harmonization_for_Self-Supervised_3D_Object_ICCV_2021_paper.pdf"
   }
 }

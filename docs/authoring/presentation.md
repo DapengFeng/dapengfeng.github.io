@@ -14,7 +14,7 @@ Start from the reader's intended gain: understanding an idea or noticing a speci
 | Notebook / 知识库 | In the gallery, use a distinct illustration and a concrete question for each essay. Keep filtering, sorting and reading time available in list view.<br>图文模式下，每篇用独立题图和一个具体问题引入。列表模式保留筛选、排序和阅读时长。 |
 | Series / 专题 | Understand the learning goal, prerequisites and order, including what each part contributes.<br>了解学习目标、所需基础、阅读顺序与每一期的作用。 |
 | Technical article / 技术文章 | Follow a phenomenon through its mechanism and a checkable example; keep each explanation near its figure, equation or code.<br>从现象理解机制与可检验的例子，让解释靠近对应图示、公式或代码。 |
-| Research paper / 论文 | Let readers inspect a mechanism and distinguish the published evidence from a [proposed experiment](../development/local-workflow.md). Include a control and a result that would change the interpretation.<br>引导读者看懂机制，明确区分论文已有证据和作者的实验设想。交代对照条件，以及什么结果会改变原有判断。 |
+| Research paper / 论文 | Link the mechanism to the [reported results and their sources](../development/local-workflow.md). State what the evidence supports and where the conclusions stop.<br>用图解说明方法，对照[论文结果和原始出处](../development/local-workflow.md)，写清证据能支持什么结论，以及结论适用的条件。 |
 | Travel essay / 游记 | Follow an account of places, people and moments through prose and photographs.<br>通过文字与照片进入叙述，留意其中的地方、人物与片刻。 |
 | About / 关于 | Understand who writes, why and how. Explain the author's purpose, approach, use of sources and ways to discuss the work.<br>理解谁在写、为什么写、怎样展开思考。说明写作目的、方法、来源与交流方式。 |
 

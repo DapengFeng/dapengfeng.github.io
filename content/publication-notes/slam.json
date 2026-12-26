@@ -48,20 +48,6 @@
       "Some indoor runs have reference positions only at the start and finish. A small endpoint error can hide a large detour in the middle.",
       "部分室内路线只记录了起点和终点的参考位置。即使终点误差很小，途中也可能出现过明显偏移。"
     ],
-    "experiment": {
-      "question": [
-        "Can a good finish hide a bad route?",
-        "终点对了，途中偏了多少？"
-      ],
-      "method": [
-        "I’d pick an outdoor S3E run with a full reference trajectory. Align each estimate at the start, then rank the methods twice, first by final position error and then by root mean square position error over the same timestamps.",
-        "我会选一条参考轨迹完整的 S3E 室外路线，在起点对齐各方法的估计轨迹。先按终点位置误差排名，再取各方法共有的时间戳，按全程位置误差的均方根重新排名。"
-      ],
-      "criterion": [
-        "If the rankings disagree, plot the error over time. A method that recovers near the finish could look best if we scored it only at the two endpoints.",
-        "如果名次变了，我会把误差随时间的变化画出来。途中偏离路线、临近终点才纠正的方法，只看起终点时也可能排第一。"
-      ]
-    },
     "source": "https://arxiv.org/pdf/2210.13723"
   },
   "colrio": {
@@ -113,20 +99,6 @@
       "A single distance leaves the bearing unknown. On the Rotation sequence, the reported error was 0.26 m both with and without ranging.",
       "单次测距无法确定另一辆车的方位。在 Rotation 序列上，是否使用测距数据对结果没有影响，两次误差均为 0.26 米。"
     ],
-    "experiment": {
-      "question": [
-        "When does a range reading help most?",
-        "车间距离在哪一段最有用？"
-      ],
-      "method": [
-        "I’d find two equal stretches of time in a single recording, one where the relative bearing of the vehicles hardly changes and one where it changes rapidly. Freeze odometry and loop closures. Starting from the full run each time, remove the same number of range readings from just one stretch.",
-        "我会在同一条记录中选两段时长相同的片段。一段两车的相对方位几乎不变，另一段相对方位变化很快。固定里程计和闭环约束，以完整数据为基准做两次回放，每次只从其中一段删掉同样多的测距记录。"
-      ],
-      "criterion": [
-        "Measure how much each removal increases relative position error against the reference tracks. If the two increases are similar, I’d look beyond the change in bearing to explain the benefit of ranging.",
-        "用参考轨迹计算两车相对位置的误差，看两次删减各让误差增加了多少。如果增幅接近，我会继续找其他原因，解释测距在哪些情况下更有用。"
-      ]
-    },
     "source": "https://arxiv.org/html/2402.11790v1"
   },
   "relead": {
@@ -178,20 +150,6 @@
       "On the same playground run, the LiDAR–inertial front end alone achieved 0.12 m. The benefit of adding a camera depends on the reliability of its measurements.",
       "同一段操场数据上，仅用激光与惯性测量的前端误差为 0.12 米。视觉信息能带来多少收益，取决于观测质量。"
     ],
-    "experiment": {
-      "question": [
-        "Does fusion still help when a camera goes wrong?",
-        "相机出错时，融合还能帮上忙吗？"
-      ],
-      "method": [
-        "I’d replay the same Playground_2 segment with the original visual poses and again with a fixed offset added to a short stretch of those poses. Keep LiDAR and inertial data unchanged. Compare robust fusion, ordinary fusion and the LiDAR–inertial front end alone.",
-        "我会把同一段 Playground_2 数据回放两遍，一遍保留原始视觉位姿，一遍只给其中一小段视觉位置加上固定偏移。激光和惯性数据不动。比较稳健融合、普通融合和单独使用激光惯性前端三种结果。"
-      ],
-      "criterion": [
-        "Plot translation error before, during and after the offset. If robust fusion beats ordinary fusion yet trails the front end, it has reduced the damage from the bad poses. I’d still need evidence of a net gain from adding vision.",
-        "分别画出偏移前、偏移期间和恢复后的平移误差。如果稳健融合比普通融合准，却仍落后于单独的前端，只能说它减轻了异常位姿的影响。这还不足以说明加入视觉能让定位更准。"
-      ]
-    },
     "source": "https://arxiv.org/html/2402.18934v1"
   },
   "scl-slam": {
@@ -243,20 +201,6 @@
       "Two different intersections can share the same height pattern. A similar descriptor provides a candidate location, and a mistaken loop can distort the whole map.",
       "两个不同路口也可能有相似的高度分布。检索得到的地点仍需核实，一次误闭环就可能扭曲整幅地图。"
     ],
-    "experiment": {
-      "question": [
-        "What happens at two look-alike junctions?",
-        "两个路口长得像，系统会认错吗？"
-      ],
-      "method": [
-        "I’d record a route that passes two similar junctions, then returns to the first. Mark both visits to the first junction and the pass through the second on a reference map. Log which frames Scan Context retrieves and which matches become loop closures.",
-        "我会录一条经过两个相似路口、再绕回第一个路口的路线。在参考地图上标出这三次经过的位置，分别记录 Scan Context 检索到哪些历史帧，以及哪些匹配最终加进了位姿图。"
-      ],
-      "criterion": [
-        "Check whether the true revisit is accepted and the other junction rejected. If a false match enters the graph, compare the estimated distance between the two junctions with and without that link against the map distance.",
-        "看真正的重访有没有被接受，另一个路口有没有被排除。如果误匹配进入了位姿图，我会分别保留和删除这条连接，再用地图上的实际间距查验两次估计。"
-      ]
-    },
     "source": "https://doi.org/10.1109/ICUS55513.2022.9987005"
   }
 }
