@@ -16,10 +16,10 @@
     "Lion",
     "Momentum"
   ],
-  "description": "从逐坐标的位移上限推导符号步，追踪 Lion 的一份动量怎样决定两次不同的加权，再用二次函数检验这一步何时会越过谷底。",
-  "descriptionEn": "Derive the sign step from a bound on each coordinate, trace the two uses of one momentum buffer, and calculate when a step sends the loss uphill.",
-  "cardDescription": "Lion 用动量决定方向，用学习率决定每个活跃坐标走多远。一个二次函数揭示了这样做的收益与代价。",
-  "cardDescriptionEn": "A bound on each coordinate gives Lion its sign direction. One momentum buffer carries information across batches, while curvature determines whether a finite step actually lowers the loss.",
+  "description": "每个坐标最多能走 0.1 时，沿下降方向走满这一步，对线性近似最有利。把曲率加回来，损失却可能上升。用这一反例看清 Lion 的符号更新、动量和步长各管什么。",
+  "descriptionEn": "With a limit of 0.1 per coordinate, a linear model favors taking the full step downhill. Restore curvature and the loss can rise. This counterexample separates the roles of sign, momentum and step size in Lion.",
+  "cardDescription": "两个坐标都朝下坡走了 0.1，损失却从 0.505 升到 0.81。Lion 这一步错在哪里？",
+  "cardDescriptionEn": "Both coordinates move 0.1 in the downhill direction, yet the loss rises from 0.505 to 0.81. Where does Lion overshoot?",
   "series": {
     "id": "optimizer-methods",
     "title": "优化器的数学原理",
@@ -32,8 +32,8 @@
 <body>
 <div class="lesson">
 <p class="parallel-text">
-  <span lang="en" data-lang="en">Suppose the two slopes at your current point are 1 and 100. Should the second coordinate move a hundred times farther? If each coordinate can move by at most 0.1, the largest decrease predicted by a linear model uses the full 0.1 on both. Lion makes this decision using a smoothed gradient. We can test it by restoring the curvature that the linear model leaves out.</span>
-  <span lang="zh-CN" data-lang="zh">假设当前位置沿两个坐标的斜率分别为 1 和 100，第二个坐标就该多走一百倍吗？如果每个坐标最多只能移动 0.1，要让局部线性模型的预测值降得最多，两个坐标都应走满 0.1。Lion 用平滑后的梯度判断方向。要知道这一步在真实损失上是否划算，还得把线性模型略去的曲率算回来。</span>
+  <span lang="en" data-lang="en">Give a linear model two slopes, 1 and 100, and allow each coordinate to move by at most 0.1. A move of −0.1 along the first axis cuts the predicted loss by 0.1. The same move along the second cuts it by 10. The two limits are independent, so we can take both gains. Lion uses this logic with smoothed slopes. The catch is that a slope can change sign before the step ends.</span>
+  <span lang="zh-CN" data-lang="zh">设两个坐标方向的斜率分别为 1 和 100，每个坐标最多移动 0.1。按线性模型计算，第一个坐标减去 0.1，损失就少 0.1。第二个坐标也减去 0.1，损失能少 10。两边的限额各算各的，这两份收益都可以拿到。Lion 用平滑后的斜率来作这个判断。麻烦在于，一步还没走完，斜率就可能变号了。</span>
 </p>
 
 <h2 class="parallel-text" id="box-step">

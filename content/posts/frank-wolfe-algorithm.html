@@ -7,10 +7,10 @@
 {
   "title": "Frank–Wolfe 条件梯度法",
   "titleEn": "Frank–Wolfe Algorithm",
-  "description": "Frank–Wolfe 在凸可行域上求解线性化子问题，再以凸组合更新迭代点，从而无需投影即可保持可行性。对可微凸目标，Frank–Wolfe 间隙给出剩余目标误差的上界。",
-  "descriptionEn": "Frank–Wolfe minimizes a linear approximation over a convex feasible set, then updates the iterate by a convex combination, preserving feasibility without projection. For a differentiable convex objective, the Frank–Wolfe gap bounds the remaining objective error.",
-  "cardDescription": "先在线性近似上找到方向，再用凸组合前进一步，Frank–Wolfe 因而能在不做投影的情况下保持可行。",
-  "cardDescriptionEn": "Frank–Wolfe chooses a direction from a linear approximation, then stays feasible with a convex-combination step instead of a projection.",
+  "description": "目标点落在三角形外，最小损失仍大于零。跟着 Frank–Wolfe 走完第一步，看看怎样在凸可行域内选方向、定步长，再用间隙估计可微凸目标最多还能下降多少。",
+  "descriptionEn": "The target lies outside a triangle. Follow the first Frank–Wolfe step, see why the minimum loss stays positive and use the gap to bound how much further a differentiable convex objective can fall.",
+  "cardDescription": "损失降到 0.04 附近就不大动了。算法卡住了，还是约束只允许走到这里？算一算 Frank–Wolfe 间隙。",
+  "cardDescriptionEn": "The loss settles near 0.04. Is the optimizer stuck, or is that the best the constraints allow? Compute the Frank–Wolfe gap.",
   "date": "2019-01-04",
   "dateKind": "published",
   "category": "math",
@@ -24,8 +24,8 @@
 </script>
 </head><body>
 <div class="lesson">
-<span id="topic-1" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">Stay inside the fence</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">每一步都留在围栏里</span></h2>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Imagine walking toward a target while staying inside a triangular field. A gradient step points downhill but may cross the fence. Frank–Wolfe instead asks which allowed corner looks best under the current local slope, then travels only part of the way toward it. The whole segment stays inside a convex field.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">想象你要走向一个目标，但必须留在三角形场地里。直接沿梯度下坡可能越过围栏。Frank–Wolfe 则先问：按当前位置的坡度，哪个允许到达的角点最有利？再沿着通往它的线段走一部分。凸场地里的这整条线段都不会越界。</span></p>
+<span id="topic-1" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">What if the target is out of reach?</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">到不了目标点，怎样判断该停了？</span></h2>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Draw the triangle with vertices (0,0), (1,0) and (0,1). Mark a target at (0.8,0.6). Its coordinates add to 1.4, while every point in the triangle has a sum of at most 1. Even the best feasible point will miss the target. We want to know how much we could still reduce the loss by moving to another point inside the triangle.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">画一个顶点为 (0,0)、(1,0)、(0,1) 的三角形，把目标点标在 (0.8,0.6)。它的两个坐标相加是 1.4，三角形里任一点的坐标和却至多为 1。即使走到最优点，离目标也还有一段距离。要判断该不该停，得换个问法。移到三角形里别的位置，损失最多还能降多少？</span></p>
 <p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">We consider a differentiable convex objective on a nonempty compact convex set. Compactness ensures that the linear subproblem attains a solution. Smoothness with bounded curvature supports the usual convergence guarantees; “convex” alone is not the entire set of assumptions.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">这里考虑非空紧凸集上的可微凸目标函数。紧性保证线性子问题能取得解；具有有界曲率的光滑性则支撑常见收敛保证。只说“凸”并不足以交代全部前提。</span></p>
 <div class="shared-equation" data-math="\min_{x\in C} f(x),\qquad s_t\in\operatorname*{arg\,min}_{s\in C}\langle\nabla f(x_t),s\rangle"></div>
 <h2 class="parallel-text" id="fw-lab-title"><span class="parallel-en" data-lang="en" lang="en">Watch one step at a time</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">一步一步看它怎么走</span></h2>

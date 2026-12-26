@@ -58,9 +58,15 @@ The `finance` category groups financial-statement reading, market mechanisms, qu
 
 `finance` 归集财报阅读、市场机制、量化研究与投资经济性。按读者的主要问题归类，使用代码不意味着金融文章应归为系统文章。首页在原有 PyTorch、数学与旅行路径之外，增加了指向 `reading-financial-statements` 的固定财报阅读入口。
 
-`draft: true` hides a draft. `archiveOnly: true` includes an article in the archive and search, but excludes it from the homepage, notebook and category listings. A numeric `featured` is a secondary ordering key for articles with the same publication date. See [recommendation behavior](#recommendation-behavior--推荐的实际行为) below for the current reading entry points. Choose `spike`, `rust`, `gpu`, `matrix`, `math`, `wave`, `benchmark`, or `vision` for `art` to generate local SVG illustrations.
+`draft: true` hides a draft. `archiveOnly: true` includes an article in the archive and search, but excludes it from the homepage, notebook and category listings. A numeric `featured` is a secondary ordering key for articles with the same publication date. See [recommendation behavior](#recommendation-behavior--推荐的实际行为) below for the current reading entry points. Choose `spike`, `rust`, `gpu`, `matrix`, `math`, `wave`, `benchmark`, or `vision` for `art` for the fallback SVG on cards.
 
-`draft: true` 隐藏草稿。`archiveOnly: true` 让文章进入归档与搜索，不进入首页、知识库和分类列表。数字形式的 `featured` 是同一发布日期文章的次级排序依据。现有阅读入口的取文逻辑见下方[推荐规则](#recommendation-behavior--推荐的实际行为)。`art` 可选 `spike`、`rust`、`gpu`、`matrix`、`math`、`wave`、`benchmark` 或 `vision`，用于生成本地 SVG 配图。
+`draft: true` 隐藏草稿。`archiveOnly: true` 让文章进入归档与搜索，不进入首页、知识库和分类列表。数字形式的 `featured` 是同一发布日期文章的次级排序依据。现有阅读入口的取文逻辑见下方[推荐规则](#recommendation-behavior--推荐的实际行为)。`art` 可选 `spike`、`rust`、`gpu`、`matrix`、`math`、`wave`、`benchmark` 或 `vision`，用于生成备用的 SVG 卡片插图。
+
+### Article covers / 文章题图
+
+The [artwork map](../development/illustrations.md) takes precedence over an article’s `cover`. To make the cover a reading shortcut, add an entry for the slug in [reading-links.json](../../content/reading-links.json). Use an existing shared heading ID for `anchor`, without a hash. In `en` and `zh`, name the exercise, comparison or scene the reader will reach. Confirm the target is visible in both languages and update it when moving the section.
+
+文章优先使用[题图映射](../development/illustrations.md)里的插图，其次使用文章的 `cover`。要让读者点图直达例子，在 [reading-links.json](../../content/reading-links.json) 中按文章标识添加条目。`anchor` 填中英文共用的标题 ID，省略井号。`en` 和 `zh` 写清读者将看到的练习、比较或场景。调整章节时同步核对目标在两种语言下都能显示。
 
 ## Learning series / 学习专题
 
@@ -120,7 +126,7 @@ These lists are generated at build time. They do not vary by visitor or require 
 | Homepage “Selected work” / 首页“代表作” | Three hand-picked works in illustration order. Each links to the whole work and to an experiment by its stable section ID. Check the artwork and both links together when replacing a work.<br>按插图顺序人工选定三件作品。每件作品链接到全文和实验所在的小节，更换时一起核对插图、全文链接与小节锚点。 | `works` in `content/editorial.json`, `selectedWork()` in `scripts/profile.mjs` |
 | Projects and data / 项目与数据 | Curated paper IDs reuse repository and project URLs from the publication record. The benchmark also links to downloadable data and code.<br>按论文 ID 关联原始仓库和项目主页，工程实测另附数据与源码下载。 | `scripts/profile.mjs`, `content/publications.json` |
 | Homepage “Recent notes” / 首页“最近更新” | Up to four visible articles ordered by publication `date`. An `updated` value does not move an article to the front.<br>按发布 `date` 排序，取最多四篇；`updated` 不改变排序。 | `scripts/content.mjs`, `home()` in `scripts/templates.mjs` |
-| Article “Continue exploring” / 文末“继续探索” | Curated directed links first, then relevant automatic matches, up to three distinct articles.<br>人工指定的有向联系优先，再用自动相关结果补充，最多三篇且不重复。 | `content/editorial.json` → `related`; [related-reading rules / 相关阅读规则](#related-reading--相关阅读) |
+| Article “Read next” / 文末“接着读” | Curated directed links first, then relevant automatic matches, up to three distinct articles.<br>人工指定的有向联系优先，再用自动相关结果补充，最多三篇且不重复。 | `content/editorial.json` → `related`; [related-reading rules / 相关阅读规则](#related-reading--相关阅读) |
 | Daily-math further reading / 每日数学延伸阅读 | Optional explicit links for that topic, preserved on its dated page.<br>按知识点填写可选的明确链接，日期页面保留对应关系。 | `content/daily-math/topics.json` → `related`; [daily mathematics / 每日数学](daily-mathematics.md) |
 
 ### Related reading / 相关阅读

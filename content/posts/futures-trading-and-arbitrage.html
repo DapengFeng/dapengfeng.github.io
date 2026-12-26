@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Futures and arbitrage: margin, cash flows and spreads",
   "title": "期货交易与套利：从保证金到价差模型",
-  "descriptionEn": "Follow a hedged inventory trade from entry to delivery, then derive calendar, processing and statistical spread models with explicit costs, contract quantities and funding limits.",
-  "description": "从一笔买现货、卖期货的交易出发，讲清保证金与每日结算，再推导跨期、产业链和统计套利模型，核对成本、合约数量与资金约束。",
-  "cardDescriptionEn": "A profitable delivery can still require cash along the way. Connect futures settlement rules with spread pricing, execution costs and the funding needed to hold a trade.",
-  "cardDescription": "到期能赚钱，中途仍可能缺现金；沿着保证金、每日结算与价差模型，理解期货套利的收益来源和成立条件。",
+  "descriptionEn": "Follow a lot of inventory and its futures hedge from the first margin deposit to delivery. The same cash ledger helps test calendar spreads, processing spreads and statistical hedges for costs and funding gaps.",
+  "description": "跟着一批库存和对应的期货空头，从缴纳保证金一直算到交割。再用同一套收支记录，检验跨期、产业链和统计套利中容易漏算的成本与资金缺口。",
+  "cardDescriptionEn": "A hypothetical hedge earns CNY 300 at delivery but needs a CNY 540 margin top-up along the way. Trace both amounts through the accounts.",
+  "cardDescription": "到期净赚 300 元，中途却要补 540 元。把现货和期货两本账合起来，就知道这两笔钱各去了哪里。",
   "date": "2026-11-06",
   "category": "finance",
   "tags": [
@@ -132,8 +132,8 @@
 @media(prefers-reduced-motion:reduce){.fut-article *{scroll-behavior:auto!important}}
 </style>
 </head><body><div class="fut-article">
-<p class="parallel-text "><span lang="en" data-lang="en">A trade can have a positive payoff at delivery and still run out of cash before delivery. Suppose a firm buys inventory and sells the matching futures: the price difference yields CNY 600 at delivery, and the assumed complete costs are CNY 300. Why might its futures account later need another CNY 540?</span><span lang="zh-CN" data-lang="zh">一笔到期能赚钱的交易，也可能在到期前缺钱。假设一家企业买入一批现货，同时卖出数量匹配的期货：按到期交割计算，价差收入为600元，假设全部成本为300元。为什么它的期货账户后来还可能需要补入540元？</span></p>
-<p class="parallel-text fut-note"><span lang="en" data-lang="en">The answer connects contract rules, daily settlement and arbitrage pricing. Follow the cash before judging the model. This article covers exchange-traded futures in mainland China; all numerical examples are constructed, with rules checked on 6 November 2026. They are neither current quotes nor a historical strategy backtest.</span><span lang="zh-CN" data-lang="zh">答案藏在合约规则、每日结算与套利定价的连接处。理解模型之前，先追踪现金。本文以中国内地交易所期货为范围，规则核对日期为2026年11月6日。所有数值例子均为构造算例，不是实时行情，也不是历史策略回测。</span></p>
+<p class="parallel-text "><span lang="en" data-lang="en">A firm buys inventory and sells the matching futures. In our example the spread is worth CNY 600 at delivery and all costs come to CNY 300. Then the futures price rises. The firm must transfer CNY 540 into its futures account. Has the trade just gone from a CNY 300 gain to a CNY 240 loss?</span><span lang="zh-CN" data-lang="zh">一家企业买入现货，同时卖出数量匹配的期货。按算例的交割条件，毛价差能带来 600 元，扣除全部成本 300 元，净赚 300 元。谁知期货价格先涨了，企业得往期货账户里补 540 元。原本赚 300 元的买卖，这就变成亏 240 元了吗？</span></p>
+<p class="parallel-text fut-note"><span lang="en" data-lang="en">Before subtracting anything, mark the account the money leaves and the account it enters. A transfer from the firm’s reserve to its futures account stays within the firm. A settlement loss reduces its equity in that account. The examples below use hypothetical prices and cash flows under mainland Chinese exchange rules checked on 6 November 2026. They provide no historical backtest or live quotes.</span><span lang="zh-CN" data-lang="zh">先别急着做减法。把每笔钱从哪里转出、又转到哪里逐项记下来。企业从备用金转到期货账户的钱还在自己手里，结算亏损却会减少账户权益。本文讨论中国内地交易所期货，规则核对日期为 2026 年 11 月 6 日。价格和资金变动均为构造算例，不代表实时行情或历史回测结果。</span></p>
 <h2 id="contract" class="parallel-text"><span lang="en" data-lang="en">Start with what one contract represents</span><span lang="zh-CN" data-lang="zh">先弄清一手合约代表什么</span></h2>
 <p class="parallel-text "><span lang="en" data-lang="en">A futures contract fixes the underlying, quantity, quotation unit, delivery month and settlement terms. A long position gains when its futures price rises; a short position gains when it falls. Opening creates a position; closing offsets an existing position. Selling to open and selling to close are different instructions.</span><span lang="zh-CN" data-lang="zh">期货合约规定标的、数量、报价单位、交割月份和结算条款。建立多头后，期货价格上涨带来盈利；建立空头后，价格下跌带来盈利。开仓建立持仓，平仓了结已有持仓。“卖出开仓”和“卖出平仓”是不同的指令。</span></p>
 <dl class="fut-ledger">

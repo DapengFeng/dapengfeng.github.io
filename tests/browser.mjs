@@ -54,6 +54,13 @@ try{
  const categoryUrls=category=>visiblePosts.filter(post=>category==='all'||post.category===category).map(post=>post.url).sort();
  await page.goto('http://localhost:4175/blog/?category=physics');
  assert.deepEqual(await visibleLibraryUrls(),categoryUrls('physics'),'category deep link shows every physics article and no unrelated articles');
+ await page.locator('[data-view="list"]').click();
+ assert.equal(await page.locator('[data-library]').getAttribute('data-layout'),'list');
+ await page.reload();
+ assert.equal(await page.locator('[data-view="list"]').getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await visibleLibraryUrls(),categoryUrls('physics'));
+ await page.locator('[data-view="gallery"]').click();
+ assert.equal(await page.locator('[data-view="gallery"]').getAttribute('aria-pressed'),'true');
  const categories=await page.locator('[data-category-filter]').evaluateAll(buttons=>buttons.map(button=>button.dataset.categoryFilter));
  for(const category of categories){
   await page.locator(`[data-category-filter="${category}"]`).click();

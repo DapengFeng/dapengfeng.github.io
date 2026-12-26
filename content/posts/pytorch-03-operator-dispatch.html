@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Operator registration and dispatch: how PyTorch selects a kernel</title><script type="application/json" id="article-metadata">{
   "titleEn": "Operator registration and dispatch: how PyTorch selects a kernel",
   "title": "算子注册与调度：PyTorch 如何选择内核",
-  "descriptionEn": "PyTorch separates operator schemas from implementations. The dispatcher combines tensor dispatch keys with thread-local state, selects an operator-specific table entry, and lets wrappers redispatch to lower layers. Autograd dispatch and gradient recording are separate decisions.",
-  "description": "PyTorch 将算子接口与实现分开注册。调度器合并张量的调度键与线程局部状态，从算子专属的调度表中选择入口；包装层再通过 redispatch 进入下层实现。进入 Autograd 调度层与记录反向图是两个不同的判断。",
-  "cardDescription": "相同算子可以对应多种内核；调度器结合张量属性与线程状态，决定本次调用进入哪个实现。",
-  "cardDescriptionEn": "One operator can have many kernels. Tensor properties and thread-local state determine which implementation receives a call.",
+  "descriptionEn": "The same torch.mm(a, b) can run on a CPU or a GPU. How do tensor properties and thread state select a table entry, and who does the multiplication if an Autograd wrapper gets there first?",
+  "description": "同一句 torch.mm(a, b) 在 CPU 和 GPU 上会走不同的实现。调度表怎样按张量属性和线程状态选择入口？先遇到 Autograd 包装层时，又是谁接手乘法？",
+  "cardDescription": "跟踪 torch.mm 的两次查表，看看 Autograd 包装层怎样把乘法交给设备内核。",
+  "cardDescriptionEn": "Follow torch.mm through two dispatch decisions to see how the Autograd wrapper hands a matrix multiplication to the device backend.",
   "date": "2026-09-24",
   "category": "systems",
   "tags": [
@@ -45,7 +45,7 @@
 @media(max-width:650px){.dk-lab[data-mode=inference] .dk-card[data-dk-stage="3"]{grid-column:1;grid-row:auto}.dk-registration{grid-template-columns:1fr}.dk-graph{grid-template-columns:1fr;gap:28px}.dk-card:nth-child(n){grid-column:1;grid-row:auto}.dk-card:nth-child(-n+3)::after{content:'↓';left:calc(50% - 10px);right:auto;top:auto;bottom:-29px}.dk-card{padding:12px}}
 </style></head><body><div class="lesson dispatcher-lesson">
 <h2 class="parallel-text" id="one-call"><span data-lang="en" lang="en">One call, several implementations</span><span data-lang="zh" lang="zh-CN">一次调用，多种实现</span></h2>
-<p class="parallel-text"><span data-lang="en" lang="en">The previous installment explained how a tensor locates its elements. Now consider <code>torch.mm(a, b)</code>: the operands carry a device and a dispatch key set, yet the Python call does not name a CPU or CUDA function. The missing connection is an <strong>operator-specific dispatch table</strong>. Registration fills its entries; each invocation selects an entry using its arguments and execution context.</span><span data-lang="zh" lang="zh-CN">上一期解释了张量怎样定位元素。现在看 <code>torch.mm(a, b)</code>：输入携带设备信息和调度键集合，但 Python 调用没有指定 CPU 或 CUDA 函数。把两者接起来的是<strong>每个算子各自的调度表</strong>。注册负责填充表项，每次调用再根据参数与执行上下文选择入口。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">Search for the implementation of <code>torch.mm(a, b)</code> and you will find several plausible answers. A useful place to start is the <strong>dispatch table for mm</strong>. Registration gives each entry a job. The input tensors and the state of the calling thread determine which entry gets the first turn.</span><span data-lang="zh" lang="zh-CN">在源码里找 <code>torch.mm(a, b)</code> 的实现，会找到好几个看起来都对的答案。我通常先看 <strong>mm 自己的调度表</strong>。注册时，每个入口都有了分工。调用时，输入张量和当前线程的状态共同决定先进入哪一个。</span></p>
 <pre tabindex="0"><code class="language-python" id="dispatch-intro">import torch
 
 a = torch.tensor([[1., 2.]], requires_grad=True)
@@ -53,7 +53,7 @@ b = torch.tensor([[3.], [4.]])
 y = torch.mm(a, b)
 print(y.item(), type(y.grad_fn).__name__)
 # 11.0 MmBackward0</code></pre>
-<p class="parallel-text"><span data-lang="en" lang="en">Here the numerical computation returns 11, while a separate wrapper records how that value depends on <code>a</code>. A dispatcher entry called a “kernel” can be such a wrapper; it does not necessarily multiply any numbers. Backward computation happens later, when requested.</span><span data-lang="zh" lang="zh-CN">这里数值计算得到 11，另一层包装代码记录结果对 <code>a</code> 的依赖。调度表中称为“kernel”的入口也可能是这种包装层，它未必执行乘加运算。真正的反向计算发生在随后请求 backward 时。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">The two fields on the last line come from different places. The backend computes <code>1 × 3 + 2 × 4 = 11</code>. The Autograd wrapper records how to differentiate the result with respect to <code>a</code>, leaving <code>MmBackward0</code> on <code>y</code>. A dispatcher “kernel” can be that wrapper. Stop at the first kernel in a trace and you may still be a dispatch away from the arithmetic.</span><span data-lang="zh" lang="zh-CN">最后一行的两项输出来自不同的地方。后端算出 <code>1 × 3 + 2 × 4 = 11</code>。Autograd 包装层记录结果对 <code>a</code> 的求导规则，给 <code>y</code> 关联了 <code>MmBackward0</code>。调度表里的“内核”也可以是这层包装代码。跟到第一个内核就停下，离实际的乘加运算可能还差一次调度。</span></p>
 <p class="parallel-text"><span data-lang="en" lang="en">Source baseline: <strong>PyTorch 2.10.0</strong>, commit <code>449b17684101</code>, as in parts 1 and 2. The examples use ordinary dense, real-valued tensors in eager mode, without autocast, tensor subclasses, or transforms. CPU outputs below were verified with <code>2.10.0+cpu</code>; the CUDA route is a source-based illustration, not a GPU measurement.</span><span data-lang="zh" lang="zh-CN">源码基线：<strong>PyTorch 2.10.0</strong>，提交 <code>449b17684101</code>，与前两期一致。示例限定为 eager 模式下的普通稠密实数张量，不启用 autocast、张量子类或变换。下文 CPU 输出已在 <code>2.10.0+cpu</code> 中验证；CUDA 路径依据源码绘制，不代表 GPU 实测。</span></p>
 <h2 class="parallel-text" id="registration"><span data-lang="en" lang="en">Schema, registration, implementation</span><span data-lang="zh" lang="zh-CN">接口定义、注册与实现</span></h2>
 <div class="dk-registration"><div><span data-lang="en" lang="en"><b>1 · Schema</b><code>aten::mm</code>Names arguments and return types.</span><span data-lang="zh" lang="zh-CN"><b>1 · 接口定义</b><code>aten::mm</code>规定参数与返回值的类型。</span></div><div><span data-lang="en" lang="en"><b>2 · Registration</b><code>CPU → implementation</code>Associates a dispatch key with an entry.</span><span data-lang="zh" lang="zh-CN"><b>2 · 注册</b><code>CPU → implementation</code>把调度键与实现入口关联。</span></div><div><span data-lang="en" lang="en"><b>3 · Implementation</b><code>mm_out_cpu</code>Runs checks and performs the numerical computation.</span><span data-lang="zh" lang="zh-CN"><b>3 · 实现</b><code>mm_out_cpu</code>执行相关检查与数值计算。</span></div></div>

@@ -7,10 +7,10 @@
 {
   "title": "快速矩阵向量乘法",
   "titleEn": "Fast Matrix–Vector Products",
-  "description": "基 2 FFT 将 DFT 递归分解为偶数位置与奇数位置样本的变换，再通过蝶形运算复用子问题的结果。它计算的仍是同一个离散傅里叶变换，运算量却从 O(n²) 降为 O(n log n)。",
-  "descriptionEn": "Radix-2 FFT recursively splits a DFT into transforms over even- and odd-indexed samples. Butterfly operations reuse these results, reducing arithmetic from O(n²) to O(n log n) while computing the same discrete Fourier transform.",
-  "cardDescription": "FFT 把同一个傅里叶变换拆成更小的子问题，复用计算结果，将运算量从平方级降至 n log n。",
-  "cardDescriptionEn": "FFT reuses smaller Fourier transforms to compute the same result with n log n work instead of quadratic work.",
+  "description": "八个采样点记录一周期正弦波，DFT 幅度谱上为什么有两个峰？先推断峰的位置，再按奇偶下标拆分求和，用直接 DFT 和逆变换核对基 2 FFT 的结果。",
+  "descriptionEn": "An eight-point sine wave leaves two peaks in the DFT. Predict their positions, split the samples into even and odd indices and check a radix-2 FFT against direct summation and an inverse transform.",
+  "cardDescription": "只采了一种正弦波，频谱却在第 1 和第 7 个频点各出现一座峰。另一座从哪儿来？",
+  "cardDescriptionEn": "One real sine wave, two peaks at bins 1 and 7. Trace the pair through an eight-point Fourier transform.",
   "date": "2019-01-12",
   "dateKind": "published",
   "category": "math",
@@ -24,8 +24,8 @@
 </script>
 </head><body>
 <div class="lesson">
-<span id="topic-1" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">A frequency is a question you ask the signal</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">频率，是向信号提出的一个问题</span></h2>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Suppose eight sensors record a repeating motion. The DFT asks how strongly those eight numbers match each of eight rotating patterns. Every output is a weighted sum of the same input samples. FFT is a way to reuse those sums; it computes the same transform, not an approximation with fewer frequencies.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">假设八个采样点记录了一段周期运动。DFT 会询问：这八个数分别与八种旋转模式有多匹配？每个输出都是同一组输入的加权和。FFT 通过复用这些求和来加速，计算的仍然是同一个变换，不是少看几个频率的近似。</span></p>
+<span id="topic-1" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">Why does one sine wave produce two peaks?</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">一种正弦波，为什么有两个峰？</span></h2>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Take eight equally spaced samples of a sine wave over one period, leaving out the repeated endpoint. The DFT compares them with eight complex rotations. From one sample to the next, moving forward seven eighths of a turn lands you where moving backward one eighth would. That makes bins 1 and 7 a pair. We can predict the pair before writing a single line of FFT code.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">在正弦波的一个周期内等间隔采八个点，末尾与起点重合的那个点不再采。DFT 让这八个数分别与八种复平面上的旋转相乘再求和。从一个采样点到下一个，往前转八分之七圈，恰好和往回转八分之一圈落在同一处。第 7 个频点因此对应第 1 个频点的反向旋转。还没写 FFT 程序，就能预料这两个峰会成对出现。</span></p>
 <div class="shared-equation" data-math="X_k=\sum_{j=0}^{n-1}x_j e^{-2\pi\mathrm{i}jk/n},\qquad k=0,\ldots,n-1"></div>
 <p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Here i is the imaginary unit, the forward transform uses a negative exponent, and there is no 1/n factor. The inverse uses the opposite sign and divides by n. Fix these conventions before comparing implementations: a sign or normalization mismatch can look like an algorithm bug.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">这里 i 是虚数单位，正向变换采用负指数，不带 1/n 因子。逆变换采用相反符号并除以 n。比较两个实现前，要先对齐这些约定，否则符号或归一化差异会被误判成算法错误。</span></p>
 <h2 class="parallel-text" id="fft-lab-title"><span class="parallel-en" data-lang="en" lang="en">Change the signal, watch the spectrum</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">换一种信号，看频谱如何变化</span></h2>

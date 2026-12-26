@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Autograd nodes and the backward engine: how gradients meet</title><script type="application/json" id="article-metadata">{
   "titleEn": "Autograd nodes and the backward engine: how gradients meet",
   "title": "Autograd 节点与反向引擎：梯度如何汇合",
-  "descriptionEn": "Backward nodes apply vector–Jacobian products. The autograd engine accumulates incoming contributions in input buffers and schedules a node when its dependencies are satisfied. AccumulateGrad then writes or adds the resulting gradient to a leaf tensor’s .grad.",
-  "description": "反向节点计算向量–雅可比积。Autograd 引擎用输入缓冲区汇总梯度贡献，在依赖满足后调度节点；AccumulateGrad 随后将结果写入或累加到叶子张量的 .grad。",
-  "cardDescription": "同一个变量沿多条路径影响结果时，反向传播先汇总各路梯度，再向它的上游继续计算。",
-  "cardDescriptionEn": "When several paths depend on one value, backward execution adds their gradient contributions before continuing through the graph.",
+  "descriptionEn": "Two branches contribute gradients to a shared node in one backward pass. Leaf gradients can also add up across training iterations if left uncleared. The engine’s input buffers and a tensor’s .grad explain why the two sums have different lifetimes.",
+  "description": "同一次反向传播里，两条分支把梯度汇到共享节点。不清空叶子张量的梯度，再做一轮前向和反向传播，新梯度还会加到旧值上。要解释两种累加，得分清引擎的输入缓冲区和张量的 .grad。",
+  "cardDescription": "一次反向传播中的分支汇合，与多次反向传播后的梯度累积，分别发生在哪里？",
+  "cardDescriptionEn": "Two branches meet during one backward pass, and leaf gradients can accumulate across passes. Where does each sum take place?",
   "date": "2026-09-26",
   "category": "systems",
   "tags": [
@@ -37,7 +37,7 @@
 @media(max-width:600px){.ag-flow{grid-template-columns:1fr}.ag-status{gap:6px}.ag-status>div{padding:8px 6px}.ag-status b{font-size:18px}.ag-graph{column-gap:16px}.ag-caption{min-height:0}}
 </style></head><body><div class="lesson autograd-lesson">
 <h2 class="parallel-text" id="shared-branch"><span data-lang="en" lang="en">A shared value receives two gradient contributions</span><span data-lang="zh" lang="zh-CN">同一个中间值，收到两路梯度</span></h2>
-<p class="parallel-text"><span data-lang="en" lang="en">Part 3 followed a forward call through the Autograd wrapper. Now run backward through a graph with a shared intermediate. If <code>u = x*x</code> feeds both <code>2*u</code> and <code>3*u</code>, computing its derivative after only one branch would lose a contribution. The engine must gather both before applying the derivative of the square.</span><span data-lang="zh" lang="zh-CN">第三期跟踪了前向调用经过 Autograd 包装层的过程。现在看带共享中间值的反向图：<code>u = x*x</code> 同时供给 <code>2*u</code> 和 <code>3*u</code>。如果只收到一路贡献就对平方求导，会漏掉另一路。引擎需要先汇合两路梯度，再应用平方的导数。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">At <code>x = 2</code>, the program below prints 20 twice. One 20 is the loss. The other is its derivative. Try predicting the two numbers for <code>x = 3</code> before running it again. The loss grows to 45, while the derivative grows to 30. To see how the engine gets the second number, follow the two branches back to their shared input <code>u</code>.</span><span data-lang="zh" lang="zh-CN">下面这段程序在 <code>x = 2</code> 时会打印两次 20，一个是损失，另一个是损失对 <code>x</code> 的导数。把 <code>x</code> 换成 3，先别运行，试着猜猜两个数各是多少。损失会变成 45，导数却只增至 30。想知道引擎怎么算出后一个数，可以沿着两条分支，往回追到它们共用的 <code>u</code>。</span></p>
 <pre tabindex="0"><code class="language-python" id="autograd-intro">import torch
 
 x = torch.tensor(2., requires_grad=True)

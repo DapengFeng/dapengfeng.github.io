@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Smart Money Concepts: liquidity, price formation and returns",
   "title": "Smart Money Concepts：流动性、价格形成与交易收益",
-  "descriptionEn": "Interpret SMC through financial economics: the price of immediacy, information and inventory effects, large-order execution, and the difference between a profitable trade and risk-adjusted return.",
-  "description": "从金融学理解 SMC：立即成交的代价、信息与库存怎样影响价格、大单为什么拆分，以及交易利润与风险调整收益之间的区别。",
-  "cardDescriptionEn": "Liquidity supply and information can produce similar price patterns. Learn how to interpret SMC through price formation, execution costs and the sources of trading returns.",
-  "cardDescription": "同一种价格形态可能来自不同的交易动机；沿着流动性、价格形成与收益归因，理解 SMC 的金融含义。",
+  "descriptionEn": "An urgent buyer and a better-informed buyer can leave similar traces on a chart. Use the order book, execution costs and risk exposures to test what a Smart Money Concepts pattern can tell us.",
+  "description": "急着成交的人和先得到消息的人，可能在图上留下相似的痕迹。把 SMC 形态放回订单簿，再核对成交成本与风险暴露，看看哪些推断站得住。",
+  "cardDescriptionEn": "When a price breaks a previous high, can we tell who bought or why? Start with the orders available at each price.",
+  "cardDescription": "价格冲过前高，能看出谁在买、为什么买吗？先看看各档卖价上有多少挂单。",
   "date": "2026-10-27",
   "category": "finance",
   "tags": [
@@ -58,8 +58,8 @@
 </style></head>
 <body><div class="lesson smc-article">
 <h2 id="price-and-value" class="parallel-text"><span lang="en" data-lang="en">The same price rise can have different causes</span><span lang="zh-CN" data-lang="zh">同样一次上涨，可能有不同的金融含义</span></h2>
-<p class="parallel-text"><span lang="en" data-lang="en">An asset trades at 100 and quickly rises to 104. One explanation is better news about its future cash flows. Another is a buyer demanding more immediate execution than the available sell orders can supply near 100. In the first case, investors may revise their valuation; in the second, part of the price pressure may ease after that demand subsides. The initial upward candle does not tell us which explanation dominates.</span><span lang="zh-CN" data-lang="zh">一种资产从 100 快速涨到 104。可能是未来现金流的消息变好了，也可能只是有人急于买入，而 100 附近愿意卖出的数量不够。前一种情况会改变投资者的估值，后一种情况下，价格则可能在买入压力消退后回落。最初那根上涨的 K 线，并没有告诉我们哪一种原因占主导。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>Smart Money Concepts (SMC)</strong> organizes chart reading around swing structure, liquidity sweeps, fair value gaps and order blocks. Its financial question is whether these observable patterns contain useful information about subsequent prices and execution conditions. The label “smart money” does not establish who traded or whether they possessed superior information.</span><span lang="zh-CN" data-lang="zh"><strong>Smart Money Concepts（SMC，常译“聪明钱概念”）</strong>围绕波段结构、流动性扫取、公允价值缺口和订单块来读图。从金融学角度看，核心问题是：这些可见形态，是否提供了关于未来价格和成交条件的有用信息。“聪明钱”这个名字，本身不能证明是谁在交易，更不能证明对方掌握了信息优势。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Cover the right half of the chart. The last candle you can see rises from 100 to 104. Did investors raise their estimates of future cash flows? Or did a buyer in a hurry use up the offers near 100? Both stories fit. Only the second gives us a specific reason to look for a reversal when the buying pressure eases.</span><span lang="zh-CN" data-lang="zh">用手遮住图的右半边。你能看见的最后一根 K 线从 100 涨到 104。是投资者调高了对未来现金流的预期，还是有人急着买，把 100 附近的卖单都吃完了？两种解释都说得通。如果是后者，就有理由留意买盘消退后价格会不会回落。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Smart Money Concepts (SMC)</strong> gives names to patterns such as liquidity sweeps, fair value gaps and order blocks. For each one, write down what you can identify before uncovering the rest of the chart. Then ask how the subsequent price and the cost of getting filled differ from comparable trades. The identity of the trader and any information advantage remain separate questions.</span><span lang="zh-CN" data-lang="zh"><strong>Smart Money Concepts（SMC，常译“聪明钱概念”）</strong>用流动性扫取、公允价值缺口和订单块等术语描述价格形态。对每一种形态，先趁右半边还遮着，写下此刻能辨认的特征。再移开手，看后续价格和实际成交成本与相似情形有什么差别。至于谁在交易、是否掌握信息优势，仍得另找证据。</span></p>
 <p class="parallel-text"><span lang="en" data-lang="en">We will examine three linked questions: <strong>who pays for immediacy, how trades change prices, and what remains of a trading return after costs and risk exposure.</strong> Market microstructure supplies the mechanisms; the SMC patterns supply hypotheses to investigate. The calculations and charts below are constructed examples, not evidence of a profitable historical strategy.</span><span lang="zh-CN" data-lang="zh">本文沿着三个相连的问题展开：<strong>谁为立即成交付费，交易怎样改变价格，以及收益扣除成本、考虑风险暴露后还剩下什么。</strong>市场微观结构理论帮助解释机制，SMC 图形则提供待检验的线索。文中的计算和图形均为构造算例，没有把它们当作历史策略盈利的证据。</span></p>
 
 <h2 id="orders-and-price" class="parallel-text"><span lang="en" data-lang="en">Liquidity is the price of immediacy</span><span lang="zh-CN" data-lang="zh">流动性：立即成交需要付出什么代价</span></h2>

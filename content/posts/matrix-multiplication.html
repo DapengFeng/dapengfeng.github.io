@@ -7,10 +7,10 @@
 {
   "title": "矩阵乘法：结构与效率",
   "titleEn": "Matrix Multiplication",
-  "description": "矩阵乘法的循环顺序决定访存步长与数据复用机会。连续访问有利于利用缓存行，分块则反复使用缓存中的子矩阵，在算术量不变的情况下减少数据搬运。",
-  "descriptionEn": "Loop order determines memory strides and opportunities for data reuse. Contiguous accesses use cache lines efficiently, while blocking reuses submatrices in cache to reduce data movement without changing the arithmetic work.",
-  "cardDescription": "乘加次数相同，访存顺序仍会改变速度：连续访问利用缓存行，分块让已载入的数据多用几次。",
-  "cardDescriptionEn": "The same multiply-adds can run differently: contiguous access uses cache lines, while blocking reuses data already loaded into cache.",
+  "description": "在 8 × 8 矩阵中横读一行、竖读一列，数一数各自涉及多少个缓存行。再用同一套正确性检查和计时方法，比较两种循环顺序与分块矩阵乘法的 C++ 实现。",
+  "descriptionEn": "Walk across a row of an 8 × 8 matrix, then down a column. Count the cache lines touched and compare two loop orders with a blocked C++ kernel using the same correctness checks and timing protocol.",
+  "cardDescription": "同样读八个数，可以只碰到一个缓存行，也可以跨过八个。要判断哪种循环更快，还得测什么？",
+  "cardDescriptionEn": "Eight reads can touch one cache line or eight. What would you measure before calling one matrix multiplication loop faster?",
   "date": "2019-01-07",
   "dateKind": "published",
   "category": "systems",
@@ -26,7 +26,7 @@
 </head><body>
 <div class="lesson">
 <span id="topic-1" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">The arithmetic is only half the story</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">算得一样多，为什么速度不同？</span></h2>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Two loops can compute the same matrix product with the same number of multiply-adds and still take different amounts of time. In one order, adjacent operations read adjacent elements; in another, they jump across rows. Blocking changes how long loaded values can be reused. Follow those addresses first, then use measurements to test whether the change helps.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">两组循环计算同一个矩阵乘积，乘加次数相同，耗时却可能不同。一种顺序让相邻操作读取相邻元素，另一种顺序却跨着整行跳跃；分块则改变已载入数据能够复用多久。先追踪这些地址，再用测量检验改变是否带来收益。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Read the first element of an 8 × 8 matrix B stored in row-major order. If the next read is at offset 1, you are moving across a row. If it is at offset 8, you are moving down a column. Swapping two loops in matrix multiplication makes exactly this change. We can predict the sequence of addresses on paper. How much time that saves, if any, is a separate measurement.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">从按行存放的 8 × 8 矩阵 B 的第一个元素读起。下一个读的是偏移 1 处的数，就沿行向右走了一格。读的是偏移 8 处的数，就沿列向下走了一格。矩阵乘法里，交换两层循环就能改变这一步。地址序列在纸上就能算清，耗时究竟能省多少，得留给计时器回答。</span></p>
 <p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">This note follows one operation: update C by AB. A has m rows and k columns, B has k rows and n columns, and C has m rows and n columns. We use row-major C++ arrays throughout; the final section explains how the conclusion changes for column-major storage.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">本文围绕一个操作：把 AB 加到 C 上。A 是 m 行 k 列，B 是 k 行 n 列，C 是 m 行 n 列。C++ 示例统一采用行优先数组，后面会说明列优先存储会怎样改变结论。</span></p>
 <div class="shared-equation" data-math="\begin{aligned} C &amp;\leftarrow C+AB \\[4pt] C_{ij} &amp;\leftarrow C_{ij}+\sum_{t=0}^{k-1}A_{it}B_{tj} \end{aligned}"></div>
 <span id="topic-2" class="lesson-anchor" aria-hidden="true"></span><span id="section-2" class="lesson-anchor" aria-hidden="true"></span><h2 class="parallel-text" id="blas"><span class="parallel-en" data-lang="en" lang="en">BLAS levels: opportunities to reuse data</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">BLAS 层级：数据复用的机会</span></h2>

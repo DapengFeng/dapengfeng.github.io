@@ -7,10 +7,10 @@
   <script type="application/json" id="article-metadata">{
   "titleEn": "Gradient descent and momentum in a narrow valley",
   "title": "梯度下降与动量：为什么陡的方向限制了平的方向？",
-  "descriptionEn": "A two-dimensional quadratic lets us derive the stability interval for gradient descent, see how momentum changes the roots of the error recurrence, and calculate the residual variance introduced by noisy gradients.",
-  "description": "从一个二维二次函数推导梯度下降的稳定区间，追踪重球法与 Nesterov 加速怎样改变误差递推，再算出随机梯度带来的残余波动。",
-  "cardDescriptionEn": "A step size that works across a steep valley makes slow progress along its floor. The roots of a two-step recurrence explain what momentum changes.",
-  "cardDescription": "在窄谷里，最陡方向决定步长上限。写出每个方向的误差递推，就能看出动量怎样改变收敛速度。",
+  "descriptionEn": "With one learning rate, the steep sides of a valley limit progress along its floor. An error recurrence lets us calculate when momentum accelerates convergence, when it overshoots and how much noise remains.",
+  "description": "梯度下降只用一个学习率，谷底两侧的陡坡就会限制沿谷底前进的速度。把每一步剩下的误差写成递推式，可以算出动量何时加速、何时过冲，以及梯度噪声留下的波动。",
+  "cardDescriptionEn": "Raise the learning rate from 0.01 to 0.03. The first step gains just 0.02 horizontally, but the vertical coordinate lands at −2 instead of zero.",
+  "cardDescription": "学习率取 0.01，第一步纵坐标正好归零。调到 0.03，横向只多走了 0.02，纵坐标却冲到了 −2。",
   "tags": [
     "Optimization",
     "Gradient descent",
@@ -31,7 +31,7 @@
 </head>
 <body>
 <main class="lesson">
-<p class="parallel-text"><span lang="en" data-lang="en">Start one unit from the minimum along each axis. A learning rate of 0.01 takes the steep coordinate straight to zero while the shallow coordinate moves only one hundredth of a unit. Raising the rate to 0.03 barely helps the shallow coordinate and doubles the error in the steep one. Both outcomes follow from the same multiplication.</span><span lang="zh-CN" data-lang="zh">从离最低点横、纵各一个单位的位置出发。学习率取 0.01，陡峭方向一步就到了零，平缓方向却只走了百分之一个单位。把学习率调到 0.03，平缓方向也只多走了一点，陡峭方向的误差反而翻倍。两种结果都可以由一道乘法算出来。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">On a narrow quadratic valley, start at (1, 1) and aim for the origin. One step with a learning rate of 0.01 takes us to (0.99, 0). It is tempting to raise the rate because the first coordinate barely moved. Try 0.03 from the same start. We land at (0.97, −2). We gained a little ground along one axis and crossed the minimum on the other. <strong>What will the second step do to that −2?</strong></span><span lang="zh-CN" data-lang="zh">在一条狭窄的谷地里，从 (1, 1) 出发，最低点在原点。学习率取 0.01，第一步落在 (0.99, 0)。横坐标几乎没动，很容易让人想把学习率调大。从头再来一次，这回取 0.03，落点变成了 (0.97, −2)。横向只多走了一点，纵向已经冲到了对面的坡上。<strong>再走一步，这个 −2 会变成多少？</strong></span></p>
 <h2 id="curvature" class="parallel-text"><span lang="en" data-lang="en">One learning rate, two curvatures</span><span lang="zh-CN" data-lang="zh">一个学习率，两种曲率</span></h2>
 <div class="shared-equation" data-math="f(x,y)=\tfrac12(x^2+100y^2),\qquad \nabla f(x,y)=(x,100y)^\top"></div>
 <p class="parallel-text"><span lang="en" data-lang="en">The Hessian, the matrix of second derivatives, is diagonal with eigenvalues 1 and 100. Its eigenvalues measure how quickly the slope changes in the two principal directions. For this bowl the smallest and largest curvatures are <span data-display="inline" data-math="\mu=1"></span> and <span data-display="inline" data-math="L=100"></span>, so the condition number <span data-display="inline" data-math="\kappa=L/\mu"></span> is 100. The minimizer is the origin.</span><span lang="zh-CN" data-lang="zh">二阶偏导数组成的矩阵叫作 Hessian 矩阵。本例中它是对角矩阵，两个特征值 1 和 100 表示沿两条主轴移动时，斜率变化的快慢。最小曲率为 <span data-display="inline" data-math="\mu=1"></span>，最大曲率为 <span data-display="inline" data-math="L=100"></span>，最大曲率与最小曲率之比 <span data-display="inline" data-math="\kappa=L/\mu"></span> 称为条件数。函数在原点取得最小值。</span></p>

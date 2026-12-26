@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Roadster engineering 06: thermal limits and repeatable performance",
   "title": "Roadster 技术拆解 06：热管理与重复性能",
-  "descriptionEn": "A 1 MW, 3 s duty cycle exposes the limits of repeatable output. Calculate temperature rise, compare thermal capacity with cooling, and size the recovery interval for gas replenishment.",
-  "description": "在 1 MW、3 秒的重复输出工况下，计算何时超温、增加热容或散热是否有效，以及喷气后的补气时间如何限制重复周期。",
-  "cardDescriptionEn": "In this example, doubling thermal capacity keeps the temperature within the limit for ten pulses, but the steady-state temperature exceeds the limit. Heat rejection and gas replenishment determine the useful upgrades.",
-  "cardDescription": "本算例中，热容翻倍后，十次输出期间温度均未超限，稳态仍超温；按热收支与补气时间确定改进优先级。",
+  "descriptionEn": "Doubling thermal capacity keeps the tenth pulse below 45°C in the example. Keep running at the same interval and the peak approaches 56.3°C. Sustained operation depends on how much heat leaves between pulses and how quickly the gas supply recovers.",
+  "description": "算例中，热容翻倍后，第十次输出的峰温仍低于 45°C。按同样的周期持续运行，峰温却会逼近 56.3°C。要判断下一次能否按时起步，还得核对散热速度和补气时间。",
+  "cardDescriptionEn": "A drivetrain can pass a ten-pulse test and still overheat in continuous service. Compare the heat generated each cycle with the cooling available.",
+  "cardDescription": "连续十次输出都没超温，继续运行却会过热。每个周期产生的热量，间歇里散得完吗？",
   "date": "2026-10-25",
   "category": "physics",
   "tags": [
@@ -41,11 +41,11 @@
 @media(max-width:1023px){.rt-article .rt-table,.rt-table tbody{display:block}.rt-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.rt-table tr{display:block;padding:22px 0;border-top:1px solid var(--rt-line)}.rt-article .rt-table :is(th[scope="row"],td){display:block;width:auto;min-width:0;border:0;padding:0}.rt-table th[scope="row"]{font-size:18px;color:#e8eddf;margin-bottom:14px}.rt-table td+td{margin-top:16px}.rt-table .rt-cell-label{display:block;margin-bottom:5px;color:var(--rt-blue);font-weight:500}}
 @media(max-width:650px){.rt-article .rt-section{margin-top:42px!important}.rt-article .rt-result{padding-left:16px}}
 </style></head><body><div class="lesson rd-article rt-article" id="roadster-repeatability">
-<h2 class="parallel-text rt-section" id="repeatable-duty"><span lang="en" data-lang="en">Duty cycle and calculated results</span><span lang="zh-CN" data-lang="zh">工况与主要结论</span></h2>
+<h2 class="parallel-text rt-section" id="repeatable-duty"><span lang="en" data-lang="en">What changes between the first pulse and the tenth?</span><span lang="zh-CN" data-lang="zh">第一次和第十次，差在什么地方？</span></h2>
 
-<p class="parallel-text"><span lang="en" data-lang="en">This installment evaluates a repeated-output requirement: a 1 MW electrical input at the drivetrain DC port for 3 s, repeated ten times at start-to-start intervals of 20 s or 60 s. Initial and ambient temperatures are 25°C; the selected temperature limit is 45°C. The analysis checks when that limit is exceeded, whether extra thermal capacity or cooling resolves it, and how long gas replenishment takes if thrust assistance is used.</span><span lang="zh-CN" data-lang="zh">本期评估一项重复输出要求：电驱直流端口输入 1 MW，每次持续 3 秒，分别按 20 秒和 60 秒的起点间隔重复十次。初始温度和环境温度均为 25°C，温度上限取 45°C。计算回答三个问题：何时超温，增加热容或散热能否满足要求，以及使用喷气辅助后需要多久补气。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Set the drivetrain’s DC input to 1 MW for 3 s, then turn it off for 17 s. Repeat ten times. Run the calculation again with 57 s of rest. Both schedules deliver the same electrical energy in ten pulses. The difference is the heat still in the drivetrain when the next pulse begins. Start both runs at an ambient temperature of 25°C and set a limit of 45°C.</span><span lang="zh-CN" data-lang="zh">给电驱直流端输入 1 MW 功率，持续 3 秒，停 17 秒。这样做十次。再算一组，每次停 57 秒，其余条件不变。两组在十次脉冲中输入的电能完全相同，差别在于下一次通电时，电驱里还留着多少热量。两组都从环境温度 25°C 起步，温度上限设为 45°C。</span></p>
 
-<p class="parallel-text rt-result"><span lang="en" data-lang="en"><strong>Calculated results:</strong> at 20 s intervals, the baseline exceeds 45°C on pulse 6; at 60 s, it remains below the limit. Doubling thermal capacity meets the temperature requirement for ten pulses at 20 s intervals but fails the steady-state requirement. In the separate gas case, refill takes about 348 s at 20 kW after gas conditioning.</span><span lang="zh-CN" data-lang="zh"><strong>计算结果：</strong>基准方案按 20 秒周期运行，第 6 次超过 45°C；改为 60 秒周期则不超限。热容翻倍后，按 20 秒周期输出十次均未超温，但稳态温度仍超限。独立储气算例中，完成气体调温后，20 kW 补气还需约 348 秒。</span></p>
+<p class="parallel-text rt-result"><span lang="en" data-lang="en">At 20 s between starts, the baseline model first crosses the limit on pulse <strong>six</strong>. At 60 s it stays below the limit. A separate gas-assisted case introduces a slower step. Even after the gas returns to the specified temperature, refilling the tank takes about 348 s at 20 kW.</span><span lang="zh-CN" data-lang="zh">从一次通电开始算到下一次，间隔 20 秒时，基准方案在<strong>第六次</strong>首次超温。间隔 60 秒时，峰温始终低于上限。另一个算例加入了喷气辅助，恢复过程又多了一步。即使气体已经回到规定温度，用 20 kW 的功率补气也还要约 348 秒。</span></p>
 
 <p class="parallel-text"><span lang="en" data-lang="en">The parameters are illustrative design inputs, not Roadster specifications. <a data-citation href="https://www.tesla.com/roadster?redirect=no">Tesla’s product page</a> does not provide the thermal parameters, compressor map or repeated-output test protocol needed to calculate these limits for the actual car. <a href="/blog/roadster-05-force-allocation.html">Part 5</a> addressed force allocation; this installment addresses the conditions required before the next output cycle.</span><span lang="zh-CN" data-lang="zh">这些参数用于设计分析，不是 Roadster 规格。<a data-citation href="https://www.tesla.com/roadster?redirect=no">Tesla 产品页面</a>未提供计算实车边界所需的热参数、压缩机性能曲线与重复输出测试协议。<a href="/blog/roadster-05-force-allocation.html">第五期</a>讨论输出时的受力分配，本期讨论下一次输出前必须恢复的条件。</span></p>
 

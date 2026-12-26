@@ -16,10 +16,10 @@
     "Sophia",
     "Curvature"
   ],
-  "description": "从有边界的二次近似推导 Sophia 的逐坐标截断，分别追踪 Sophia-H 与 Sophia-G 分母的来源，再核算一次曲率估计的代价。",
-  "descriptionEn": "A bounded quadratic model explains Sophia’s clipped update. Derive the rule, compare its two curvature estimators and translate step counts into elapsed time.",
-  "cardDescription": "同样的斜率，在平缓方向和陡峭方向应走多远？Sophia 估计各坐标的曲率，并给每次位移设一个上限。",
-  "cardDescriptionEn": "Two identical slopes can conceal very different curvature. Sophia estimates a diagonal preconditioner periodically, then caps the displacement implied by each coordinate’s estimate.",
+  "description": "同样的斜率，离谷底的距离却相差百倍。Sophia 借助曲率缩短容易过冲的那一步。把估计曲率的用时也算进去，至少要省下多少步才划算？",
+  "descriptionEn": "Two coordinates have the same slope, yet one is a hundred times closer to the minimum. Sophia uses curvature to shorten a step. How many updates must it save to pay for estimating that curvature?",
+  "cardDescription": "当斜率相同而曲率不同，Sophia 可以缩短其中一步。若处处都碰到步长上限，这笔额外计算还值吗？",
+  "cardDescriptionEn": "Sophia can give equal slopes different step sizes. If nearly every coordinate hits the cap, is the cost of estimating curvature still worthwhile?",
   "series": {
     "id": "optimizer-methods",
     "title": "优化器的数学原理",
@@ -32,8 +32,8 @@
 <body>
 <div class="lesson">
 <p class="parallel-text">
-  <span lang="en" data-lang="en">At (1, 0.01) on our test function both gradient entries equal 1. Yet the distance to the minimum along x is a hundred times the distance along y. If we had access to how fast each slope changes, we could recover both distances. Sophia, proposed by Liu and colleagues in 2023, periodically estimates that information and limits the size of the resulting step. <a href="/blog/optimizers-03-lion.html">The previous sign-step example</a>.</span>
-  <span lang="zh-CN" data-lang="zh">在本专题的二次函数上，点 (1, 0.01) 的两个梯度分量都等于 1。但沿 x 方向到极小点的距离，是沿 y 方向的一百倍。如果知道各坐标的斜率变化有多快，就能在这个例子中算出这两个距离。Liu 等人在 2023 年提出的 Sophia 定期估计曲率，再给算出的步长设定上限。<a href="/blog/optimizers-03-lion.html">回看上一期的符号步算例</a>。</span>
+  <span lang="en" data-lang="en">In <a href="/blog/optimizers-03-lion.html">the sign-step example</a>, the point (1, 0.01) had a gradient of (1, 1). Decreasing both coordinates by 0.1 left us at (0.9, −0.09). The second coordinate ended up nine times farther from zero. What would have warned us? Its slope changes a hundred times as fast as the first. Sophia, proposed by Liu and colleagues in 2023, periodically estimates that rate of change and caps the resulting step.</span>
+  <span lang="zh-CN" data-lang="zh">在<a href="/blog/optimizers-03-lion.html">上一期的符号步算例</a>里，点 (1, 0.01) 处的梯度是 (1, 1)。两个坐标各减去 0.1，落点成了 (0.9, −0.09)。纵坐标到零的距离变成了原来的九倍。出发前有没有迹象可循？有，纵向的斜率变化得比横向快 100 倍。Liu 等人在 2023 年提出的 Sophia 定期估计这种变化率，再给算出的步长设定上限。</span>
 </p>
 
 <h2 class="parallel-text" id="bounded-quadratic">

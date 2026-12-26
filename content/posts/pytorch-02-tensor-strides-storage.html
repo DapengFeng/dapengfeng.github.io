@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Tensor, strides, and storage: why a transpose can be free",
   "title": "Tensor、步幅与存储：转置为什么可以不搬数据",
-  "descriptionEn": "For a dense strided tensor, strides and storage_offset map logical indices to storage locations. Transpose shares the original storage by swapping sizes and strides; making a noncontiguous result contiguous requires copying its data.",
-  "description": "对稠密步幅张量，strides 与 storage_offset 决定逻辑索引对应的存储位置。转置通过交换形状和步幅共享原存储；将非连续结果转为连续布局则需要复制数据。",
-  "cardDescription": "转置可以只改变索引到地址的映射，不搬动数据；把结果变为连续布局时，才可能需要复制。",
-  "cardDescriptionEn": "A transpose can change the index-to-address mapping without moving data; requesting a contiguous layout can require a copy.",
+  "descriptionEn": "A 3-by-4 tensor becomes a 4-by-3 tensor at the same storage address. Track the element 6 through a transpose, a slice and a contiguous copy to see which operations move data.",
+  "description": "一个 3 行 4 列的张量转置后变成 4 行 3 列，存储地址却没变。从元素 6 所在的位置算起，就能判断转置、切片和连续化各自改变了什么。",
+  "cardDescription": "同一个 6 在转置后换了行列，却没换地址。沿着步幅算一次偏移，就能找出复制发生在哪一步。",
+  "cardDescriptionEn": "The value 6 changes rows and columns after a transpose. Follow its storage offset to find the operation that actually moves the data.",
   "date": "2026-09-24",
   "category": "systems",
   "tags": [
@@ -44,7 +44,7 @@
 @media(prefers-reduced-motion:reduce){.tl-matrix button{transition:none}}
 </style></head><body><div class="lesson tensor-lesson">
 <h2 class="parallel-text" id="one-buffer"><span data-lang="en" lang="en">One buffer, two matrices</span><span data-lang="zh" lang="zh-CN">一块存储，两种矩阵</span></h2>
-<p class="parallel-text"><span data-lang="en" lang="en">In part 1, <code>torch.matmul(a, b)</code> passed through dispatch and reached a numerical kernel. Now inspect the operands. A tensor needs both values and a rule for locating those values. For an ordinary dense strided tensor, changing that rule can change its logical shape without moving its elements.</span><span data-lang="zh" lang="zh-CN">第一期中，<code>torch.matmul(a, b)</code> 经过调度进入数值内核。这一期先拆开它的输入：张量既需要数值，也需要定位这些数值的规则。对于普通的稠密步幅张量，改变寻址规则就可能改变逻辑形状，而不必搬动元素。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">I use two checks when a tensor changes shape. Do the tensors still share storage? And if I move one column to the right, how many slots do I advance in that storage? The first check detects sharing. The second tells me how the next kernel will walk the input if it reads across a row.</span><span data-lang="zh" lang="zh-CN">张量换了形状，我会查两件事。它们还共用一块存储吗？沿着一行往右读一列，实际要在存储中前进几格？第一问判断有没有共享存储，第二问关系到下一个内核按行读取时会访问哪些位置。</span></p>
 <pre tabindex="0"><code class="language-python" id="tensor-intro">import torch
 
 a = torch.arange(12, dtype=torch.float32).reshape(3, 4)
@@ -53,7 +53,7 @@ print(a.shape, a.stride())  # torch.Size([3, 4]) (4, 1)
 print(b.shape, b.stride())  # torch.Size([4, 3]) (1, 4)
 print(a.untyped_storage().data_ptr() == b.untyped_storage().data_ptr())
 # True</code></pre>
-<p class="parallel-text"><span data-lang="en" lang="en"><strong>The transpose changes the coordinate system, not the stored sequence.</strong> Reading <code>b[2, 1]</code> reaches the same element as <code>a[1, 2]</code>: value 6. The following experiment makes the logical coordinates and physical offsets visible at the same time.</span><span data-lang="zh" lang="zh-CN"><strong>转置改变的是坐标解释方式，存储中的数值顺序并没有变化。</strong>读取 <code>b[2, 1]</code> 与读取 <code>a[1, 2]</code> 会到达同一个元素：数值 6。下面的实验同时显示逻辑坐标与物理偏移。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">Start at offset zero. To reach <code>a[1, 2]</code>, advance four slots for the row and two for the columns. For <code>b[2, 1]</code>, advance two slots for the rows and four for the column. <strong>Both land at offset 6.</strong> The next element to the right is where the walks diverge.</span><span data-lang="zh" lang="zh-CN">从偏移量 0 出发，读 <code>a[1, 2]</code> 要先跨一行，走 4 格，再往右走 2 格。读 <code>b[2, 1]</code> 则要先跨两行，走 2 格，再往右走 4 格。<strong>两条路都走到了偏移量 6 的位置。</strong>从这里各往右读一列，地址就分开了。</span></p>
 <p class="parallel-text"><span data-lang="en" lang="en">Source baseline: <strong>PyTorch 2.10.0</strong>, commit <code>449b17684101</code>, matching part 1. Python examples were checked with <code>2.10.0+cpu</code>. Scope: eager execution, nonempty dense strided tensors with ordinary numeric dtypes. Sparse layouts, tensor subclasses and symbolic shapes have additional rules.</span><span data-lang="zh" lang="zh-CN">源码基线：<strong>PyTorch 2.10.0</strong>，提交 <code>449b17684101</code>，与第一期一致。Python 示例已在 <code>2.10.0+cpu</code> 中核验。本文讨论 eager 模式下、普通数值类型的非空稠密步幅张量；稀疏布局、张量子类和符号形状另有规则。</span></p>
 <h2 class="parallel-text" id="layout-lab"><span data-lang="en" lang="en">Follow an element to memory</span><span data-lang="zh" lang="zh-CN">跟着一个元素找到内存</span></h2>
 <p class="parallel-text"><span data-lang="en" lang="en">Choose a layout, then click a matrix entry. The highlighted storage slot and the address calculation refer to that exact entry. “Scan” walks through logical rows: watch whether addresses advance by one, jump, or repeat. It is an address-mapping model in JavaScript, not PyTorch running in the browser.</span><span data-lang="zh" lang="zh-CN">选择布局，再点击矩阵元素。高亮存储格与寻址计算会指向同一个元素。“扫描”按逻辑行依次访问：观察地址是连续递增、跳跃还是重复。这里运行的是 JavaScript 寻址模型，不是在浏览器里运行 PyTorch。</span></p>

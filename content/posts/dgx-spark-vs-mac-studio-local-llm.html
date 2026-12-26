@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "DGX Spark or Mac Studio Ultra: choosing a local LLM system",
   "title": "DGX Spark 还是 Mac Studio Ultra：本地大模型怎么选？",
-  "descriptionEn": "Choose a local LLM machine by working backward from the model, context and software stack. Compare DGX Spark with the current M5 Ultra Mac Studio, calculate memory and bandwidth limits, then deploy a local API with MLX or vLLM.",
-  "description": "从模型、上下文和软件栈倒推硬件。对比 DGX Spark 与当前 M5 Ultra Mac Studio，计算内存和带宽的约束，再用 MLX 或 vLLM 部署本地模型服务，给出个人推理、研发与团队服务的选型建议。",
-  "cardDescriptionEn": "Memory decides what fits; bandwidth and software decide how it runs. A practical guide to hardware choice, local serving and acceptance tests.",
-  "cardDescription": "内存决定能装什么，带宽与软件决定如何运行。从预算、部署到验收，给出能落地的本地大模型选型方法。",
+  "descriptionEn": "To size a local coding assistant for a 128 GB DGX Spark or an M5 Ultra Mac Studio, check operator support and budget memory for weights, context and concurrent users. Test time to first token separately from sustained generation.",
+  "description": "把同一个编程助手部署到 DGX Spark（128 GB）或 Mac Studio（M5 Ultra），先确认算子支持，再为权重、上下文和并发留足内存，最后分开验收首字等待与持续生成速度。",
+  "cardDescriptionEn": "A local model can fit in memory and still miss its latency target. Check operator support, context length and time to first token.",
+  "cardDescription": "本地模型能装下，为什么还可能用不起来？先查算子支持，再算长上下文占用，最后测首字等待。",
   "date": "2026-10-19",
   "category": "systems",
   "tags": [
@@ -52,13 +52,13 @@
 @media(max-width:650px){.ll-article .ll-choices,.ll-article .ll-flow{grid-template-columns:1fr}.ll-article .ll-section{margin-top:42px!important}.ll-article .ll-verdict{padding-left:16px}}
 </style></head><body><div class="lesson ll-article" id="local-llm">
 <h2 class="parallel-text ll-section" id="choose-the-job"><span lang="en" data-lang="en">Buy for the workload you actually have</span><span lang="zh-CN" data-lang="zh">先确定要完成的任务，再选机器</span></h2>
-<p class="parallel-text "><span lang="en" data-lang="en">You want a private coding assistant that can read a project, answer questions about documents and stay available on your desk. Both machines promise large unified memory. Yet the purchase can fail in two quite different ways: the model fits but answers too slowly, or the hardware is capable but the required software does not run on it.</span><span lang="zh-CN" data-lang="zh">你想要一个留在桌面的私人助手，能阅读项目、回答文档问题，并随时待命。两台机器都提供大容量统一内存，但买错设备可能有两种完全不同的结果：模型装得下，回答却太慢；硬件足够，工作所需的软件却跑不起来。</span></p>
+<p class="parallel-text "><span lang="en" data-lang="en">For a desktop coding assistant, my first acceptance test would be a question about a real project. Give the model the files it needs, time the wait for the first token, then time the rest of the answer. A short greeting exercises very little of the context budget. A long source file can expose a bottleneck before the first word appears.</span><span lang="zh-CN" data-lang="zh">验收桌面编程助手，我会从手头的项目里挑一个问题，把解答它所需的文件一起交给模型。先记下等第一个字用了多久，再看余下的回答生成得多快。只问一句“你好”，几乎用不上上下文预算。换成一份长源文件，瓶颈可能在第一个字出现之前就暴露了。</span></p>
 <div class="ll-choices"><section class="ll-choice">
 <h3 class="parallel-text" id="spark-choice"><span lang="en" data-lang="en">DGX Spark</span><span lang="zh-CN" data-lang="zh">DGX Spark</span></h3>
-<p class="parallel-text "><span lang="en" data-lang="en"><strong>Choose it for CUDA development.</strong> Linux, NVIDIA containers, custom GPU operators and a path toward NVIDIA server deployment are the reasons to pay for it. Treat 128 GB as a fixed memory envelope to validate.</span><span lang="zh-CN" data-lang="zh"><strong>以 CUDA 研发为主，优先考虑它。</strong> Linux、NVIDIA 容器、自定义 GPU 算子，以及向 NVIDIA 服务器迁移的工作流，是购买理由。128 GB 是需要验证的固定内存边界。</span></p>
+<p class="parallel-text "><span lang="en" data-lang="en"><strong>For CUDA development, start here.</strong> Check the Linux containers and custom GPU operators you intend to deploy on NVIDIA servers. Then make sure the full workload fits within the Spark’s fixed 128 GB.</span><span lang="zh-CN" data-lang="zh"><strong>做 CUDA 研发，先看这台。</strong>先核对将来要部署到 NVIDIA 服务器上的 Linux 容器和自定义 GPU 算子能否运行，再确认完整任务能装进 Spark 固定的 128 GB 内存。</span></p>
 </section><section class="ll-choice">
 <h3 class="parallel-text" id="mac-choice"><span lang="en" data-lang="en">Mac Studio Ultra</span><span lang="zh-CN" data-lang="zh">Mac Studio Ultra</span></h3>
-<p class="parallel-text "><span lang="en" data-lang="en"><strong>Choose it for personal inference and capacity.</strong> If MLX or Metal supports your model, high memory bandwidth and larger memory options make it the stronger starting point for a single-user desktop assistant. It also remains your everyday Mac.</span><span lang="zh-CN" data-lang="zh"><strong>以个人推理和内存容量为主，优先考虑它。</strong> 模型能在 MLX 或 Metal 上运行时，更高的内存带宽与更大的内存选项，使它更适合作为单用户桌面助手的起点，也能兼任日常电脑。</span></p>
+<p class="parallel-text "><span lang="en" data-lang="en"><strong>For a single user running large models, start here.</strong> If MLX or Metal supports the model, compare the available memory configurations and bandwidth. The same machine can serve as your everyday Mac.</span><span lang="zh-CN" data-lang="zh"><strong>一个人跑大模型，先看这台。</strong>确认 MLX 或 Metal 支持目标模型后，再按所需容量和内存带宽选配置。这台 Mac 也能兼作日常电脑。</span></p>
 </section></div>
 <p class="parallel-text ll-note"><span lang="en" data-lang="en">For a first 7B–14B model, try an existing computer before buying either. For a paid multi-user service, compare a dedicated GPU server as well. This is a hardware and deployment analysis, not a head-to-head benchmark: the specifications below are sourced, the budgets are calculated, and no token-rate or power measurement on either machine is claimed.</span><span lang="zh-CN" data-lang="zh">如果只是初次尝试 7B–14B 模型，先用已有电脑，两台都未必需要买。如果要做面向多人的付费服务，还应比较独立 GPU 服务器。本文属于硬件与部署分析：规格来自官方，预算来自计算，未声称在两台真机上完成速度或功耗对测。</span></p>
 <h2 class="parallel-text ll-section" id="hardware"><span lang="en" data-lang="en">Compare the current machines, not their launch headlines</span><span lang="zh-CN" data-lang="zh">先对齐代际、配置与报价</span></h2>

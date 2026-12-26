@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What is PyTorch? Inside torch.matmul</title><script type="application/json" id="article-metadata">{
   "titleEn": "What is PyTorch? Inside torch.matmul",
   "title": "PyTorch 到底是什么？跟踪一次 torch.matmul",
-  "descriptionEn": "For dense 2-D inputs in eager mode, torch.matmul calls mm and dispatches to a CPU or CUDA implementation. With gradient recording enabled and inputs requiring gradients, autograd records dependencies so the backward pass can apply the chain rule and accumulate leaf gradients.",
-  "description": "在即时执行模式下，稠密二维张量的 torch.matmul 调用 mm，并分派到 CPU 或 CUDA 实现。开启梯度记录且输入需要梯度时，autograd 记录依赖关系，供反向传播应用链式法则并累积叶子张量的梯度。",
-  "cardDescription": "一次矩阵乘法先选择设备上的实现；需要求导时，还会记录依赖关系，供反向传播使用。",
-  "cardDescriptionEn": "A matrix multiplication selects an implementation for its device and, when gradients are needed, records dependencies for the backward pass.",
+  "descriptionEn": "Multiplying two small matrices gives 58 in the top-left corner. Sum all four outputs and call backward(). Why does the first entry of the left matrix get a gradient of 15? Trace torch.matmul through the backend and the backward graph to check both numbers.",
+  "description": "两个矩阵相乘，左上角的 58 可以手算。把四个输出相加，再对左矩阵第一个元素求导，为什么会得到 15？沿着 torch.matmul 追到后端与反向图，两笔账就能对上。",
+  "cardDescription": "矩阵乘积的左上角是 58。对四个输出之和求导，输入第一个元素的梯度为什么是 15？",
+  "cardDescriptionEn": "The top-left entry of a matrix product is 58. Why does the first input get a gradient of 15 when we differentiate the sum?",
   "date": "2026-09-23",
   "category": "systems",
   "tags": [
@@ -141,9 +141,9 @@
 }
 </style></head><body><div class="lesson pytorch-lesson">
 <h2 class="parallel-text" id="the-question"><span data-lang="en" lang="en">One line, several jobs</span><span data-lang="zh" lang="zh-CN">一行代码，几种不同的工作</span></h2>
-<p class="parallel-text"><span data-lang="en" lang="en"><strong>PyTorch is a tensor-computing framework with automatic differentiation.</strong> When Python requests a matrix product, the framework must choose an implementation for the input tensors. If gradients are needed, it must also keep enough history to differentiate the result. Following one small multiplication makes these two responsibilities visible: computing a value and recording how it depends on its inputs.</span><span data-lang="zh" lang="zh-CN"><strong>PyTorch 是支持自动求导的张量计算框架。</strong>Python 请求一次矩阵乘法时，框架需要为输入张量选择具体实现；如果需要梯度，还要保留求导所需的历史。跟踪一次小矩阵乘法，就能分清这两项工作：算出数值，以及记录数值如何依赖输入。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en"><strong>PyTorch is a tensor framework with automatic differentiation.</strong> To see what that buys us, vary one entry in the left matrix of a product. It can affect every entry in one output row and none in the others. When we differentiate the sum of the entire product with respect to that input, only that row contributes.</span><span data-lang="zh" lang="zh-CN"><strong>PyTorch 是支持自动求导的张量计算框架。</strong>把两个矩阵相乘。改动左矩阵里的一个数，乘积中对应的那一行都可能跟着变，其他行则不受影响。把乘积里的所有元素相加，再对这个输入求导，只有这一行会对结果有贡献。</span></p>
 <pre tabindex="0"><code class="language-python" >y = torch.matmul(a, b)</code></pre>
-<p class="parallel-text"><span data-lang="en" lang="en">Read this line as a request: “multiply these two tensors, using their shapes, storage layouts, devices, and differentiation state.” The tensor values are only part of the request. The framework must interpret the operation, choose implementations, allocate an output, perform the calculation, and—when needed—attach gradient history.</span><span data-lang="zh" lang="zh-CN">可以把这一行理解为一张请求单：“根据这两个张量的形状、存储布局、设备和求导状态，完成乘法。”数值只是请求的一部分。框架还要解释运算、选择实现、分配输出、执行计算，并在需要时关联梯度历史。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">I follow this call twice. First I look for the code that writes the numbers into <code>y</code>. Then I look for the record that will let <code>backward()</code> work back from those numbers to <code>a</code> and <code>b</code>. In the example below, increasing the first entry of the left matrix by one adds 7 and 8 to the two entries in the first row of the product. Together they account for the gradient of 15.</span><span data-lang="zh" lang="zh-CN">这次调用，我会跟踪两遍。第一遍找出谁把乘积写进了 <code>y</code>。第二遍找出谁留下了记录，让 <code>backward()</code> 能从结果追溯到 <code>a</code> 和 <code>b</code>。以下面的矩阵为例，把左矩阵的第一个元素增加 1，乘积第一行的两个数就会分别增加 7 和 8。两项加起来，恰好是我们要核对的梯度 15。</span></p>
 <aside class="lesson-note">
 <p class="parallel-text"><span data-lang="en" lang="en">Source baseline: <strong>PyTorch v2.10.0</strong>, commit <code>449b17684101</code>. The main route uses ordinary dense, strided, two-dimensional float32 tensors, eager execution, no tensor subclass, no autocast, and no <code>out=</code>. The CPU examples below were run with <code>2.10.0+cpu</code>; the CUDA branch is a source-guided illustration, not a GPU measurement.</span><span data-lang="zh" lang="zh-CN">源码基线：<strong>PyTorch v2.10.0</strong>，提交 <code>449b17684101</code>。主线限定为普通稠密、strided、二维 float32 张量，采用 eager 执行，无张量子类、无 autocast、无 <code>out=</code>。下方 CPU 示例已在 <code>2.10.0+cpu</code> 运行；CUDA 分支依据源码示意，不是 GPU 实测。</span></p>
 </aside>

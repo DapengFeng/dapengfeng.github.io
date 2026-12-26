@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Roadster engineering 03: where should downforce act?",
   "title": "Roadster 技术拆解 03：下压力应该加在哪里？",
-  "descriptionEn": "Downforce has to reach the right contact patches. Follow four wheel loads through braking and cornering, then calculate how tyre load sensitivity and aerodynamic balance limit the force a car can use.",
-  "description": "下压力需要落到真正缺少余量的车轮上。从制动与转弯时的四轮载荷出发，计算轮胎载荷敏感性与下压力分配如何限制车辆能用上的力。",
-  "cardDescriptionEn": "The same downforce can produce different cornering limits. Four contact patches reveal why load transfer, front–rear balance and combined braking matter.",
-  "cardDescription": "同样的下压力，可以得到不同的转弯上限。把整车拆到四个接触区，才能看清载荷转移、前后分配与制动余量。",
+  "descriptionEn": "Moving downforce towards the front axle can raise the cornering limit while leaving one wheel barely loaded. Comparing peak acceleration with the lightest wheel’s normal load changes the choice of setup.",
+  "description": "把下压力往前移，过弯极限可能更高，内侧前轮却几乎卸空。把横向加速度和最轻车轮的法向载荷放在一起看，底盘调校的取舍就变了。",
+  "cardDescriptionEn": "Two setups reach almost the same lateral acceleration. In this model the lightest wheel carries 254 N in one case and 1,090 N in the other.",
+  "cardDescription": "过弯能力几乎相同的两套方案，最轻的车轮在算例中分别承受 254 N 和 1,090 N。",
   "date": "2026-10-19",
   "category": "physics",
   "tags": [
@@ -54,9 +54,9 @@
 @media(max-width:650px){.rc-article .rc-section{margin-top:42px!important}.rc-article .rc-verdict{padding-left:16px}.rc-article .rc-table{min-width:560px}}
 </style></head>
 <body><div class="lesson rc-article" id="roadster-contact">
-<h2 class="parallel-text rc-section" id="four-contact-patches"><span lang="en" data-lang="en">The total force hides the first limit</span><span lang="zh-CN" data-lang="zh">总受力会掩盖先到极限的车轮</span></h2>
-<p class="parallel-text"><span lang="en" data-lang="en">Keep the 2,000 kg car and 4,905 N of added downforce from <a href="/blog/roadster-02-battery-to-wheel-power.html#downforce-budget">Part 2</a>. Now ask it to brake while turning. The total normal load remains 24.525 kN, yet one tyre in the example below carries 10.64 kN and another only 2.77 kN. A controller cannot spend those loads as if they belonged to one large tyre.</span><span lang="zh-CN" data-lang="zh">沿用<a href="/blog/roadster-02-battery-to-wheel-power.html#downforce-budget">第二期</a>的 2,000 kg 车辆与 4,905 N 额外下压力，现在让它一边制动、一边转弯。四轮法向载荷之和仍是 24.525 kN，但下面的算例中，一条轮胎承担 10.64 kN，另一条只有 2.77 kN。控制器无法把这些载荷当成属于同一条巨大轮胎的资源，任意支取。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">The design task is to keep useful force available at each contact patch. That requires three checks: how the load moves, how tyre capacity changes with that load, and how much of the capacity is already being used to turn. Only then is it meaningful to decide where more downforce should act.</span><span lang="zh-CN" data-lang="zh">设计要解决的是每个接触区还能提供多少有用的力。需要先检查三件事：载荷怎样转移，轮胎能力怎样随载荷改变，以及转弯已经用了多少余量。之后，才能判断新增下压力应该作用在哪里。</span></p>
+<h2 class="parallel-text rc-section" id="four-contact-patches"><span lang="en" data-lang="en">The wheel that unloads first</span><span lang="zh-CN" data-lang="zh">哪只车轮先卸载？</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">Take the 2,000 kg car and 4,905 N of added downforce from <a href="/blog/roadster-02-battery-to-wheel-power.html#downforce-budget">Part 2</a>. Now brake at 0.6g while cornering at 1g. The road still supports 24.525 kN in total. Of that, 10.64 kN goes through the outside front tyre and just 2.77 kN through the inside rear.</span><span lang="zh-CN" data-lang="zh">沿用<a href="/blog/roadster-02-battery-to-wheel-power.html#downforce-budget">第二期</a>的算例，整车质量 2,000 kg，额外下压力 4,905 N。现在让车以 1g 的横向加速度过弯，同时以 0.6g 减速。地面提供的支撑力合计仍是 24.525 kN，其中 10.64 kN 落在外侧前轮上，内侧后轮只分到 2.77 kN。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Suppose we ask both tyres for the same braking force. Which one runs out of grip first? The loads alone cannot tell us. We need the peak force at each load and the lateral force each tyre already supplies to hold the turn. Only the remaining grip is available for braking.</span><span lang="zh-CN" data-lang="zh">如果给这两只车轮分配同样的制动力，哪一只会先用尽抓地力？光看轮载还答不上来。要先算出各自载荷下轮胎能传递的最大合力，再看它已经承担了多少转弯所需的横向力，才能算出制动还剩多少余量。</span></p>
 <p class="parallel-text rc-assumptions"><span lang="en" data-lang="en">The geometry and tyre curve in this installment are explicit assumptions, not Tesla specifications or measured Roadster performance. The calculations are quasi-static force budgets: they omit body-motion transients, road irregularities, detailed slip behaviour and the mass and power cost of the downforce device already discussed in Part 2.</span><span lang="zh-CN" data-lang="zh">本期的几何参数与轮胎曲线均为明确给定的假设，不是 Tesla 规格或 Roadster 实测性能。计算属于准静态受力预算：省略车身运动瞬态、路面起伏、详细滑移响应，以及第二期已经讨论的下压力装置质量与功耗代价。</span></p>
 <figure class="rc-figure" aria-labelledby="rc-fig-1">
 <picture class="rc-media rc-plot-en"><source media="(max-width:650px)" srcset="/assets/content/roadster-contact/four-contact-loads-mobile-en.svg" width="432" height="972"><img src="/assets/content/roadster-contact/four-contact-loads-en.svg" width="864" height="576" loading="lazy" alt="Top view and shared-scale comparison of four normal loads. With 4.905 kN downforce, each starts at 6.131 kN. Braking shifts load to the front; adding cornering shifts load outside. Final front outer/front inner/rear outer/rear inner loads are 10.64/3.72/7.39/2.77 kN; the total stays 24.525 kN."></picture>

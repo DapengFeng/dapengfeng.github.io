@@ -4,17 +4,17 @@
 {
   "title": "怎样判断一个优化器真的更快？",
   "titleEn": "What makes an optimizer faster?",
-  "description": "同一个二次函数，为什么转过 45° 就会从一步走完变成需要上百步？从坐标变换和参数平均出发，结合 2022–2026 年的研究，比较达到同一验证目标所需的样本、时间与显存。",
-  "descriptionEn": "Rotating a quadratic by 45 degrees turns a one-step solution into a hundred-step problem for diagonal scaling. A worked example and training studies explain how to compare optimizers on data, time and memory.",
-  "cardDescription": "对照十组优化器的更新规则与显存开销，再看三项近期预训练实验，判断少走几步究竟能省多少时间。",
-  "cardDescriptionEn": "Compare the update rules and memory costs of ten optimizer groups, then examine three recent pretraining studies to see when fewer steps save time.",
+  "description": "比较优化器，我会把同一条验证损失曲线画两遍，横轴分别用处理过的数据量和训练秒数。结合十组方法与公开实验，看看哪些优势能从样本效率转化成时间收益。",
+  "descriptionEn": "I plot validation loss twice, once against data consumed and once against training time. Across ten families of updates and published experiments, which gains in sample efficiency survive the switch to a clock?",
+  "cardDescription": "在同一组语言模型实验中，按 token 数比较时 Muon 占优，按训练秒数比较时优势消失了。",
+  "cardDescriptionEn": "In one language model experiment, Muon leads on average validation loss at a fixed token budget. That lead disappears when the budget is time.",
   "date": "2026-12-03", "category": "math", "art": "math",
   "tags": ["Optimization","Preconditioning","Schedule-Free","AlgoPerf"],
   "series": {"id":"optimizer-methods","title":"优化器的数学原理","titleEn":"The Mathematics of Optimizers","part":6}
 }
 </script></head><body><div class="lesson">
 <h2 id="rotate" class="parallel-text"><span lang="en" data-lang="en">Turn the axes through 45 degrees</span><span lang="zh-CN" data-lang="zh">把坐标轴转过 45°</span></h2>
-<p class="parallel-text"><span lang="en" data-lang="en">Imagine an optimizer that knows the exact curvature along every coordinate. On the quadratic from Part 1 it reaches the minimum in one step. Give it the same bowl viewed at a different angle and it can take 116 steps just to cut the loss to one hundredth. The minimum, curvature eigenvalues and starting loss can all stay the same. What has the optimizer lost?</span><span lang="zh-CN" data-lang="zh">假设一个优化器精确知道沿每条坐标轴的曲率。在第 1 期的二次函数上，它一步就能走到谷底。把同一个碗转过一个角度，它却可能要走 116 步，才能把损失降到原来的百分之一。最低点没变，两个主方向的曲率没变，起点也可以跟着旋转以保持相同的初始损失。究竟丢掉了哪条信息？</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Before comparing training runs, I want to know what a single step measures. Take an optimizer that scales each gradient entry by the exact curvature along its coordinate. On the quadratic from Part 1 it reaches the minimum in one step. Rotate both the surface and the starting point by 45°. The starting loss and principal curvatures stay fixed, yet it now takes 116 steps just to bring the loss below one percent of its initial value. Which part of the problem did we change?</span><span lang="zh-CN" data-lang="zh">比较训练步数之前，我想先看看，优化器走一步能做多少事。让它按各坐标方向的精确曲率缩放梯度。在第 1 期的二次函数上，它一步就能走到谷底。把曲面和起点一起旋转 45°，初始损失和两个主曲率都没变，这回却要走 116 步，损失才降到初值的百分之一以下。这个问题究竟哪里变了？</span></p>
 <div class="shared-equation" data-math="f(z)=\tfrac12 z^\top H z,\qquad H=Q\,\mathrm{diag}(1,100)\,Q^\top"></div>
 <p class="parallel-text"><span lang="en" data-lang="en">Here Q rotates vectors counterclockwise, and the gradient is Hz. Give the optimizer only the diagonal D of H and take a unit preconditioned step. The next error relative to the minimum at zero is (I − D⁻¹H)z. When Q is the identity, D equals H and that error is exactly zero.</span><span lang="zh-CN" data-lang="zh">Q 表示逆时针旋转，梯度为 Hz。只把 H 的对角部分 D 交给优化器，让它用 D 的逆缩放梯度，步长取 1。最低点在原点，走完一步后，剩下的误差就是 (I − D⁻¹H)z。坐标轴与主轴重合时，D 就是 H，误差恰好归零。</span></p>
 <figure style="margin:1.8rem 0"><img loading="lazy" width="1520" height="900" src="/assets/content/optimizer-methods/rotated-bowl.png" style="width:100%;max-width:760px;height:auto" alt="Equal-loss ellipses at zero and 45 degrees, drawn at the same scale / 同一比例下，主轴旋转前后的等损失椭圆">

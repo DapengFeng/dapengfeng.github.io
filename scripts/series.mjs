@@ -24,7 +24,26 @@ export function collectSeries(posts) {
  }
  return [...groups.values()].map(group=>({...group,posts:group.posts.sort((a,b)=>a.series.part-b.series.part)}));
 }
+const introductions = {
+ 'optimizer-methods': [
+   'A small step avoids overshooting on steep ground but barely moves on a flat slope. Follow the updates, from momentum to matrix methods, then compare what the training runs actually measured.',
+   '步子小了，在陡坡上能站稳，在缓坡上却走不动。从动量到矩阵优化，先算每一步怎么走，最后回到训练记录，看看省下了多少计算。'
+ ],
+ 'reading-financial-statements': [
+   'How much of a company’s profit can its owners take home without weakening the business? Follow the cash from a single shop to the annual reports of five insurers.',
+   '一家公司赚到的钱，有多少能交给股东，又不伤及明年的生意？从一家小店的三张表读起，再把同样的问题带到五家保险公司的财报里。'
+ ],
+ 'roadster-engineering': [
+   'What would it take to reach 60 mph in one second, twice in a row? Work backward from the speed target to the tires, powertrain, gas supply and heat that must leave the car.',
+   '假设一辆车能在一秒内加速到 60 英里每小时，多久能再来一次？从速度目标倒推，逐项核算轮胎、电驱、储气和散热的限制。'
+ ],
+ 'pytorch-internals': [
+   'What happens between a line of Python and the GPU running a kernel? Trace a matrix product through storage, dispatch, automatic differentiation and compilation.',
+   '写下一行矩阵乘法，GPU 怎样接到这份工作？跟着一次调用读源码，看张量如何存放，算子如何分发，梯度如何回传，编译器又改写了什么。'
+ ]
+};
 export function seriesMetadata(group){
+ if(introductions[group.id])return [group.titleEn,group.title,...introductions[group.id]];
  return [group.titleEn,group.title,`Read ${group.titleEn} in order, following the questions developed in each installment.`,`按期阅读《${group.title}》，沿着每一期的问题逐步展开。`];
 }
 

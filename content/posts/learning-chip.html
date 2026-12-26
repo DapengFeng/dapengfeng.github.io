@@ -7,10 +7,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "The chip design workflow, from model to silicon",
   "title": "芯片设计流程与工具链",
-  "descriptionEn": "Follow one 8-bit weight update from Python to a circuit. See how the tools exchange data, where FPGA and ASIC flows split and what to check at each handoff.",
-  "description": "神经元的权重已是 127，再加 1 会怎样？沿着流程图，看这次更新如何从 Python 模型走到 FPGA 原型和 ASIC 版图。",
-  "cardDescriptionEn": "Four diagrams trace an 8-bit update through verification, FPGA prototyping and ASIC layout, with a guide to choosing the tools.",
-  "cardDescription": "从一条权重更新规则到 FPGA 原型和 ASIC 版图，用四张图看懂工具分工、文件传递和出错时的排查路径。",
+  "descriptionEn": "Where would you look if a circuit stored −128 after adding one to a weight of 127? Trace the overflow through bit widths, waveforms and write timing, then follow the circuit into an FPGA prototype and an ASIC layout.",
+  "description": "如果给权重 127 加 1，电路却写回了 −128，先查哪里？沿着这次溢出排查位宽、波形和写入时序，再看同一份电路描述怎样分别走向 FPGA 原型和 ASIC 版图。",
+  "cardDescriptionEn": "An eight-bit weight overflows. Follow the design tools to see which checks catch the wrong value and which catch a write arriving one cycle late.",
+  "cardDescription": "用一次 8 位权重溢出串起设计工具链。哪一步能查出写错的值，哪一步能查出写错的时刻？",
   "date": "2026-12-22",
   "category": "systems",
   "tags": ["Neuromorphic", "EDA", "SystemVerilog", "FPGA", "ASIC"],
@@ -290,8 +290,8 @@
   </div>
   <div class="nc-related"><span lang="en" data-lang="en">Across stages</span><span lang="zh-CN" data-lang="zh">贯穿各阶段</span><a href="#environment"><span lang="en" data-lang="en">Environment</span><span lang="zh-CN" data-lang="zh">运行环境</span></a><a href="#computers"><span lang="en" data-lang="en">Workstation</span><span lang="zh-CN" data-lang="zh">开发主机</span></a><a href="#tracking"><span lang="en" data-lang="en">Experiments</span><span lang="zh-CN" data-lang="zh">实验记录</span></a><a class="nc-other" href="#analog"><span lang="en" data-lang="en">Analog design</span><span lang="zh-CN" data-lang="zh">模拟电路分支</span></a></div>
 </div>
-<p class="parallel-text"><span lang="en" data-lang="en">Take one update to a neuron’s weight. Adding 1 to 127 gives 128, outside the range of a signed byte. We want to store 127. The reference program says what to store. The circuit description also specifies <em>when</em> to store it. Verification checks both against the same inputs.</span><span lang="zh-CN" data-lang="zh">以神经元的一次权重更新为例。127 加 1 得到 128，超出了 8 位有符号整数的范围。我们规定写回上限 127。参考程序告诉我们<strong>该写什么</strong>，电路还得规定<strong>在哪一拍写</strong>。仿真时把同一组输入交给两边，逐次核对。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">An FPGA lets us try the circuit on an existing device. An ASIC flow estimates area and timing for a particular manufacturing process. Either team can start with the same portable RTL. Each supplies its own memories, interfaces and constraints. An FPGA configuration file never goes to the foundry.</span><span lang="zh-CN" data-lang="zh">想看数据能不能从相机实时送进来，就用可反复配置的 FPGA 做原型。想知道采用某种工艺后芯片要占多大面积，就走 ASIC 路线。两路可以同时开始，各自接上存储器、接口和时钟约束。交给代工厂的是签核后的版图，FPGA 配置文件只供目标器件使用。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">The test I would keep in every version of this circuit is <strong>127 plus one</strong>. The signed eight-bit weight is already at its upper limit. Our rule says it should stay at 127. A trace showing −128 sends me straight to the adder’s width. A steady 127 tells me nothing about timing. The old and new values match, so I also check the write-enable signal to see which cycle commits the update.</span><span lang="zh-CN" data-lang="zh">无论电路改了多少版，我都会测一次 <strong>127 加 1</strong>。8 位有符号权重已经到顶，按约定应当写回 127。波形上若出现 −128，我先查加法器的位宽。若权重一直是 127，单看数值还判断不了时序。写回前后的值相同，得同时看写使能信号，才知道电路在哪一拍完成了更新。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">The same portable RTL can now answer two different questions. Can the circuit keep up with a live camera feed? Build an FPGA prototype and connect the camera. How much silicon will it occupy in a particular process? Map the design to that process’s cells and inspect the ASIC layout. Each path needs its own memories, interfaces and clock constraints.</span><span lang="zh-CN" data-lang="zh">同一份可移植的 RTL，能帮我们回答两个问题。电路跟得上相机实时送来的数据吗？先做 FPGA 原型，把相机接上。用指定工艺制造要占多大面积？把设计映射到该工艺的标准单元，再看 ASIC 版图。两条路线需要分别配置存储器、接口和时钟约束。</span></p>
 <p class="parallel-text"><span lang="en" data-lang="en">The three tool combinations are examples. Keep the reference vectors, the interface contract and the portable RTL. Recheck simulation scripts, libraries and process support when switching tools. On this board the FPGA step still uses Vivado.</span><span lang="zh-CN" data-lang="zh">图中的三套组合是选型示例。更换工具时，可以保留参考数据、接口约定和可移植的 RTL。仿真脚本、器件库和工艺支持要重新核对。只要目标板还是 PYNQ-Z2，图中的 FPGA 实现就仍用 Vivado。</span></p>
 </section>
 <section>

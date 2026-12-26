@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "When does running a model yourself pay off?",
   "title": "本地部署大模型，多久能回本？",
-  "descriptionEn": "Compare the API bill with the full cost of running a model. One worked example explains monthly savings, payback, ROI and NPV before you enter your own numbers.",
-  "description": "先算每月省多少钱，再算多久收回设备投入。用一笔账讲清 ROI、回本周期与 NPV，再换成自己的模型、用量和成本。",
-  "cardDescriptionEn": "Buying hardware replaces a recurring API bill with upfront and running costs. Work out monthly savings first, then check whether they repay the investment in time.",
-  "cardDescription": "买机器能否省钱，取决于每月少付的 API 费能否覆盖运行成本，并在设备淘汰前收回初投。",
+  "descriptionEn": "Start with the API bill for the entire workload. Deduct local operating costs and the API fees you would still pay after deployment, then compare payback, return on investment and net present value over the machine’s useful life.",
+  "description": "从全部任务都走 API 时的账单中，扣除本地运行成本和部署后仍需支付的 API 费用，得到每月能省下的钱。再算设备使用期内的回本时间、投资回报率和净现值。",
+  "cardDescriptionEn": "Two workloads can consume the same number of tokens and produce very different API bills. That difference can change when a server pays for itself.",
+  "cardDescription": "同样用掉一亿个 token，输入、输出和缓存比例不同，账单能差好几倍。机器要用多久才能回本，也会跟着变。",
   "date": "2026-10-20",
   "category": "finance",
   "tags": [
@@ -95,13 +95,13 @@ html[data-language=both] .dr-diligence>summary{flex-wrap:wrap}
 </style></head><body><div class="lesson dr-article" id="llm-economics">
 <h2 class="parallel-text dr-section" id="framework"><span lang="en" data-lang="en">Start with the monthly saving</span><span lang="zh-CN" data-lang="zh">先算每月能省多少钱</span></h2>
 
-<p class="parallel-text "><span lang="en" data-lang="en">You already pay an API provider to run a model. Buying servers changes the bill: you pay for hardware now, then electricity, operations and any API traffic the servers cannot handle. The decision is whether those future savings can repay the purchase before the equipment stops being useful.</span><span lang="zh-CN" data-lang="zh">你现在每月付钱调用模型 API。如果改成买机器自己跑，就要先付设备款，以后再付电费、运维费，以及机器处理不了时的 API 费。要判断的事情很具体：以后每月省下来的钱，能不能在设备失去使用价值之前，把买机器的钱挣回来。</span></p>
+<p class="parallel-text "><span lang="en" data-lang="en">Suppose the monthly API bill is CNY 12,000 and it costs CNY 100,000 to buy the equipment and put it into service. Dividing one by the other gives just over eight months. That calculation quietly assumes the new system will cost nothing to run. Allow CNY 5,000 a month for power, operations and any remaining API calls, and the purchase pays back in month 15 under monthly settlement.</span><span lang="zh-CN" data-lang="zh">假设每月 API 账单是 1.2 万元，购置设备并上线共需 10 万元。两数一除，八个多月就能回本？这个算法悄悄把机器开起来以后的开销算成了零。假如电费、运维费和剩余的 API 调用每月还要花 5,000 元，按月末结账，就得等到第 15 个月才回本。</span></p>
 
 <p class="parallel-text "><span lang="en" data-lang="en">Compare the same completed work at acceptable quality and latency. Then write down three amounts: the upfront investment <strong>I</strong>, the monthly all-API bill <strong>A</strong>, and the complete monthly cost of the local route <strong>L</strong>. The monthly saving is <strong>S</strong>:</span><span lang="zh-CN" data-lang="zh">先保证两种方案能以合格的质量和速度，完成同样的工作。然后记下三个数：一次性投入 <strong>I</strong>、全部使用 API 的月账单 <strong>A</strong>、改成本地方案后的完整月运行费用 <strong>L</strong>。每月省下的钱就是 <strong>S</strong>：</span></p>
 
 <div data-math="S=A-L"></div>
 
-<p class="parallel-text "><span lang="en" data-lang="en"><strong>L includes local operations and fallback API charges.</strong> Hardware bought at the start belongs in I; do not also charge its depreciation as a monthly cash payment. If S stays at or below zero, running locally will not recover the hardware outlay through operating savings. If S is positive, the next question is how long that saving lasts.</span><span lang="zh-CN" data-lang="zh"><strong>L 要包含本地运行费和回退 API 费。</strong>开始时买设备的钱计入 I，不要再把折旧当成每月真实付款重复扣除。如果 S 一直不大于零，本地运行就无法靠省下的账单收回设备款；如果 S 为正，还要看这笔节省能持续多久。</span></p>
+<p class="parallel-text "><span lang="en" data-lang="en"><strong>Count any API calls you still pay for in L.</strong> A local machine may handle normal demand yet send peak traffic to the provider. The upfront hardware payment already appears in I, so deducting depreciation again would double-count it. If S never turns positive, operating savings cannot repay the purchase. Otherwise check how many months of savings the hardware can deliver.</span><span lang="zh-CN" data-lang="zh"><strong>别漏掉 L 里那笔仍然要付的 API 费。</strong>本地机器平时够用，高峰时却可能还得把一部分任务交给供应商。设备款已经记在 I 里，每月再扣一次折旧，就把同一笔支出算了两遍。若 S 始终不大于零，靠节省运行费就收不回设备款。若 S 为正，还得看这笔节省能持续几个月。</span></p>
 
 <h2 class="parallel-text dr-section" id="token-cost-examples"><span lang="en" data-lang="en">First, calculate the API bill from tokens</span><span lang="zh-CN" data-lang="zh">先用 token 算出 API 账单</span></h2>
 

@@ -45,9 +45,22 @@ test('every published page has unique bilingual metadata and a real raster shari
     assert.equal($('meta[name="twitter:card"]').attr('content'), 'summary_large_image');
     const image = new URL($('meta[property="og:image"]').attr('content'));
     assert.equal(image.origin, site.url);
+    assert.equal($('meta[name="twitter:image"]').attr('content'),image.href,file);
     const data = await sharp(await fs.readFile(`dist${image.pathname}`)).metadata();
     assert.equal(data.format, 'png'); assert.equal(data.width, 1200); assert.equal(data.height, 630);
     assert.equal($('link[hreflang]').length, 0, 'Reading modes are not independent language URLs');
+  }
+});
+
+test('articles, series and papers have individual previews, while daily entries use the mathematics plate', () => {
+  const images = new Set();
+  for(const {file,$} of pages){
+    const path=new URL($('meta[property="og:image"]').attr('content')).pathname;
+    if(file.startsWith('math/'))assert.equal(path,'/assets/social/daily-math.png',file);
+    if(!/^(?:blog\/.+\.html|(?:series|publications)\/.+\/index\.html)$/.test(file)||file==='blog/index.html')continue;
+    assert.notEqual(path,'/assets/social/site.png',file);
+    assert.ok(!images.has(path),'Unexpected shared preview: '+file);
+    images.add(path);
   }
 });
 

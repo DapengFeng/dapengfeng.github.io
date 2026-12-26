@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CUDA Rust: from threads to tiles</title><script type="application/json" id="article-metadata">{
   "title": "CUDA Rust：从线程到 Tile，理解两条 Kernel 路线",
   "titleEn": "CUDA Rust: from threads to tiles",
-  "description": "SIMT 内核为单个线程分配标量计算，Tile 内核则描述数据块上的运算，由编译器组织线程映射。正确的输出分区与边界处理避免重复写入和遗漏，访存方式与数据复用影响性能表现。",
-  "descriptionEn": "SIMT kernels assign scalar work to individual threads; tile kernels express operations over data blocks and leave thread mapping to the compiler. Correct output partitioning and boundary handling prevent duplicate writes and omissions, while memory access and data reuse shape performance.",
-  "cardDescription": "一种内核把工作分给线程，另一种以数据块表达运算；两条路线都要安排好输出归属与数据复用。",
-  "cardDescriptionEn": "Thread kernels assign scalar work explicitly; tile kernels describe blocks of data. Both need sound output ownership and data reuse.",
+  "description": "17 个结果，每组处理 8 个。最后一个数归谁写？对照 CUDA Rust 的 SIMT 和 Tile 两种写法，检查哪些元素会漏算、哪些位置可能重复写入或越界。",
+  "descriptionEn": "A vector has 17 outputs and the work is divided into groups of eight. Who writes the final value? Compare the two CUDA Rust approaches, SIMT and tiles, to check for gaps, duplicate writes and out-of-bounds access.",
+  "cardDescription": "17 个结果分成三组，最后只剩一个数。看线程索引和 Tile 边界怎样保证它恰好写一次。",
+  "cardDescriptionEn": "Seventeen outputs leave a single element in the final group of eight. Compare how thread indices and tile boundaries assign that last write.",
   "date": "2026-09-23",
   "dateKind": "published",
   "category": "systems",
@@ -22,9 +22,9 @@
 <h2 class="parallel-text" id="section-1"><span class="parallel-en" data-lang="en" lang="en">One calculation, two ways to divide the work</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">同一个计算，两种工作划分</span></h2>
 
 <span id="topic-1" class="lesson-anchor"></span>
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">Think of a long workbench. SIMT gives each worker an address and the same instruction; Tile hands over a tray of values and lets the compiler organize the workers. The distinction is the unit of programming: a thread’s scalar work versus a computation over a data tile.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">想象一张很长的工作台。SIMT 给每位工人一个地址和同一份指令；Tile 直接交付一盘数据，由编译器组织工人。差别在于编程单位：描述一个线程的标量工作，还是描述整块数据的计算。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">A useful boundary test for a GPU kernel leaves one element over. For 17 values in groups of eight, the first two groups can hide a boundary bug. In the third, exactly one output needs writing. In SIMT I ask which thread owns it. With tiles I ask which part of the final tile is valid.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">测试 GPU 内核时，可以故意让最后一组只剩一个元素。取 17 个数，每组 8 个，前两组算得全对也可能藏着错误。到了第三组，只有一个输出该写。用 SIMT，要查哪个线程负责它。用 Tile，要查最后一块数据里哪些位置有效。</span></p>
 
-<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">NVIDIA’s September 8, 2026 announcement names these tracks <strong>cuda-oxide</strong> and <strong>cutile-rs</strong>. Both let developers write device kernels in Rust. A Rust host calling a CUDA C++ kernel is a separate integration choice; it is not the definition of these two tracks.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">NVIDIA 在 2026 年 9 月 8 日的介绍中，将这两条路线分别称为 <strong>cuda-oxide</strong> 和 <strong>cutile-rs</strong>。二者都用 Rust 编写设备内核。用 Rust 主机程序调用 CUDA C++ 内核是另一种集成选择，并不是这里“双轨”的含义。</span></p>
+<p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en">NVIDIA calls the two approaches <strong>cuda-oxide</strong> and <strong>cutile-rs</strong> in its September 8, 2026 announcement. In both cases Rust describes the code running on the device. A project can also use Rust on the host and call existing CUDA C++ kernels, which leaves the device code unchanged.</span><span class="parallel-zh" data-lang="zh" lang="zh-CN">NVIDIA 在 2026 年 9 月 8 日的介绍中把这两条路线分别称为 <strong>cuda-oxide</strong> 和 <strong>cutile-rs</strong>。两者都用 Rust 编写设备内核。项目也可以只在主机端用 Rust，继续调用已有的 CUDA C++ 内核，这样就保留了原有的设备代码。</span></p>
 
 <p class="parallel-text"><span class="parallel-en" data-lang="en" lang="en"><a href="https://developer.nvidia.com/blog/introducing-cuda-rust-two-tracks-for-writing-gpu-kernels/">NVIDIA — Introducing CUDA Rust: cuda-oxide and cuTile Rust</a></span><span class="parallel-zh" data-lang="zh" lang="zh-CN"><a href="https://developer.nvidia.com/blog/introducing-cuda-rust-two-tracks-for-writing-gpu-kernels/">NVIDIA：CUDA Rust 的 cuda-oxide 与 cuTile Rust 路线</a></span></p>
 

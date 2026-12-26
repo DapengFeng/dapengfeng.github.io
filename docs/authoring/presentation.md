@@ -12,9 +12,10 @@ Start from the reader's intended gain: understanding an idea or noticing a speci
 | --- | --- |
 | Homepage / 首页 | Show the author and field alongside the daily mathematics. Give each selected work one question and a direct route to the experiment. Keep recent writing and subscriptions easy to find.<br>首屏并列呈现作者、研究方向和每日数学。每件代表作用一个问题引入，读者可直达实验。保留最近更新与订阅入口。 |
 | Projects / 项目 | Identify the repository owner and link the research, code and data. Separate illustrative examples from measured results.<br>标明仓库归属，关联论文、源码和数据。区分示意算例和实测结果。
-| Notebook / 知识库 | Find material relevant to a question through scannable titles, useful summaries and topic groupings.<br>通过便于浏览的标题、有信息量的简介与主题分组，找到与问题相关的内容。 |
+| Notebook / 知识库 | In the gallery, use a distinct illustration and a concrete question for each essay. Keep filtering, sorting and reading time available in list view.<br>图文模式下，每篇用独立题图和一个具体问题引入。列表模式保留筛选、排序和阅读时长。 |
 | Series / 专题 | Understand the learning goal, prerequisites and order, including what each part contributes.<br>了解学习目标、所需基础、阅读顺序与每一期的作用。 |
 | Technical article / 技术文章 | Follow a phenomenon through its mechanism and a checkable example; keep each explanation near its figure, equation or code.<br>从现象理解机制与可检验的例子，让解释靠近对应图示、公式或代码。 |
+| Research paper / 论文 | Let readers inspect a mechanism and distinguish the published evidence from a [proposed experiment](../development/local-workflow.md). Include a control and a result that would change the interpretation.<br>引导读者看懂机制，明确区分论文已有证据和作者的实验设想。交代对照条件，以及什么结果会改变原有判断。 |
 | Travel essay / 游记 | Follow an account of places, people and moments through prose and photographs.<br>通过文字与照片进入叙述，留意其中的地方、人物与片刻。 |
 | About / 关于 | Understand who writes, why and how. Explain the author's purpose, approach, use of sources and ways to discuss the work.<br>理解谁在写、为什么写、怎样展开思考。说明写作目的、方法、来源与交流方式。 |
 
@@ -129,6 +130,10 @@ Requests go directly to the [Compiler Explorer API](https://github.com/compiler-
 只有读者点击按钮后，才会直接请求 [Compiler Explorer API](https://github.com/compiler-explorer/compiler-explorer/blob/main/docs/API.md)。无需跳转、API 密钥或后端服务；面板显示编译器版本与参数。编译成功不证明运行正确，网络失败也不会显示为验证通过。编辑代码或切换示例会清除旧结果并取消尚未完成的请求。修改仅保留在当前页面，刷新或切换示例时恢复；复制按钮复制当前编辑的代码。可通过 `data-compiler`、`data-compiler-name` 和 `data-compiler-options` 覆盖默认配置。
 
 ## Reader-first diagrams / 面向阅读的示意图
+
+Use the [reading link](publishing.md#article-covers--文章题图) to take a reader from a cover to a real example. The cover is an editorial illustration. Keep measurements, mathematical labels and scientific claims in the article where they can be checked.
+
+用[题图入口](publishing.md#article-covers--文章题图)带读者直达一个实际例子。题图用于识别文章，读数、数学标注与科学论证留给正文中可核查的图表。
 
 Give each figure one question to answer. Make its input, transformation and result identifiable, preserve units and assumptions, and compare conditions on shared scales. Keep names and colors consistent across related figures and levels of detail, including organ, tissue and cell views. Name quantities in a nearby legend and combine color with labels, line styles or shapes. Provide an accessible name and text explanation of essential results; mobile labels must remain legible.
 

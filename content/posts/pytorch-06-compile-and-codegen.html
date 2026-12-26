@@ -1,10 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>From torch.compile to generated kernels: capture, guards and fusion</title><script type="application/json" id="article-metadata">{
   "titleEn": "From torch.compile to generated kernels: capture, guards and fusion",
   "title": "从 torch.compile 到生成内核：图捕获、守卫与融合",
-  "descriptionEn": "TorchDynamo captures tensor operations into FX graphs and guards the assumptions used to specialize them. AOTAutograd prepares differentiation graphs; TorchInductor lowers and schedules computation, fusing compatible operations to avoid materialized intermediates. Cached code is reused only when its guards hold.",
-  "description": "TorchDynamo 将张量操作捕获为 FX 图，并用守卫检查特化所依赖的条件。AOTAutograd 准备求导图，TorchInductor 将图转换为低层中间表示并调度计算，将兼容操作融合以减少中间张量的物化。只有满足守卫条件时，缓存代码才能复用。",
-  "cardDescription": "编译把兼容运算融合，减少中间数据；输入仍满足缓存版本的条件时，后续调用才能复用它。",
-  "cardDescriptionEn": "Compilation can fuse compatible operations and avoid intermediate data; later calls reuse the cached code only while its assumptions hold.",
+  "descriptionEn": "Can a single pass add a bias, apply ReLU and double the result? Inspect the FX graph, the loop Inductor emits and the guards that determine whether the next call can reuse the code.",
+  "description": "加偏置、做 ReLU、再乘二，能否在一次遍历中算完？从 FX 图到 Inductor 生成的循环，分别检查中间结果有没有写回内存，以及下次调用能否复用这段代码。",
+  "cardDescription": "FX 图列出编译器捕获的运算。哪些中间张量省掉了，还得看生成的循环。",
+  "cardDescriptionEn": "An FX graph shows which operations the compiler captured. Inspect the generated loop to see which intermediate arrays it actually eliminated.",
   "date": "2026-09-27",
   "category": "systems",
   "tags": [
@@ -32,7 +32,7 @@
 @media(max-width:600px){.cp-caption{min-height:0}.cp-node{padding:5px}.cp-node strong{font-size:16px}.cp-fusion{grid-template-columns:1fr}.cp-graph{row-gap:28px}}
 </style></head><body><div class="lesson compile-lesson">
 <h2 class="parallel-text" id="same-function"><span data-lang="en" lang="en">The same function, a different execution plan</span><span data-lang="zh" lang="zh-CN">同一个函数，不同的执行计划</span></h2>
-<p class="parallel-text"><span data-lang="en" lang="en">The previous installments followed individual operators through dispatch, autograd and CUDA submission. Now consider <code>(x + bias).relu() * 2</code>. Eager execution handles these operations one at a time. Capturing the region as a graph lets a compiler consider them together: can the intermediate tensors disappear, and can one generated loop compute the result?</span><span data-lang="zh" lang="zh-CN">前几期沿着单个算子走过了调度、自动微分与 CUDA 提交。现在看 <code>(x + bias).relu() * 2</code>：eager 模式逐个处理这些操作。把这一段捕获为图后，编译器便能一起分析：能否去掉中间张量，让一个生成的循环直接计算结果？</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">For one element of <code>(x + bias).relu() * 2</code>, I can add, clamp and double the number before writing anything back. For a whole tensor, the same trick could save two temporary arrays. I first check that the compiled function agrees with eager execution on both values and gradients. Then I look for the memory writes in the generated code.</span><span data-lang="zh" lang="zh-CN">手算 <code>(x + bias).relu() * 2</code> 中的一个元素，可以先加上偏置，把负数置零，再乘二，最后只写一次结果。对整个张量也这样做，就有机会省掉两份中间数组。我会先核对编译前后的输出和梯度，再到生成的代码里找一找，哪些写入真的消失了。</span></p>
 <pre tabindex="0"><code class="language-python" id="compile-forward-backward">import torch
 
 def block(x, bias):

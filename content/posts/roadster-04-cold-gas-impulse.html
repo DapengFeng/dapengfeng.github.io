@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Roadster engineering 04: how long can cold-gas thrust last?",
   "title": "Roadster 技术拆解 04：冷气推力，能撑过这一秒吗？",
-  "descriptionEn": "A 10 kN peak says little about the rest of a launch. Derive the gas flow, tank cooling and pressure decay, then compare useful impulse, installed mass and the energy needed to refill.",
-  "description": "10 kN 的峰值推力，说明不了一秒之后还剩什么。从动量与能量守恒推导耗气、降温和失压，再把可用冲量、装车质量与补气能耗放进同一份工程预算。",
-  "cardDescriptionEn": "A regulator can hold thrust steady while the tank cools and consumes gas faster. Work backward from a one-second pulse to storage, flow capacity and refill cost.",
-  "cardDescription": "稳压可以保持推力，却挡不住罐内降温与耗气加快。从一秒脉冲反推储气、供气能力和补气代价。",
+  "descriptionEn": "Two cold-gas systems start at 10 kN. In the model, direct feed falls to 8 kN after 0.305 s, while a regulated supply holds 10 kN for 1.322 s. The tank cools as it empties, changing the gas flow needed to sustain thrust.",
+  "description": "两套冷气系统的初始推力同为 10 kN。模型中，直接供气的推力只过 0.305 秒就降至 8 kN，理想稳压却能维持 10 kN 达 1.322 秒。要解释差距，需要算出排气过程中罐温和流量怎样变化。",
+  "cardDescriptionEn": "A regulator holds the thrust steady even as the tank cools. The changing gas flow determines how long the pulse lasts.",
+  "cardDescription": "推力稳住了，耗气却越来越快。储罐降温怎样改变一次喷气能维持的时间？",
   "date": "2026-10-20",
   "category": "physics",
   "tags": [
@@ -66,8 +66,8 @@
  .rg-system .rg-system-title{font-size:19px!important}.rg-force-labels{gap:10px}.rg-force-labels>span{flex:1;min-width:100px}.rg-force-labels strong{display:block}.rg-article details.rg-derivation{padding:14px}
 }
 </style></head><body><div class="lesson rd-article rg-article" id="roadster-gas">
-<h2 class="parallel-text rg-section" id="one-second-pulse"><span lang="en" data-lang="en">Specify the whole second</span><span lang="zh-CN" data-lang="zh">先把这一秒定义完整</span></h2>
-<p class="parallel-text "><span lang="en" data-lang="en">Ask for one precise contribution: <strong>an extra 10 kN of forward thrust for one second</strong>. This requires 10 kN·s of impulse. On a 2,000 kg vehicle, ignoring added hardware, changing mass and other forces, that impulse contributes about 5 m/s of velocity. It does not by itself establish a one-second 0–60 mph time. The missing quantity in a peak-thrust claim is how long the force remains available.</span><span lang="zh-CN" data-lang="zh">把任务限定清楚：<strong>在一秒内，持续向车身额外提供 10 kN 向前推力</strong>。这需要 10 kN·s 的冲量。对一辆 2,000 kg 的车，暂不计新增硬件、质量变化与其他受力，这份冲量约能贡献 5 m/s 的速度增量；它本身不能证明一秒完成 0–60 mph。峰值推力之外，还缺一项决定性的条件：这股力能维持多久。</span></p>
+<h2 class="parallel-text rg-section" id="one-second-pulse"><span lang="en" data-lang="en">What counts as a full second of thrust?</span><span lang="zh-CN" data-lang="zh">怎样才算推足一秒？</span></h2>
+<p class="parallel-text "><span lang="en" data-lang="en">Draw a horizontal line at 10 kN on a thrust–time plot. For this calculation the jet must <strong>hold that line for one full second</strong>. The area under it is 10 kN·s of impulse. A short, harder push could deliver the same impulse and still miss the requirement. On a 2,000 kg car, that impulse alone adds about 5 m/s if we neglect the hardware mass, gas loss and all other forces.</span><span lang="zh-CN" data-lang="zh">在推力随时间变化的图上，沿 10 kN 画一条水平线。这次给喷气系统的任务是<strong>沿这条线稳稳地推足一秒</strong>。线下的面积是 10 kN·s，代表喷流交付的冲量。短时间里猛推一下，即使面积相同，也没有满足持续推力的要求。对一辆 2,000 kg 的车，忽略装置自重、排气引起的质量变化和其他受力，这份冲量只能让车速增加约 5 m/s。</span></p>
 <p class="parallel-text "><span lang="en" data-lang="en">The tyres in <a href="/blog/roadster-03-four-contact-patches.html">Part 3</a> exchange momentum with the road. A cold-gas jet exchanges momentum with expelled gas, so it can add force without asking the tyre contact patches to transmit that force. <a data-citation href="https://www.tesla.com/roadster">Tesla’s Roadster page</a> describes cold-gas thrusters; the pressures, volumes and nozzle dimensions below are our explicit engineering assumptions, not disclosed vehicle specifications or measured performance.</span><span lang="zh-CN" data-lang="zh">在<a href="/blog/roadster-03-four-contact-patches.html">第三期</a>中，轮胎与地面交换动量；冷气喷流则与排出的气体交换动量，增加的这股力不必经过轮胎接触区传递。<a data-citation href="https://www.tesla.com/roadster">Tesla 的 Roadster 页面</a>已经描述冷气推进器，但下面的罐压、容积和喷嘴尺寸都是本期明确给定的工程假设，并非已披露的整车规格或实测性能。</span></p>
 <div data-math="J=\int_0^{t_b}F(t)\,dt,\qquad \Delta v\approx\frac{J}{M}"></div>
 <figure class="rg-figure" aria-labelledby="rg-fig-1"><div class="rg-system"><p class="parallel-text rg-system-title"><span lang="en" data-lang="en">One force, three different jobs</span><span lang="zh-CN" data-lang="zh">一股推力，三段不同的任务</span></p><div class="rg-gas-chain">

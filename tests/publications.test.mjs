@@ -70,6 +70,26 @@ test('each paper has an indexed bilingual reader with three focusable diagram la
   }
 });
 
+test('each reading note separates its proposed test from published results and credits the note author', async () => {
+  for (const {id} of papers) {
+    const path = '/publications/'+id+'/';
+    const reader = load(await readFile('dist'+path+'index.html','utf8'));
+    assert.equal(articleFor(id).find(`a[href="${path}#experiment"]`).length, 1, id);
+    assert.equal(reader('main .pub-evidence ~ #experiment').length, 1, id);
+    assert.equal(reader('#experiment ~ #citation').length, 1, id);
+    assert.equal(reader('.pub-reader-head a[href="#experiment"]').length, 1, id);
+    assert.equal(reader('main .author-colophon a[href="/about/"]').length, 1, id);
+    for (const lang of ['en','zh']) {
+      const pair = `[data-lang="${lang}"]`;
+      assert.ok(reader('.pub-guide '+pair).text().includes(lang==='en'?site.author:site.authorZh), id);
+      assert.ok(reader('#experiment h2 '+pair).text().trim(), id);
+      const parts = reader('#experiment dd '+pair);
+      assert.equal(parts.length, 2, id);
+      for (const part of parts) assert.ok(reader(part).text().trim(), id);
+    }
+  }
+});
+
 test('downloadable BibTeX matches the citations shown on the page', async () => {
   const bib = await readFile('dist/publications/publications.bib', 'utf8');
   const entries = bib.trim().split(/\n(?=@\w+\s*\{)/).map(normalize);

@@ -48,6 +48,20 @@
       "The stopping rule matters. In Env-2, MA-SLAM reached 93% coverage sooner than Frontier but traveled 1.79 m farther. Time and distance can rank the same run differently.",
       "比较路线时要固定覆盖率。在 Env-2 中，同样达到 93% 覆盖率，MA-SLAM 更早到达，路程却比 Frontier 多了 1.79 米。省时和省路是两项不同的指标。"
     ],
+    "experiment": {
+      "question": [
+        "Would the same robot win at 85% coverage?",
+        "谁先覆盖地图的 85%？"
+      ],
+      "method": [
+        "I’d start MA-SLAM and Frontier from the same pose in Env-3, with identical speed limits. For each run, record elapsed time and distance when coverage first reaches 85%, 90% and 93%. Mark any threshold the robot never reaches.",
+        "我会让 MA-SLAM 和 Frontier 在 Env-3 从同一位姿出发，设定相同的速度上限。沿途记下覆盖率首次达到 85%、90%、93% 时的用时和里程。没达到的门槛也要标出来。"
+      ],
+      "criterion": [
+        "If the time ranking reverses between 90% and 93%, I’d inspect those last three percentage points on the map. A lead gained while searching the last few rooms may not help on a quick survey.",
+        "如果用时排名在 90% 到 93% 之间反转，我会回到地图上看这三个百分点究竟覆盖了哪里。若优势来自搜寻最后几个房间，快速巡查时就未必用得上。"
+      ]
+    },
     "source": "https://arxiv.org/pdf/2511.14330"
   },
   "pul-slam": {
@@ -99,6 +113,20 @@
       "Check coverage at termination. In Env-3, PUL-SLAM stopped at 94.13% and Frontier at 99.68%. A job that requires mapping every accessible room may need a different stopping rule.",
       "结束时还得看地图覆盖率。在 Env-3 中，PUL-SLAM 停止时覆盖了 94.13%，Frontier 覆盖了 99.68%。如果任务要求逐间检查每个可达房间，就需要另行评估停止条件。"
     ],
+    "experiment": {
+      "question": [
+        "Who finishes first if both must cover the same area?",
+        "覆盖率相同，谁用时更短？"
+      ],
+      "method": [
+        "I’d pair runs of PUL-SLAM and Frontier by starting pose in Env-3. Set a common time limit and a target of 93% coverage before replay. For each run, log time to target as well as time to stop. Count early stops below target as failures.",
+        "我会让 PUL-SLAM 和 Frontier 在 Env-3 从相同的起点和朝向成对出发，事先约定相同的时间上限和 93% 的覆盖率目标。分别记录首次达标和实际停止的时间。提前停下却没达标，算一次失败。"
+      ],
+      "criterion": [
+        "Check success rates first, then compare arrival times for pairs in which both succeed. If PUL-SLAM stops sooner but rarely reaches the target, I would not count that as a speed advantage for this task.",
+        "先比达标率，再从双方都达标的配对中比较用时。如果 PUL-SLAM 虽然停得更早，却很少达标，我就不会把省下的时间算作这项任务的速度优势。"
+      ]
+    },
     "source": "https://arxiv.org/pdf/2511.04180"
   },
   "geode": {
@@ -150,6 +178,20 @@
       "Sensor configuration and motion vary across recordings. To compare algorithms, start with the same recording, the same inputs and the same alignment rule. Report failed runs alongside trajectory error.",
       "不同序列的设备和运动方式可能不同。比较算法时，先固定录制序列、输入传感器和轨迹对齐方式，再把失败次数与轨迹误差一起报告。"
     ],
+    "experiment": {
+      "question": [
+        "Which way can a scan slide unnoticed?",
+        "点云往哪个方向挪，最难察觉？"
+      ],
+      "method": [
+        "I’d align two overlapping scans of a straight tunnel, then shift one by 10 cm along the tunnel and, from the same starting pose, 10 cm across it. Keep the same wall points and fitted planes. Measure the change in mean absolute point-to-plane distance after each shift.",
+        "我会对齐笔直隧道中两帧相互重叠的点云。选定墙面上的点和对应的拟合平面，把其中一帧向前平移 10 厘米，再放回原位，横向平移 10 厘米。比较两次平移前后，点到平面的平均绝对距离各变了多少。"
+      ],
+      "criterion": [
+        "A much smaller change along the tunnel would support weak longitudinal constraints there. If both shifts have similar effects, I’d inspect the wall geometry before blaming drift on a featureless tunnel.",
+        "若向前平移引起的变化明显更小，说明这段墙面对前进方向的约束更弱。若两次变化相近，我会先检查墙面的实际形状，再判断能否把漂移归因于隧道过于平滑。"
+      ]
+    },
     "source": "https://thisparticle.github.io/geode/"
   },
   "cartgs": {
@@ -201,6 +243,20 @@
       "With opacity regularization, mean PSNR fell to 34.1 dB as the Gaussian count roughly halved (Figs. 6–7). A large loss also tells us little about its cause. Suppose a camera holds still as someone walks through the doorway. A static map has to render the same view twice, once with the person and once without. Extra updates alone cannot resolve that conflict.",
       "加上不透明度正则项后，高斯点数约减半，平均 PSNR 也回落到 34.1 dB（图 6、7）。损失大小还解释不了误差的来源。比如有人从门口走过，同一个视角先拍到人，后拍到空门框，静态地图很难同时还原这两幅画面。多算几次也无法消除这种矛盾。"
     ],
+    "experiment": {
+      "question": [
+        "Does the extra update help an unseen view?",
+        "多优化一次，换个视角还能看出改善吗？"
+      ],
+      "method": [
+        "I’d replay a short Replica sequence twice with the same keyframes and total update count. Give the extra updates to high-loss frames in one run and randomly selected frames in the other. Reserve a few camera views for evaluation only.",
+        "我会截取一段 Replica 序列，固定关键帧和优化总次数，回放两遍。一遍把额外次数分给损失高的帧，另一遍随机分配。事先留出几个视角，只做评估，全程不参与优化。"
+      ],
+      "criterion": [
+        "Compare PSNR on those held-out views across several random seeds. If the high-loss frames improve but the held-out views do not, I’d limit the claim to better fits at the training views.",
+        "换几个随机种子，比较留出视角的 PSNR。若只有高损失帧变清晰，留出的视角没有改善，我会把结论限定在对训练视角的拟合上。"
+      ]
+    },
     "source": "https://arxiv.org/pdf/2410.00486"
   }
 }

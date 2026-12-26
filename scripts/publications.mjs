@@ -2,6 +2,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {site, escape as e} from './config.mjs';
 import {pair} from './i18n.mjs';
 import {drawPaper,marker} from './publication-figures.mjs';
+import {signature} from './signature.mjs';
 
 const topics = {
   perception: {label:['Perception','三维感知'], question:['Where is the object in 3D?','照片里的物体，离我们有多远？'], at:[23,43], color:'#ffcd87'},
@@ -51,6 +52,7 @@ function reference(p) {
 }
 function resources(p,full=false) {
   return `<div class="pub-resources">
+    ${full?'':`<a class="pub-test-link" href="${paperUrl(p)}#experiment">${pair('Proposed test','验证方案')}</a>`}
     <a href="${doiUrl(p)}">${full?'DOI '+e(p.doi):'DOI'}</a>
     ${p.project?`<a href="${e(p.project)}">${pair('Project','项目主页')}</a>`:''}
     ${p.repository?`<a href="${e(p.repository)}">GitHub</a>`:''}
@@ -98,9 +100,9 @@ function library() {
   return `<main id="main" class="site-width publications">
     <header class="pub-intro">
       <div class="pub-heading">
-        <div class="pub-kicker">${pair(site.author,site.authorZh)}<span>2021 – ${years[0]}</span></div>
+        <div class="pub-kicker"><a href="/about/">${pair(site.author,site.authorZh)}</a><span>2021 – ${years[0]}</span></div>
         <h1>${pair('Publications','研究论文')}</h1>
-        <p>${pair('How does a robot see the world, find its place on a map and decide where to go next?','机器人怎样看清眼前的世界，在地图上找到自己，再决定下一步往哪里走？')}</p>
+        <p>${pair('How does a robot find its way when every stretch of tunnel looks the same? My collaborators and I study perception, mapping and exploration. In each reading note, I propose a test that could change how we read the results.','隧道从头到尾都长得差不多，机器人靠什么认路？我和合作者从这样的难题出发，研究感知、建图与探索。每篇手记里，我都提出一个实验设想，看看换个条件，结论还能不能成立。')}</p>
         <div class="pub-actions"><a class="lime-button" href="#papers">${pair('Explore papers','浏览论文')}</a>${scholar()}</div>
         <dl class="pub-counts">${[[papers.length,'Papers','论文'],[journals,'Journal papers','期刊论文'],[papers.length-journals,'Conference papers','会议论文']].map(([n,en,zh])=>`<div><dt>${pair(en,zh)}</dt><dd>${n}</dd></div>`).join('')}</dl>
       </div>
@@ -112,7 +114,7 @@ function library() {
         <div class="pub-filters" hidden>
           <label class="pub-query"><span class="sr-only">${pair('Search papers','检索论文')}</span>
             <svg viewBox="0 0 24 24" width="20" aria-hidden="true" stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input type="search" placeholder="Title, author, DOI / 标题、作者、DOI" data-placeholder-en="Title, author, DOI" data-placeholder-zh="标题、作者、DOI">
+            <input type="search" placeholder="Search / 检索论文" data-placeholder-en="Title, author, DOI" data-placeholder-zh="标题、作者、DOI">
           </label>
           <label><span class="sr-only">${pair('Year','年份')}</span><select data-year-filter>${option('','All years','全部年份')}${years.map(y=>`<option>${y}</option>`).join('')}</select></label>
           <label><span class="sr-only">${pair('Publication type','发表类型')}</span><select data-type-filter>${option('','All types','全部类型')}${Object.entries(types).map(([k,label])=>option(k,...label)).join('')}</select></label>
@@ -175,17 +177,35 @@ function keyframeBudget(source) {
   </section>`;
 }
 
+function experiment({question,method,criterion}) {
+  return `<section class="pub-experiment" id="experiment" aria-labelledby="experiment-heading">
+    <header>
+      <div class="pub-label">${pair('My proposed test','我的实验设想')}</div>
+      <h2 id="experiment-heading">${pair(...question)}</h2>
+    </header>
+    <dl>
+      <dt>${pair('Set up the comparison','设置对照')}</dt>
+      <dd>${pair(...method)}</dd>
+      <dt>${pair('Interpret the outcome','如何判断')}</dt>
+      <dd>${pair(...criterion)}</dd>
+    </dl>
+  </section>`;
+}
+
 function reading(p) {
   const note=notes[p.id], topic=topics[p.topic];
   const related=papers.filter(q=>q.topic===p.topic && q!==p);
+  const charts=comparison(p);
   return `<main id="main" class="site-width publications pub-reader" style="--tone:${topic.color}">
-    <div class="pub-trail"><a href="/publications/">${pair('Publications','研究论文')}</a>
-      <a href="/publications/#${p.topic}">${pair(...topic.label)}</a><span lang="en">${e(p.name)} · ${e(p.shortVenue)} · ${p.year}</span></div>
+    <nav class="pub-trail" aria-label="Publications / 研究论文"><a href="/publications/">${pair('Publications','研究论文')}</a>
+      <a href="/publications/#${p.topic}">${pair(...topic.label)}</a><span lang="en">${e(p.name)} · ${e(p.shortVenue)} · ${p.year}</span></nav>
     <header class="pub-reader-head">
       <h1>${pair(...note.question)}</h1>
+      <a class="pub-guide" href="/about/">${pair('Reading notes by '+site.author,site.authorZh+' · 论文手记')}</a>
       <p>${pair(...note.lead)}</p>
       <div class="pub-actions"><a class="lime-button" href="${doiUrl(p)}">${pair('Read paper','阅读原文')}</a>
       ${p.id==='cartgs'?`<a href="#keyframe-budget">${pair('Try the scheduler','试试关键帧调度')}</a>`:''}
+      <a href="#experiment">${pair('Proposed test','验证方案')}</a>
       <a href="#citation">${pair('Citation','引用信息')}</a>${scholar()}</div>
     </header>
     <section class="pub-method" aria-labelledby="method-heading">
@@ -206,16 +226,18 @@ function reading(p) {
     </section>
     ${p.id==='cartgs'?keyframeBudget(note.source):''}
     <section class="pub-evidence">
-      <div><h2>${pair('Evaluation','怎样验证')}</h2><p>${pair(...note.evidence)}</p>
-        ${comparison(p)}
+      <div><h2>${pair('Reported results','论文结果')}</h2><p>${pair(...note.evidence)}</p>
         <a href="${e(note.source)}">${(note.source.includes('arxiv.org/')?pair('Author manuscript','作者公开稿'):pair('Source','查阅来源'))} · ${e(new URL(note.source).hostname)}</a></div>
       <div><h2>${pair('Limits','结论的边界')}</h2><p>${pair(...note.limit)}</p></div>
+      ${charts?`<div class="pub-plots">${charts}</div>`:''}
     </section>
+    ${experiment(note.experiment)}
     <section id="citation">
       <h2>${pair('Published paper','正式发表版本')}</h2>
       <h3 lang="en"><a href="${doiUrl(p)}">${e(p.title)}</a></h3>
       ${byline(p)}${reference(p)}${resources(p,true)}
     </section>
+    ${signature()}
     <section class="pub-next">
       <h2>${pair('Related papers','同方向论文')}</h2>
       ${related.map(q=>`<a href="${paperUrl(q)}"><b>${e(q.name)}</b>${pair(...notes[q.id].question)}</a>`).join('')}
@@ -230,7 +252,7 @@ export function publicationSearch() {
       category:'publications',categoryEn:'Publications',categoryZh:'研究论文',
       descriptionEn:n.question[0],description:n.question[1],
       tags:[p.name,p.shortVenue,...topics[p.topic].label,...types[p.type]],
-      searchText:[p.doi,...p.authors,p.venue,...n.lead,...n.steps.flatMap(s=>[...s.name,...s.text])].join(' ')};
+      searchText:[p.doi,...p.authors,p.venue,...n.lead,...n.steps.flatMap(s=>[...s.name,...s.text]),...n.experiment.question].join(' ')};
   });
 }
 function schema(p) {

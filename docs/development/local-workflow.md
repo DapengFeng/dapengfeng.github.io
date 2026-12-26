@@ -56,6 +56,12 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
   </details>
 
+- `scripts/illustrations.mjs`, `scripts/signature.mjs`, `src/styles/journal.css`
+
+  [Illustrated reading links](illustrations.md), the author line and the gallery/list layouts. The browser remembers a layout choice in `feng-library-view` when local storage is available. Search and category filters use the same cards in both views.
+
+  [题图与阅读入口](illustrations.md)、文末署名及图文和列表布局。浏览器允许本地存储时，`feng-library-view` 记录读者选择的排版。切换排版时沿用当前卡片、搜索条件与分类。
+
 - `scripts/templates.mjs`
 
   Shared HTML page templates.

@@ -7,10 +7,10 @@
   <script type="application/json" id="article-metadata">{
   "titleEn": "From AdaGrad to AdamW: what sets each coordinate’s step?",
   "title": "从 AdaGrad 到 AdamW：每个坐标该走多远？",
-  "descriptionEn": "A diagonal metric turns gradient history into coordinate-wise step sizes. Follow one update through AdaGrad, RMSProp and Adam, then isolate the effect of weight decay with a zero-gradient experiment.",
-  "description": "从带权距离推导逐坐标步长，跟踪 AdaGrad、RMSProp 与 Adam 如何保存梯度历史，再以零数据梯度的算例区分 L₂ 正则与 AdamW 权重衰减。",
-  "cardDescriptionEn": "The first gradient of a quadratic is one hundred times larger along one axis. Three adaptive optimizers remove that imbalance, then diverge as their memories differ.",
-  "cardDescription": "面对相差百倍的两个梯度分量，三个优化器都能抵消尺度差异，后续更新却因记住的梯度历史不同而分开。",
+  "descriptionEn": "A single large gradient can influence many later updates. Compare what AdaGrad, RMSProp and Adam remember, then set the data gradient to zero to isolate the difference between L₂ regularization and AdamW’s weight decay.",
+  "description": "AdaGrad、RMSProp 和 Adam 都能用梯度历史调整步长，区别在于一次大梯度能影响后面多少步。再把数据梯度设为零，就可以单独看清 L₂ 正则和 AdamW 权重衰减的差别。",
+  "cardDescriptionEn": "Ten steps after a gradient spike, how much does it still affect the update? Track what each optimizer keeps in its denominator.",
+  "cardDescription": "一次异常大的梯度，过了十步还影响步长吗？答案藏在各个优化器的分母里。",
   "tags": [
     "Optimization",
     "AdaGrad",
@@ -32,7 +32,7 @@
 </head>
 <body>
 <main class="lesson">
-<p class="parallel-text"><span lang="en" data-lang="en">Start at (1, 1) on the same quadratic as in part 1, <span data-display="inline" data-math="f(x,y)=(x^2+100y^2)/2"></span>. The gradient is (1, 100). Using a single learning rate gives a displacement ratio of 1 to 100. What information could set a different scale for each coordinate without computing any second derivatives?</span><span lang="zh-CN" data-lang="zh">仍从 (1, 1) 出发，目标函数仍为 <span data-display="inline" data-math="f(x,y)=(x^2+100y^2)/2"></span>。起点处的梯度是 (1, 100)，用同一个学习率乘这两个数，横、纵位移之比就是 1 比 100。如果不显式计算二阶导数，优化器能凭什么为每个坐标选择不同的尺度？</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Suppose we are one unit away from the minimum on both axes. On the quadratic <span data-display="inline" data-math="f(x,y)=(x^2+100y^2)/2"></span>, the gradient at (1, 1) is (1, 100). Ordinary gradient descent would move a hundred times as far along the second axis. I want to see whether past gradients alone can tell us how to rescale those two displacements, and how long that choice will persist.</span><span lang="zh-CN" data-lang="zh">沿两条坐标轴看，我们离最低点都只差一个单位。可在函数 <span data-display="inline" data-math="f(x,y)=(x^2+100y^2)/2"></span> 上，起点 (1, 1) 处的梯度是 (1, 100)。照普通梯度下降的走法，纵向位移将是横向的 100 倍。如果优化器只知道历次梯度，它能怎样分别调整两个方向的位移？某一步的梯度又能影响后面多少步？</span></p>
 <h2 id="metric" class="parallel-text"><span lang="en" data-lang="en">Make the cost of moving depend on direction</span><span lang="zh-CN" data-lang="zh">让移动的代价随方向变化</span></h2>
 <p class="parallel-text"><span lang="en" data-lang="en">At step t, evaluate the gradient <span data-display="inline" data-math="g_t"></span> at the current parameter <span data-display="inline" data-math="\theta_{t-1}"></span>. The linear approximation to the loss change is <span data-display="inline" data-math="g_t^\top d"></span> for displacement d. Charge a quadratic cost for moving too far. If a positive diagonal matrix <span data-display="inline" data-math="D_t"></span> penalizes a coordinate more heavily, that coordinate moves less for the same gradient.</span><span lang="zh-CN" data-lang="zh">第 t 次更新时，在当前参数 <span data-display="inline" data-math="\theta_{t-1}"></span> 处计算梯度 <span data-display="inline" data-math="g_t"></span>。位移为 d 时，一阶近似给出的损失变化为 <span data-display="inline" data-math="g_t^\top d"></span>。再加一项二次代价来限制单步移动的距离。正对角矩阵 <span data-display="inline" data-math="D_t"></span> 决定每个坐标的移动代价；代价高的坐标，在相同梯度作用下就走得短。</span></p>
 <div class="shared-equation" data-math="d_t=\mathop{\arg\min}_{d}\left(g_t^\top d+\frac{1}{2\eta}d^\top D_t d\right)"></div>

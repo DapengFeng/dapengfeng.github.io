@@ -577,6 +577,246 @@
         "en": "Once an event is perceived, how can it influence behavior tomorrow? Connect sensory representations with learning, consolidation and recall.",
         "zh": "事件被看见之后，怎样影响明天的行为？把感觉表征接到学习、巩固与回忆的机制。"
       }
+    },
+    {
+      "source": "chaoshan-streets-and-sea",
+      "target": "jiuzhaigou-water-and-mountains",
+      "reason": {
+        "en": "On Nan’ao a bridge fades into the grey sea. In Jiuzhaigou, where does a reflection end and the lakebed begin?",
+        "zh": "在南澳，桥墩一排排隐进海天的灰色里。到了九寨沟，水里的树影和湖底的倒木，分得清吗？"
+      }
+    },
+    {
+      "source": "jiuzhaigou-water-and-mountains",
+      "target": "chaoshan-streets-and-sea",
+      "reason": {
+        "en": "A blade of grass frames the water in Jiuzhaigou. How much of Nan’ao’s sky fits inside a round scooter mirror?",
+        "zh": "在九寨沟，顺着草叶能望见一湾水。南澳岛上，一面圆圆的后视镜又装得下多少蓝天？"
+      }
+    },
+    {
+      "source": "dgx-spark-vs-mac-studio-local-llm",
+      "target": "llm-deployment-roi",
+      "reason": {
+        "en": "The model fits. How much of the API bill would this machine have to save each month to pay for itself?",
+        "zh": "模型装得下了。这台机器每月要省下多少 API 费，才能在退役前收回成本？"
+      }
+    },
+    {
+      "source": "learning-chip",
+      "target": "spike_notes",
+      "reason": {
+        "en": "A circuit records the instant a voltage crosses threshold. How does a leaky neuron model predict that instant?",
+        "zh": "电路能测出电压越过阈值的时刻。换成带漏电项的神经元模型，怎样把这个时刻算出来？"
+      }
+    },
+    {
+      "source": "frank-wolfe-algorithm",
+      "target": "optimizers-03-lion",
+      "reason": {
+        "en": "Replace the triangle with a box of allowed steps. Why does minimizing a linear function there give a sign update?",
+        "zh": "把三角形换成一个限制各坐标位移的方框。在线性近似下，为什么只看斜率的正负就能选出一步？"
+      }
+    },
+    {
+      "source": "optimizers-01-gradient-and-momentum",
+      "target": "optimizers-02-adaptive-steps",
+      "reason": {
+        "en": "The steep axis dictates the learning rate for both directions. What if each kept its own gradient history?",
+        "zh": "一个方向坡太陡，另一个也得跟着走小步。让两个方向各自记录梯度的变化，能分开调步长吗？"
+      }
+    },
+    {
+      "source": "optimizers-02-adaptive-steps",
+      "target": "optimizers-03-lion",
+      "reason": {
+        "en": "Adam tracks both the gradient and its square. If you keep only one moving average, how do you choose a direction?",
+        "zh": "Adam 要维护两组滑动平均。只留一组，怎样判断每个参数该往哪边走？"
+      }
+    },
+    {
+      "source": "optimizers-03-lion",
+      "target": "optimizers-04-sophia",
+      "reason": {
+        "en": "Two coordinates have the same slope, but one overshoots. Which curvature estimate could warn us before the step?",
+        "zh": "斜率同样是 1，一个坐标却越过了谷底。走这一步之前，能从曲率看出什么？"
+      }
+    },
+    {
+      "source": "optimizers-04-sophia",
+      "target": "optimizers-05-matrix-geometry",
+      "reason": {
+        "en": "Coordinatewise curvature misses how parameters move together. What can we learn from the rows and columns of a gradient matrix?",
+        "zh": "逐个坐标估计曲率，容易漏掉参数之间的联系。保留梯度矩阵的行列结构，能多看见什么？"
+      }
+    },
+    {
+      "source": "optimizers-05-matrix-geometry",
+      "target": "optimizers-06-comparing-training-runs",
+      "reason": {
+        "en": "Muon reshapes a matrix update. Does its advantage at a fixed token count survive when both optimizers get the same training time?",
+        "zh": "Muon 改变了矩阵更新的方向。把比较条件从相同的 token 数换成相同的训练时长，结果还一样吗？"
+      }
+    },
+    {
+      "source": "optimizers-06-comparing-training-runs",
+      "target": "benchmark-with-evidence",
+      "reason": {
+        "en": "Two runs finish seconds apart. Before crediting the optimizer, try reversing the order and checking the spread across runs.",
+        "zh": "两次训练只差几秒，怎么判断这点优势靠不靠谱？先在两个小循环上试试交换顺序、反复计时。"
+      }
+    },
+    {
+      "source": "pytorch-01-what-is-pytorch",
+      "target": "pytorch-04-autograd-engine",
+      "reason": {
+        "en": "A single entry of the left matrix affects two outputs. Where does the backward engine add their contributions?",
+        "zh": "左矩阵里的一个数影响了两个输出。沿着反向图找一找，两份梯度在哪一步加到一起？"
+      }
+    },
+    {
+      "source": "pytorch-04-autograd-engine",
+      "target": "optimizers-01-gradient-and-momentum",
+      "reason": {
+        "en": "The backward pass leaves a gradient in .grad. In gradient descent, how far should we step in the opposite direction?",
+        "zh": "反向传播把梯度留在了 .grad 里。用梯度下降更新参数，沿负梯度方向该走多远？"
+      }
+    },
+    {
+      "source": "roadster-02-battery-to-wheel-power",
+      "target": "roadster-03-four-contact-patches",
+      "reason": {
+        "en": "Split the extra 4,905 N of downforce between the axles. In a corner, which tyre has the least load left?",
+        "zh": "把新增的 4,905 N 下压力分给前后轴。进弯再踩刹车，哪只轮胎分到的载荷最少？"
+      }
+    },
+    {
+      "source": "roadster-03-four-contact-patches",
+      "target": "roadster-05-force-allocation",
+      "reason": {
+        "en": "After meeting the lateral force demand, how much drive can both sides deliver at zero net yaw moment?",
+        "zh": "轮胎分担了所需的横向力。若要求偏航合力矩为零，左右两侧合起来还能出多少驱动力？"
+      }
+    },
+    {
+      "source": "roadster-04-cold-gas-impulse",
+      "target": "roadster-05-force-allocation",
+      "reason": {
+        "en": "A jet sustains 10 kN for a full second. How much of that helps the car accelerate if the nozzle sits off centre?",
+        "zh": "喷流能把 10 kN 的推力维持一秒。喷嘴偏离车身中线后，有多少推力还能用来提速？"
+      }
+    },
+    {
+      "source": "roadster-05-force-allocation",
+      "target": "roadster-06-thermal-repeatability",
+      "reason": {
+        "en": "Before another gas-assisted launch, what limits the turnaround time? Check the cooling curve and the time to refill the tank.",
+        "zh": "再来一次喷气辅助起步，要等多久？对照电驱的冷却曲线和储罐的补气时间算一算。"
+      }
+    },
+    {
+      "source": "roadster-06-thermal-repeatability",
+      "target": "roadster-04-cold-gas-impulse",
+      "reason": {
+        "en": "To check the refill time, trace the gas back to the nozzle. Why does a steady thrust need a rising mass flow?",
+        "zh": "要核对补气时间，先回头算这一秒排掉了多少气。推力保持不变，为什么耗气却越来越快？"
+      }
+    },
+    {
+      "source": "financial-statements-01-three-statements",
+      "target": "financial-statements-02-owner-earnings",
+      "reason": {
+        "en": "The shop spent CNY 600,000 fitting out its premises. How much of that opening bill belongs in next year’s forecast?",
+        "zh": "店里添置设施花了 60 万元。估算明年能拿走多少钱，这笔开店支出还要再扣一遍吗？"
+      }
+    },
+    {
+      "source": "financial-statements-02-owner-earnings",
+      "target": "financial-statements-07-annual-report-practice",
+      "reason": {
+        "en": "Try the owner earnings calculation on Apple’s cash flow statement. Which number would you still have to estimate?",
+        "zh": "拿 Apple 的现金流量表试算一次所有者盈余。哪笔钱在报表上找得到，哪笔仍得自己估？"
+      }
+    },
+    {
+      "source": "financial-statements-03-returns-and-capital-allocation",
+      "target": "financial-statements-06-value-and-price",
+      "reason": {
+        "en": "See’s earned a high return on operating capital. What return did the acquisition price leave the buyer?",
+        "zh": "喜诗糖果用很少的经营资本就赚到了可观的利润。把分母换成收购价，买家的回报率还有多高？"
+      }
+    },
+    {
+      "source": "financial-statements-04-management-incentives",
+      "target": "financial-statements-06-value-and-price",
+      "reason": {
+        "en": "A buyback cuts the share count. What price would make the remaining owners poorer per share?",
+        "zh": "回购能减少股数。买到什么价格，留下来的股东反而要蒙受损失？"
+      }
+    },
+    {
+      "source": "financial-statements-05-liquidity-risk",
+      "target": "financial-statements-10-pingan-capital-allocation",
+      "reason": {
+        "en": "Before Ping An pays a dividend, how much cash has actually reached the parent company from its subsidiaries?",
+        "zh": "到付款日，钱到账了吗？拿平安的分红做一次核对，看看子公司向母公司实际汇了多少钱。"
+      }
+    },
+    {
+      "source": "financial-statements-07-annual-report-practice",
+      "target": "financial-statements-08-cpic-profit-quality",
+      "reason": {
+        "en": "Apple’s earnings growth called for a look at taxes. Which investment adjustments explain the gap between CPIC’s two profit measures?",
+        "zh": "读 Apple 要拆开所得税的影响。读太保，两项利润的差额里又有哪些投资波动？"
+      }
+    },
+    {
+      "source": "financial-statements-08-cpic-profit-quality",
+      "target": "financial-statements-10-pingan-capital-allocation",
+      "reason": {
+        "en": "A payout ratio uses reported profit. Ping An’s parent accounts reveal how much cash its subsidiaries actually sent upstream.",
+        "zh": "分红率的分母用的是利润。要查母公司实际收到了多少钱，可以从平安收到的银行股息查起。"
+      }
+    },
+    {
+      "source": "financial-statements-09-nci-new-business-value",
+      "target": "financial-statements-11-china-life-asset-liability",
+      "reason": {
+        "en": "New business value depends on assumed returns. Where do actual market swings show up in China Life’s current profit?",
+        "zh": "新华用投资回报假设估算新保单的价值。换到中国人寿，实际的市场涨跌又怎样进入当期利润？"
+      }
+    },
+    {
+      "source": "financial-statements-10-pingan-capital-allocation",
+      "target": "financial-statements-13-insurer-comparison",
+      "reason": {
+        "en": "Set Ping An’s bank aside. How does the group’s property and casualty underwriting compare with CPIC’s and PICC’s?",
+        "zh": "把平安的银行业务单独放在一边，它的财险承保表现和太保、人保相比如何？"
+      }
+    },
+    {
+      "source": "financial-statements-11-china-life-asset-liability",
+      "target": "financial-statements-09-nci-new-business-value",
+      "reason": {
+        "en": "Keep the policies fixed and lower the assumed return by half a percentage point. What happens to new business value at New China Life?",
+        "zh": "保单一张不换，只把投资回报假设下调半个百分点。新华保险的新业务价值会变多少？"
+      }
+    },
+    {
+      "source": "financial-statements-12-picc-underwriting-discipline",
+      "target": "financial-statements-13-insurer-comparison",
+      "reason": {
+        "en": "PICC’s lower expenses offset rising claims. How did the combined ratios at Ping An and CPIC move over the same period?",
+        "zh": "人保靠降低费用率抵消了赔付率上升的影响。同一时期，平安和太保的综合成本率怎样变化？"
+      }
+    },
+    {
+      "source": "financial-statements-13-insurer-comparison",
+      "target": "financial-statements-12-picc-underwriting-discipline",
+      "reason": {
+        "en": "All three combined ratios improved. At PICC, how much did losses outside motor insurance offset the profit on car policies?",
+        "zh": "三家财险的综合成本率都改善了。单看人保，车险赚到的钱，有多少被其他险种的亏损抵消了？"
+      }
     }
   ]
 }

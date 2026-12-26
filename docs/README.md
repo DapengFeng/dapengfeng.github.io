@@ -25,6 +25,7 @@ Agent 从根目录 [AGENTS.md](../AGENTS.md)开始，再阅读下列归属文档
 | Guide / 文档 | Scope / 内容 |
 | --- | --- |
 | [Local workflow and source map / 本地工作流与源码索引](development/local-workflow.md) | Installation, preview, build output, and implementation locations.<br>安装、预览、构建产物与实现位置。 |
+| [Illustrated reading links / 题图与阅读入口](development/illustrations.md) | Art sources, placement, crops and prompts.<br>题图来源、位置、裁切与提示词。 |
 | [Testing and validation / 测试与验证](development/testing.md) | Test commands, browser setup, reports, series checks, and verification limits.<br>测试命令、浏览器安装、报告、专题检查与验证范围。 |
 
 ## 3. Deployment and services / 部署与服务

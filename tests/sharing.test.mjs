@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import jsQR from 'jsqr';
 import * as cheerio from 'cheerio';
 import {articleSharing,sharePaths} from '../scripts/sharing.mjs';
+import {localArt} from '../scripts/sharing-assets.mjs';
 import {site} from '../scripts/config.mjs';
 const posts=JSON.parse(await fs.readFile('dist/search-index.json','utf8')).filter(p=>p.kind==='article');
 async function decoded(file){const {data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});return jsQR(new Uint8ClampedArray(data),info.width,info.height)?.data;}
@@ -26,6 +27,21 @@ test('photo and technical posters retain scannable QR codes in every language',a
  for(const slug of ['jiuzhaigou-water-and-mountains','pytorch-01-what-is-pytorch']){
   const post=posts.find(p=>p.slug===slug);
   for(const mode of ['en','zh','both'])assert.equal(await decoded('dist'+sharePaths(post).poster(mode)),site.url+post.url);
+ }
+});
+test('the illustrated area distinguishes every published article independently of its title',async()=>{
+ const illustrations=new Set();
+ for(const p of posts){
+  const plate=await sharp('dist'+sharePaths(p).poster('both')).extract({left:54,top:138,width:792,height:392})
+    .resize(16,8).raw().toBuffer();
+  const key=plate.toString('base64');
+  assert.ok(!illustrations.has(key),'Duplicate article illustration: '+p.slug);
+  illustrations.add(key);
+ }
+});
+test('the renderer only reads artwork from the two local asset directories',()=>{
+ for(const path of ['https://example.org/image.png','/assets/content/../private.png','/assets/plates/../../private.png']){
+  assert.throws(()=>localArt(path));
  }
 });
 test('sharing metadata escapes markup and platform URLs preserve the canonical address',()=>{

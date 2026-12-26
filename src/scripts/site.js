@@ -114,7 +114,7 @@
     try { const all=await loadSearch(); if(query!==input.value.trim().toLowerCase())return;
       const tokens=query.split(/\s+/).filter(Boolean);
       const found=all.map((record,order)=>({record,order,score:searchScore(record,tokens)})).filter(item=>item.score>=0).sort((a,b)=>b.score-a.score||a.order-b.order).slice(0,12).map(item=>item.record);
-      results.innerHTML=found.length?found.map(p=>`<a class="search-result" href="${esc(p.url)}"><small>${p.date?esc(p.date)+' · ':''}${bi(p.categoryEn||'Note',p.categoryZh||'笔记')}</small><strong>${p.title===p.titleEn?esc(p.title):bi(p.titleEn||p.title,p.title||p.titleEn)}</strong><span>${bi(excerpt(p,'en',tokens),excerpt(p,'zh',tokens))}</span></a>`).join(''):`<div class="empty-state">${bi('No matching notes. Try another keyword.','没有找到匹配的笔记，试试其他关键词。')}</div>`;
+      results.innerHTML=found.length?found.map(p=>`<a class="search-result" href="${esc(p.url)}">${p.cover?`<img class="search-thumb" alt="" width="88" height="58" loading="lazy" src="${esc(p.cover)}">`:''}<small>${p.date?esc(p.date)+' · ':''}${bi(p.categoryEn||'Note',p.categoryZh||'笔记')}</small><strong>${p.title===p.titleEn?esc(p.title):bi(p.titleEn||p.title,p.title||p.titleEn)}</strong><span>${bi(excerpt(p,'en',tokens),excerpt(p,'zh',tokens))}</span></a>`).join(''):`<div class="empty-state">${bi('No matching notes. Try another keyword.','没有找到匹配的笔记，试试其他关键词。')}</div>`;
     }catch{results.innerHTML=bi('Search could not load. Please try again.','搜索暂时无法加载，请重试。');}
   }
   function openSearch(){revealHeader();if(!dialog.open)dialog.showModal();input.focus();search();}
@@ -126,10 +126,28 @@
   const grid=$('[data-library]');
   if(grid){
     const cards=[...grid.children], categoryButtons=$$('[data-category-filter]'), queryInput=$('#library-search'), sort=$('#article-sort');
+    const viewChoice=$('.view-choice');
+    if(viewChoice){
+      viewChoice.hidden=false;
+      const chooseView=mode=>{
+        grid.dataset.layout=mode;
+        for(const button of viewChoice.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.view===mode));
+      };
+      try{if(localStorage.getItem('feng-library-view')==='list')chooseView('list');}catch{}
+      viewChoice.addEventListener('click',event=>{
+        const mode=event.target.closest('button')?.dataset.view;if(!mode)return;
+        chooseView(mode);
+        try{localStorage.setItem('feng-library-view',mode);}catch{}
+      });
+    }
     const params=new URLSearchParams(location.search);let category=params.get('category')||'all';if(!categoryButtons.some(b=>b.dataset.categoryFilter===category))category='all';
+    let categoryLanding=category!=='all';
     if(queryInput)queryInput.value=params.get('q')||'';
     function filter(sync=false){
       const query=(queryInput?.value||'').trim().toLowerCase(),tokens=query.split(/\s+/).filter(Boolean);
+      // Do not move the tabs under the pointer as readers switch topics.
+      if(category==='all')categoryLanding=false;
+      $('.series-links')?.toggleAttribute('hidden',!!query||categoryLanding);
       let count=0;for(const card of cards){const shown=(category==='all'||card.dataset.category===category)&&tokens.every(t=>card.dataset.search.includes(t));card.hidden=!shown;if(shown)count++;}
       categoryButtons.forEach(b=>{const active=b.dataset.categoryFilter===category;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
       const chinese=document.documentElement.dataset.language==='zh';
@@ -138,14 +156,18 @@
       $('.empty-state').hidden=count>0;$('#result-count').innerHTML=bi(`${count} notes in the collection`,`共 ${count} 篇笔记`);
       if(sync){const url=new URL(location.href);category==='all'?url.searchParams.delete('category'):url.searchParams.set('category',category);query?url.searchParams.set('q',query):url.searchParams.delete('q');history.replaceState(null,'',url);}
     }
-    categoryButtons.forEach(b=>b.addEventListener('click',()=>{category=b.dataset.categoryFilter;filter(true);}));queryInput?.addEventListener('input',()=>filter(true));sort?.addEventListener('change',()=>filter());
+    categoryButtons.forEach(b=>b.addEventListener('click',()=>{
+      const top=b.getBoundingClientRect().top;
+      category=b.dataset.categoryFilter;
+      filter(true);
+      const delta=b.getBoundingClientRect().top-top;
+      if(delta)window.scrollBy({top:delta,behavior:'instant'});
+    }));
+    queryInput?.addEventListener('input',()=>filter(true));
+    sort?.addEventListener('change',()=>filter());
     window.addEventListener('languagechange',()=>filter());
     $('[data-reset-filters]')?.addEventListener('click',()=>{category='all';if(queryInput)queryInput.value='';filter(true);});filter();
   }
   // Retire the previous Jekyll cache worker, if this browser used the old site.
   if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(regs=>regs.filter(r=>new URL(r.active?.scriptURL||location.href).pathname==='/sw.js'||new URL(r.active?.scriptURL||location.href).pathname==='/assets/scripts/sw.js').forEach(r=>r.unregister())).catch(()=>{});
 })();
-// A quiet pointer light follows the cards, without changing their layout.
-if(matchMedia('(pointer: fine)').matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
- document.querySelectorAll('.knowledge-card,.category-tile').forEach(card=>card.addEventListener('pointermove',event=>{const r=card.getBoundingClientRect();card.style.setProperty('--pointer-x',`${event.clientX-r.left}px`);card.style.setProperty('--pointer-y',`${event.clientY-r.top}px`);}));
-}

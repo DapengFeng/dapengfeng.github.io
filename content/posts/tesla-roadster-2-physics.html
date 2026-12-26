@@ -3,10 +3,10 @@
 <script type="application/json" id="article-metadata">{
   "titleEn": "Roadster engineering 01: beyond the tyre limit",
   "title": "Roadster 技术拆解 01：突破轮胎限制",
-  "descriptionEn": "Start with a target: reach 60 mph in one second. Derive the required force, compare suction with direct thrust, and make each added system justify its power and mass.",
-  "description": "先定目标：一秒达到 60 mph。反算需要的力，比较负压与直接推力，再检查每一套新增装置能否挣回自己的功耗与重量。",
-  "cardDescriptionEn": "The series opens with the force budget: what must change when more motor torque no longer produces more acceleration?",
-  "cardDescription": "连载从受力预算开始：当更大的电机转矩也无法提高加速度，应该改变哪一条限制？",
+  "descriptionEn": "A one-second run from rest to 60 mph takes an average net force of 26.82 kN per tonne. Underbody suction and a jet can both help close the gap, but each adds mass and draws on a different energy supply.",
+  "description": "从静止到 60 mph，若只用一秒，每吨车重就需要平均 26.82 kN 的前向合力。车底抽气和直接喷气都能帮上忙，装置自身的重量和能耗又会抵消多少收益？",
+  "cardDescriptionEn": "Once the tyres run out of grip, suction can increase the load they carry. A jet gives the car a second source of thrust.",
+  "cardDescription": "轮胎抓地力用尽后，车底抽气能增加轮载，喷流则能直接推动车身。",
   "date": "2026-10-17",
   "category": "physics",
   "series": {
@@ -213,9 +213,9 @@ html[data-language="zh"] .rd-power-details summary [data-lang]+[data-lang]::befo
 
 </style></head>
 <body><div class="lesson rd-article">
-<h2 class="parallel-text rd-section" id="force-first"><span lang="en" data-lang="en">Choose the constraint to change</span><span lang="zh-CN" data-lang="zh">先决定要改变哪一条限制</span></h2>
-<p class="parallel-text"><span lang="en" data-lang="en">Set a target: take a car from rest to 60 mph in one second. Begin with the force that this motion requires, then ask which component prevents the car from delivering it. If the tyres already use all available grip, more motor torque alone cannot close the gap. A useful design must change the contact conditions or provide another path for force. This first installment compares those paths and their costs; the rest of the series follows the hardware needed to make the force available.</span><span lang="zh-CN" data-lang="zh">先定一个目标：让车从静止开始，在一秒内达到 60 mph。先算这个动作需要多少力，再找出什么限制了车辆提供这股力。如果轮胎已经用尽抓地力，只增加电机转矩就补不上差距。有效的设计必须改变接触条件，或增加另一条受力路径。本期先比较这些路径及其代价，后续再逐步检查：需要怎样的硬件，才能真正把这些力交出来。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">Suction increases the force tyres can transmit; a jet adds force directly to the car. The difference is geometric: <strong>one enlarges the tyre-force circle, the other shifts the total-force envelope.</strong> Here forward force is horizontal, cornering force vertical, and one unit is the car’s weight, <span data-math="mg" data-display="inline"></span>.</span><span lang="zh-CN" data-lang="zh">负压增加轮胎能传递的力，喷流直接给车身增加推力。两者在图上的区别是：<strong>一个扩大轮胎受力的圆，一个平移整车合力的范围。</strong>横轴表示向前的力，纵轴表示转弯的力，单位是车重 <span data-math="mg" data-display="inline"></span>。</span></p>
+<h2 class="parallel-text rd-section" id="force-first"><span lang="en" data-lang="en">Where does the forward force come from?</span><span lang="zh-CN" data-lang="zh">让车向前加速的力从哪里来？</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">Imagine a launch with the tyres already at their grip limit. Double the torque at the wheels. How much faster does the car accelerate? In the simplest model the gain is zero. The motor turns the wheels, but the road has to push the car forward. Once that force reaches its limit, I want to know what else the car can push against.</span><span lang="zh-CN" data-lang="zh">假设起步时轮胎已经用尽抓地力。把轮端转矩翻一倍，加速度能提高多少？在最简单的模型里，答案是零。电机带动车轮旋转，真正向前推车的却是地面。算到这一步，我想追问的是，除了地面，车还能借谁的力？</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">A fan draws air from under the car, pressing the tyres harder against the road. A jet expels gas backwards and pushes the car forwards. In the diagram, <strong>suction expands the circle of available tyre forces, while a fixed forward thrust shifts the whole circle to the right.</strong> The axes show forward and lateral force in units of vehicle weight <span data-math="mg" data-display="inline"></span>.</span><span lang="zh-CN" data-lang="zh">风扇抽走车底的空气，压差让轮胎更紧地压在路面上。喷嘴把气体向后排出，车身受到向前的反作用力。<strong>吸附让轮胎的受力圆扩大，恒定的前向推力则把整个圆向右平移。</strong>图中横轴表示前向力，纵轴表示横向力，都以车重 <span data-math="mg" data-display="inline"></span> 为单位。</span></p>
 <figure id="force-envelope" class="rd-envelope" data-roadster-envelope aria-labelledby="rd-envelope-title">
   <div class="rd-envelope-heading" id="rd-envelope-title">
     <span lang="en" data-lang="en">Three ways to change the available force</span>
@@ -305,7 +305,7 @@ html[data-language="zh"] .rd-power-details summary [data-lang]+[data-lang]::befo
   </figcaption>
 </figure>
 <p class="parallel-text"><span lang="en" data-lang="en">The strongest illustrative case reaches <strong>2.50g</strong> in a straight line if the drivetrain can use all the grip. A full, no-rollout second from rest to 60 mph requires <strong>2.74g on average</strong>. Even the ideal example falls short: held constant, its best time is 1.094 s. These are model results, not Roadster measurements.</span><span lang="zh-CN" data-lang="zh">图中最强的示例，在电驱能用足全部抓地力时，直线加速度达到 <strong>2.50g</strong>。真正从静止开始，不扣除 rollout，在完整一秒内达到 60 mph，需要平均约 <strong>2.74g</strong>。示例即使全程保持理想上限，最快也需 1.094 秒。这些是模型结果，不是 Roadster 实测。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">That gap gives us a design problem: <a href="#launch-design-space">how much suction or direct thrust would close it?</a> Then the harder tradeoff: <a href="#fan-power-tradeoff">when does the fan consume more useful drive power than its extra grip is worth?</a></span><span lang="zh-CN" data-lang="zh">由此可以反算设计条件：<a href="#launch-design-space">增加多少吸附力或直接推力，才能补上差距？</a>接着再算代价：<a href="#fan-power-tradeoff">什么时候，风扇占用的驱动功率会抵消新增抓地力的收益？</a></span></p>
+<p class="parallel-text"><span lang="en" data-lang="en"><a href="#launch-design-space">How much suction or direct thrust would bridge the gap from 2.50g to 2.74g?</a> If the fan shares a power supply with the drive motors, the gain in grip at low speed comes at the cost of motor power at higher speed. <a href="#fan-power-tradeoff">When does the trade turn against us?</a></span><span lang="zh-CN" data-lang="zh">从 2.50g 到 2.74g，<a href="#launch-design-space">要增加多少吸附力或直接推力才能补上缺口？</a>假如风扇与电驱共用电源，低速时轮胎能传递更大的力，高速时电机却可能因为风扇分走功率而少出力。<a href="#fan-power-tradeoff">在什么条件下，这笔账开始变得不划算？</a></span></p>
 <h2 class="parallel-text rd-section" id="watch-the-event"><span lang="en" data-lang="en">What the Roadster demonstration shows</span><span lang="zh-CN" data-lang="zh">从 Roadster 的演示看起</span></h2>
 <p class="parallel-text"><span lang="en" data-lang="en">Tesla’s <strong>15 October 2026 Roadster event</strong>, featuring Elon Musk and the engineering team, puts both ideas on display. Its published sequences include inverted contact on a ramp and an airborne roll. The useful engineering question is how electric drive, fan suction and cold-gas thrust work together—and how their limits move as the car accelerates, turns or leaves the surface.</span><span lang="zh-CN" data-lang="zh"><strong>2026 年 10 月 15 日，Elon Musk 与工程团队参与的 Tesla Roadster 发布活动</strong>，把这两条思路放到了同一辆车上。官方影像包括倒置坡道上的贴附与空中翻滚。理解这些动作，需要看电驱、风扇负压与冷气推进怎样协同，以及车辆加速、转向、离开表面时，限制条件怎样随之变化。</span></p>
 <figure class="rd-video" id="roadster-video">

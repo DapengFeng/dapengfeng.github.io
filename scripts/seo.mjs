@@ -1,15 +1,19 @@
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
-import {seal} from './profile.mjs';
+import {artwork} from './illustrations.mjs';
+import {linkPreview,postArt,localArt,sectionName} from './sharing-assets.mjs';
+import {collectSeries} from './series.mjs';
+import {drawPaper} from './publication-figures.mjs';
+import {papers,publicationSearch} from './publications.mjs';
 import {editorial} from './editorial-views.mjs';
-import {site, categories, escape as e} from './config.mjs';
+import {site, categories} from './config.mjs';
 
 const pageInfo = {
   '/': [`${site.author} · ${editorial.about.role.en}`, `${site.authorZh} · ${editorial.about.role.zh}`, site.descriptionEn, site.description],
   '/projects/': ['Projects and datasets', '项目与数据', 'Explore robotics software, multi-sensor datasets and reproducible parallel computing benchmarks from Dapeng Feng and collaborators.', '浏览冯大鹏参与的机器人研究项目、多传感器数据集，以及并行计算压测的源码和数据。'],
-  '/blog/': ['Knowledge notebook', '知识库', 'Browse bilingual notes on mathematics, physics, systems programming, and reproducible benchmarks.', '浏览数学、物理、系统编程与可复现基准测试的中英双语笔记。'],
-  '/categories/': ['Knowledge categories', '知识分类', 'Find visual notes by subject: mathematics and algorithms, physics and models, systems and performance, and benchmarks.', '按主题查找可视化笔记：数学与算法、物理与模型、系统与性能、基准测试。'],
-  '/archive/': ['Article timeline', '文章时间线', 'Explore all notes by their first publication date, from earlier algorithm notes to interactive visual essays.', '按首次发布日期浏览全部笔记，从早期算法记录到交互式可视化长文。'],
+  '/blog/': ['Dapeng Feng’s notebook', '冯大鹏的笔记', 'Follow a question into the code, measurements or photographs behind it. Browse Dapeng Feng’s bilingual essays and series.', '从一个问题出发，走进背后的代码、实测数据或旅行现场。浏览冯大鹏的双语文章与专题。'],
+  '/categories/': ['Topics', '按主题阅读', 'Explore Dapeng Feng’s writing on mathematics, physics, computation, benchmarking, neuroscience, finance and travel.', '按数学、物理、系统、基准测试、神经科学、金融与旅行浏览冯大鹏的文章。'],
+  '/archive/': ['Chronology', '写作时间线', 'Read Dapeng Feng’s essays in order of first publication, from early notes on algorithms to interactive studies of perception and computation.', '按首次发表时间读冯大鹏的笔记，从早期算法记录到感知与计算的交互实验。'],
   '/about/': ['About Dapeng Feng', '关于冯大鹏', 'How Dapeng Feng studies robot perception, tests engineering decisions and writes about the world around him.', '认识冯大鹏，了解他如何研究机器人感知、验证工程判断，记录旅途中的见闻。'],
   '/404.html': ['Page not found', '页面未找到', 'This page could not be found. Browse the knowledge notebook to continue exploring.', '未找到此页面，可前往知识库继续探索。'],
 };
@@ -17,7 +21,14 @@ const bilingual = (en, zh) => en === zh ? en : `${en} / ${zh}`;
 const absolute = path => site.url + path;
 function sharingImage(post,url) {
   const work=editorial.works.find(w=>w.url===url);
-  return `/assets/social/${post?.slug || (work ? 'work-'+work.anchor : 'site')}.png`;
+  const collection=/^\/(series|publications)\/([a-z0-9-]+)\/$/.exec(url);
+  let key='site';
+  if(post)key=post.slug;
+  else if(work)key='work-'+work.anchor;
+  else if(collection)key=collection[1]+'/'+collection[2];
+  else if(url.startsWith('/math/'))key='daily-math';
+  else if(url==='/publications/')key='publications';
+  return `/assets/social/${key}.png`;
 }
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
@@ -33,7 +44,9 @@ export function optimizePage(html, url, post, pageMetadata, researchEntity) {
     $(`meta[${attribute}="${key}"]`).remove();
     $('head').append($('<meta>').attr(attribute, key).attr('content', value));
   }
-  $('title').text(`${title} · FENG`).attr('data-en', `${titleEn} · FENG`).attr('data-zh', `${titleZh} · FENG`);
+  const en=titleEn.includes(site.author)?titleEn:`${titleEn} · ${site.author}`;
+  const zh=titleZh.includes(site.authorZh)?titleZh:`${titleZh} · ${site.authorZh}`;
+  $('title').text(bilingual(en,zh)).attr('data-en',en).attr('data-zh',zh);
   $('link[rel="canonical"]').attr('href', canonical);
   meta('name', 'description', description);
   meta('name', 'author', `${site.author} / ${site.authorZh}`);
@@ -41,7 +54,7 @@ export function optimizePage(html, url, post, pageMetadata, researchEntity) {
   for (const [name, value] of [['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', process.env.BING_SITE_VERIFICATION]]) {
     if (value?.trim()) meta('name', name, value.trim());
   }
-  for (const [key, value] of Object.entries({title, description, url: canonical, type: post ? 'article' : 'website', site_name: 'FENG / Knowledge Lab', image, 'image:type': 'image/png', 'image:width': '1200', 'image:height': '630', 'image:alt': title})) meta('property', `og:${key}`, value);
+  for (const [key, value] of Object.entries({title, description, url: canonical, type: post ? 'article' : 'website', site_name: bilingual(site.author,site.authorZh), image, 'image:type': 'image/png', 'image:width': '1200', 'image:height': '630', 'image:alt': title})) meta('property', `og:${key}`, value);
   for (const [key, value] of Object.entries({card: 'summary_large_image', creator: '@' + new URL(site.x).pathname.slice(1), title, description, image, 'image:alt': title})) meta('name', `twitter:${key}`, value);
   if (post) {
     meta('property', 'article:published_time', post.date);
@@ -53,7 +66,7 @@ export function optimizePage(html, url, post, pageMetadata, researchEntity) {
   const personId = absolute('/about/#person'), websiteId = absolute('/#website'), pageId = `${canonical}#webpage`;
   const graph = [
     {'@type': 'Person', '@id': personId, name: site.author, alternateName: site.authorZh, url: absolute('/about/'), jobTitle: editorial.about.role.en, sameAs: [site.github, site.scholar, site.x]},
-    {'@type': 'WebSite', '@id': websiteId, url: absolute('/'), name: 'FENG / Knowledge Lab', alternateName: 'FENG / 知识实验室', inLanguage: ['en', 'zh-CN'], author: {'@id': personId}},
+    {'@type': 'WebSite', '@id': websiteId, url: absolute('/'), name: site.author, alternateName: site.authorZh, inLanguage: ['en', 'zh-CN'], author: {'@id': personId}},
     {'@type': url === '/about/' ? 'AboutPage' : post || url === '/' || url === '/404.html' ? 'WebPage' : 'CollectionPage', '@id': pageId, url: canonical, name: title, description, inLanguage: ['en', 'zh-CN'], isPartOf: {'@id': websiteId}, primaryImageOfPage: {'@type': 'ImageObject', url: image, width: 1200, height: 630}},
   ];
   if (url === '/about/') graph[2].mainEntity = {'@id': personId};
@@ -84,63 +97,74 @@ export function optimizePage(html, url, post, pageMetadata, researchEntity) {
   return $.html();
 }
 
-// Render the same editorial plates used on the homepage into static social cards.
-// Crawlers can display the image without the site's CSS, JavaScript or web fonts.
+// Render local artwork and text together. Crawlers do not need CSS or JavaScript.
+const titles=(en,zh)=>[{text:en,size:52,bold:true},{text:zh,size:35,gap:23}];
+
 export async function writeSharingImages(posts,write) {
-  const art = sharp('content/assets/profile/works.webp');
-  const {width,height} = await art.metadata();
-  const side = width / 3;
-  if (side !== height || editorial.works.length !== 3) throw Error('Expected three square panels for the profile artwork');
-  const cards = new Map([['/',null], ...posts.map(post=>[post.url,post])]);
-  for (const work of editorial.works) if (!cards.has(work.url)) cards.set(work.url,null);
-  for (const [url,post] of cards) {
-    const index = editorial.works.findIndex(w=>w.url===url);
-    const png = index < 0 && post
-      ? await articleCard(post)
-      : await profileCard(art,side,index);
-    await write(sharingImage(post,url).slice(1),png);
+  const save=async (url,post,card)=>write(sharingImage(post,url).slice(1),await linkPreview(card));
+  const featured=new Set(editorial.works.map(w=>w.url));
+  const art=sharp('content/assets/profile/works.webp');
+  const {width,height}=await art.metadata();
+  if(width!==3*height||editorial.works.length!==3)throw Error('Expected three square panels for the profile artwork');
+  await save('/',null,{
+    visual:{input:await art.toBuffer()},
+    kicker:editorial.about.role.en,
+    footer:bilingual(editorial.mission.title.en,editorial.mission.title.zh)
+  });
+  for(const [i,work] of editorial.works.entries()){
+    const panel=await art.clone().extract({left:i*height,top:0,width:height,height}).png().toBuffer();
+    await save(work.url,posts.find(p=>p.url===work.url),profileCard(work,panel));
+  }
+  for(const post of posts){
+    if(featured.has(post.url))continue;
+    await save(post.url,post,{
+      visual:postArt(post),
+      kicker:post.date.replaceAll('-','.'),
+      lines:titles(post.titleEn,post.title),
+      footer:sectionName(post)
+    });
+  }
+  for(const group of collectSeries(posts)){
+    const src=artwork('series-'+group.id);
+    await save(group.url,null,{
+      visual:src?localArt(src):postArt(group.posts[0]),
+      kicker:'Series   /   学习专题',
+      lines:titles(group.titleEn,group.title),
+      footer:`${group.posts.length} ${group.posts.length===1?'article':'articles'}   /   共 ${group.posts.length} 篇`
+    });
+  }
+  await save('/math/',null,{
+    visual:localArt(artwork('daily-math')),
+    kicker:'Mathematics   /   数学',
+    lines:titles('Daily mathematics','每日数学'),
+    footer:'Equations in motion   /   看公式如何变成图形'
+  });
+  await save('/publications/',null,{
+    visual:localArt('/assets/content/publications/lidar-town.webp'),
+    kicker:'Research   /   研究',
+    lines:titles('Publications','研究论文'),
+    footer:editorial.about.role.en
+  });
+  const questions=new Map(publicationSearch().map(item=>[item.url,item]));
+  for(const paper of papers){
+    const url=`/publications/${paper.id}/`;
+    if(featured.has(url))continue;
+    const question=questions.get(url);
+    const svg=cheerio.load(drawPaper(paper.id),{xml:true})('svg').attr('xmlns','http://www.w3.org/2000/svg');
+    await save(url,null,{
+      visual:{input:Buffer.from(svg.toString())},
+      kicker:paper.shortVenue+'   /   '+paper.year,
+      lines:[{text:paper.name,size:56,bold:true},{text:question.descriptionEn,size:33,gap:27},{text:question.description,size:27,gap:16}],
+      footer:'Research   /   研究论文'
+    });
   }
 }
 
-const sealAt = (x,y,size) => seal.replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `);
-async function profileCard(art,side,index) {
-  const work=editorial.works[index];
-  const picture=art.clone();
-  if (work) picture.extract({left:index*side,top:0,width:side,height:side});
-  const illustration=await picture.resize(work?510:1152).png().toBuffer();
-  const title=work?.title.en || site.author;
-  const lines=[];
-  for (const word of work?.text.en.split(' ') || []) {
-    if (!lines.length || lines.at(-1).length+word.length>35) lines.push(word);
-    else lines[lines.length-1]+=' '+word;
-  }
-  const typeface='DejaVu Serif,Georgia,serif';
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-    ${sealAt(58,48,60)}
-    <g font-family="${typeface}" fill="#f0f2ea">
-      <text x="140" y="94" font-size="${work?42:50}">${e(site.author)}</text>
-      <text x="1140" y="89" font-size="25" fill="#e4bf86" text-anchor="end">${e(work?.type.en || editorial.about.role.en)}</text>
-      ${work?`<text x="58" y="264" font-size="${title.length>17?49:72}">${e(title)}</text>
-      ${lines.map((line,i)=>`<text x="60" y="${340+i*46}" font-size="29" fill="#d4decc">${e(line)}</text>`).join('')}`:''}
-      <path d="M60 530H1140" stroke="#43513d"/>
-      <text x="60" y="588" fill="#baeaa3" font-size="28">${e(work?.action.en || editorial.mission.title.en)}</text>
-      <text x="1140" y="588" text-anchor="end" fill="#bdc7b5" font-size="24">${new URL(site.url).hostname}</text>
-    </g>
-  </svg>`;
-  return sharp({create:{width:1200,height:630,channels:3,background:'#09100b'}})
-    .composite([{input:illustration,top:work?60:127,left:work?665:24},{input:Buffer.from(svg)}])
-    .png().toBuffer();
-}
-
-async function articleCard(post) {
-  const title = post.titleEn || post.title;
-  const words = title.split(/\s+/), lines = [];
-  for (const word of words) {
-    if (!lines.length || `${lines.at(-1)} ${word}`.length > 34) lines.push(word);
-    else lines[lines.length - 1] += ` ${word}`;
-  }
-  const size = lines.length > 3 ? 45 : 58;
-  const step = size + 16;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101310"/><path d="M72 124H1128M72 520H1128" stroke="#43513d"/>${sealAt(1064,42,64)}<g font-family="DejaVu Sans,Arial,sans-serif"><text x="72" y="88" fill="#c0f47b" font-size="26">FENG / KNOWLEDGE LAB</text>${lines.map((line, i) => `<text x="72" y="${215 + i * step}" fill="#f0f2ea" font-size="${size}" font-weight="bold">${e(line)}</text>`).join('')}<text x="72" y="483" fill="#b2bba9" font-size="24">${e(`${post.date}   /   ${post.category.toUpperCase()}`)}</text><text x="72" y="573" fill="#b2bba9" font-size="25">${site.author}</text><text x="1128" y="573" text-anchor="end" fill="#c0f47b" font-size="25">dapengfeng.github.io</text></g></svg>`;
-  return sharp(Buffer.from(svg)).png().toBuffer();
+function profileCard(work,panel){
+  return {
+    visual:{input:panel},
+    kicker:bilingual(work.type.en,work.type.zh),
+    lines:[...titles(work.title.en,work.title.zh),{text:work.text.en,size:29,gap:24},{text:work.text.zh,size:26,gap:12}],
+    footer:bilingual(work.action.en,work.action.zh)
+  };
 }

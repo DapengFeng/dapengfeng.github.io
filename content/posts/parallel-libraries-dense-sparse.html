@@ -8,10 +8,10 @@
 {
   "titleEn": "Parallel matrix–vector benchmark: C++, Rust and Python",
   "title": "并行矩阵向量乘法基准测试：C++、Rust 与 Python",
-  "descriptionEn": "Sixteen CPU implementations of dense GEMV and CSR SpMV, including OpenMP, oneTBB, Rayon, Python executors, NumPy/SciPy and Numba. Measurements cover warm calls, startup, sustained throughput and process-tree PSS, with workload-specific selection guidance.",
-  "description": "对比 OpenMP、oneTBB、Rayon、Python 执行器、NumPy/SciPy、Numba 等十六种 CPU 实现，测量稠密 GEMV 与 CSR SpMV 的热调用、启动成本、持续吞吐和进程树 PSS，给出按负载划分的选型建议。",
-  "cardDescriptionEn": "With the same concentration of long sparse rows, OpenMP static had lower median latency in the baseline and dynamic had lower latency under sustained load on a busy CPU.",
-  "cardDescription": "同样的稀疏矩阵长行分布，在这台繁忙工作站上，基线测试中 OpenMP 静态调度耗时更短，大矩阵压测中则是动态调度更快。",
+  "descriptionEn": "On a busy i7-1270P, compare startup cost, warm calls, sustained throughput and process-tree memory across 16 CPU implementations. Which library would you try first for dense matrices, uniform sparse rows or a handful of very long rows?",
+  "description": "在一台繁忙的 i7-1270P 上，对照十六种 CPU 实现的启动成本、热调用耗时、持续吞吐与进程树内存。稠密矩阵、均匀稀疏矩阵和长行集中的稀疏矩阵，分别该先试哪种并行库？",
+  "cardDescriptionEn": "For clustered long rows, static OpenMP scheduling beat dynamic scheduling at baseline. The order reversed in the 16-worker stress test.",
+  "cardDescription": "在长行集中的稀疏矩阵上比较 OpenMP 的两种调度。基线测试中静态调度更快，16 路压测中动态调度更快。",
   "date": "2026-10-12",
   "category": "benchmark",
   "tags": ["C++", "Rust", "Python", "OpenMP", "oneTBB", "Rayon", "Numba", "Parallelism", "Sparse matrices"],
@@ -146,8 +146,8 @@
  </div>
 </figure>
 <p class="parallel-text">
- <span lang="en" data-lang="en"><strong>Selection summary.</strong> For standard matrix operations in Python, use NumPy/SciPy as the initial implementation. For a new native implementation covering this study's three large workloads, prioritize oneTBB: it records the lowest warm-call median in all three 16-worker stress cases. For regular loops in an existing C++ project, start with OpenMP; for Rust, use Rayon. The <a href="#practical-lessons">selection criteria</a> distinguish measured performance from integration-cost recommendations.</span>
- <span lang="zh-CN" data-lang="zh"><strong>选型摘要。</strong>Python 标准矩阵运算优先采用 NumPy/SciPy。针对本文三种大矩阵负载新增原生实现时，优先评估 oneTBB：本轮三项 16 路压测中，它的热调用中位数均最低。已有 C++ 项目的规则循环先采用 OpenMP，Rust 项目采用 Rayon。具体<a href="#practical-lessons">选型依据</a>区分实测性能与接入成本。</span>
+ <span lang="en" data-lang="en"><strong>What I would try first.</strong> For a new native implementation I would benchmark oneTBB first. It had the lowest median warm-call time in all three 16-worker stress cases. In an existing C++ codebase I would measure the gain over tuned OpenMP before adding a dependency. For Rust I would start with Rayon, and for standard Python matrix operations with NumPy or SciPy. The <a href="#practical-lessons">selection criteria</a> separate the measured times from the cost of integrating each library.</span>
+ <span lang="zh-CN" data-lang="zh"><strong>我会先试哪一个？</strong>从头写原生实现，我会先测 oneTBB。本轮三项 16 路压测里，它的热调用耗时中位数都最低。如果 C++ 项目已经用上 OpenMP，我会先比较几种调度策略，再看引入新依赖还能省多少时间。Rust 先试 Rayon，Python 的标准矩阵运算先用 NumPy 或 SciPy。具体的<a href="#practical-lessons">选型依据</a>里，实测耗时与接入成本分开讨论。</span>
 </p>
 <p class="parallel-text">
  <span lang="en" data-lang="en">A worker is a participating thread or process. The configured p specifies requested parallelism or a runtime limit; active concurrency is not sampled. The comparison concerns concrete implementations, not languages in isolation: Python scalar loops, BLAS calls and Numba-compiled loops use different execution paths.</span>
