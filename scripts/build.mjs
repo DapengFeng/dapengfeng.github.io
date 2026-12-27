@@ -15,6 +15,7 @@ import {localizePage,dictionary} from './i18n.mjs';
 import {optimizePage,writeSharingImages} from './seo.mjs';
 import {seal} from './profile.mjs';
 import {renderFeed} from './feeds.mjs';
+import {buildResponsiveImages} from './responsive-images.mjs';
 import {buildIllustrations,articleImage} from './illustrations.mjs';
 import {publicationPages,publicationSearch,bibliography} from './publications.mjs';
 export async function build(){
@@ -40,15 +41,16 @@ export async function build(){
   mathMeta.set(url,mathMetadata(t));
   await write(`assets/daily-math/${t.date}.json`,JSON.stringify({date:t.date,id:t.id,renderer:t.renderer,html:mathNote(t)}));
  }
+ await buildIllustrations(write);
+ const images=await buildResponsiveImages(write);
  for(const [file,html]of pages){
   const url=file==='index.html'?'/':'/'+file.replace(/index\.html$/, '');
   const group=series.find(group=>group.url===url);
-  let output=optimizePage(localizePage(html,posts),url,posts.find(post=>post.url===url),group?seriesMetadata(group):research.get(url)?.metadata || mathMeta.get(url),research.get(url)?.entity);
+  let output=optimizePage(localizePage(html,posts),url,posts.find(post=>post.url===url),group?seriesMetadata(group):research.get(url)?.metadata || mathMeta.get(url),research.get(url)?.entity,images);
   const future=/^\/math\/(\d{4}-\d{2}-\d{2})\/$/.exec(url);
   if(future&&future[1]>today)output=output.replace(/(<meta name="robots" content=")[^"]*/, '$1noindex,follow');
   await write(file,output);
  }
- await buildIllustrations(write);
  for(const post of posts)await renderShareAssets(post,write);
  await writeSharingImages(posts,write);
  for(const name of ['editorial','daily-math','site','legacy','reader','discussions','giscus-theme','sharing','support','typography','publications','profile','journal','attention'])await fs.copyFile(`src/styles/${name}.css`,`dist/assets/${name}.css`);
@@ -63,7 +65,7 @@ export async function build(){
  await write('assets/math-NOTICE','MathJax and MathJax-Newcm font, version 4.1.3.\nCopyright MathJax Consortium. Licensed under Apache-2.0; see mathjax-LICENSE.\nhttps://github.com/mathjax/MathJax-src\nhttps://github.com/mathjax/MathJax-fonts\n');
  await write('assets/favicon.svg',seal);
  // Search records contain only public discovery fields, not recommendation working data.
- const index=posts.map(p=>({kind:'article',slug:p.slug,url:p.url,title:p.title,titleEn:p.titleEn,description:p.cardDescription||p.description,descriptionEn:p.cardDescriptionEn||p.descriptionEn,date:p.date,category:p.category,categoryEn:categories.find(c=>c.id===p.category).en,categoryZh:categories.find(c=>c.id===p.category).name,tags:[...p.tags,...p.tags.map(t=>dictionary[t]||t)],searchTextEn:p.searchTextEn,searchTextZh:p.searchTextZh,featured:p.featured,archiveOnly:p.archiveOnly,minutes:p.minutes,cover:articleImage(p)}));
+ const index=posts.map(p=>({kind:'article',slug:p.slug,url:p.url,title:p.title,titleEn:p.titleEn,description:p.cardDescription||p.description,descriptionEn:p.cardDescriptionEn||p.descriptionEn,date:p.date,category:p.category,categoryEn:categories.find(c=>c.id===p.category).en,categoryZh:categories.find(c=>c.id===p.category).name,tags:[...p.tags,...p.tags.map(t=>dictionary[t]||t)],searchTextEn:p.searchTextEn,searchTextZh:p.searchTextZh,featured:p.featured,archiveOnly:p.archiveOnly,minutes:p.minutes,cover:images.get(articleImage(p))?.thumbnail||articleImage(p)}));
  index.push(...entries.filter(t=>t.date<=today).map(t=>({kind:'math',url:`/math/${t.date}/`,title:t.zh,titleEn:t.en,description:t.descriptionZh,descriptionEn:t.descriptionEn,date:t.date,category:'math',categoryEn:'DAILY MATHEMATICS',categoryZh:'每日数学',tags:[t.id],searchTextEn:[t.en,t.descriptionEn,t.readingEn].join(' '),searchTextZh:[t.zh,t.descriptionZh,t.readingZh].join(' ')})));
  index.push(...series.map(g=>{const [titleEn,title,descriptionEn,description]=seriesMetadata(g);const categories=[...new Set(g.posts.map(p=>p.category))];return {kind:'series',url:g.url,title,titleEn,description,descriptionEn,category:categories.length===1?categories[0]:'series',categoryEn:'LEARNING SERIES',categoryZh:'学习专题',tags:[...new Set(['系列','series',...g.posts.flatMap(p=>p.tags)])],searchText:g.posts.map(p=>p.title+' '+p.titleEn).join(' ')};}));
  index.push(...publicationSearch());

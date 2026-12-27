@@ -195,7 +195,7 @@ const shortTitles = {
 export function seriesLinks(posts) {
  const groups=collectSeries(posts);if(!groups.length)return '';
  return `<nav class="series-links" aria-label="Learning series / 学习专题">${groups.map(g=>`<a href="${g.url}">
-    ${plate(artwork('series-'+g.id),{eager:true})}
+    ${plate(artwork('series-'+g.id))}
     <strong>${pair(...(shortTitles[g.id]||[g.titleEn,g.title]))}</strong>
     <span>${pair(`${g.posts.length} essays`, `共 ${g.posts.length} 期`)}</span>
   </a>`).join('')}</nav>`;

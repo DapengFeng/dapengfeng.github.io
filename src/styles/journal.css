@@ -85,6 +85,20 @@
 .notebook .filter-tabs button { padding-block: 9px; white-space: normal; }
 .notebook .filter-tabs button.active { color: var(--brass); border-color: currentColor; }
 
+/* Keep offscreen cards out of the first layout, including unneeded font subsets. */
+@media screen {
+  .notebook [data-library] > .knowledge-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 460px;
+    overflow-clip-margin: 8px;
+    /* Paint containment isolates the illustration's blend mode. */
+    background-color: var(--bg);
+  }
+  .notebook [data-library][data-layout=list] > .knowledge-card {
+    contain-intrinsic-block-size: auto 150px;
+  }
+}
+
 /* Use one card structure in search results and in the reading suggestions. */
 .notebook .article-grid, .related-section .featured-grid {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 42px clamp(24px,3.5vw,56px);

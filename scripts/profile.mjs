@@ -1,3 +1,4 @@
+import {featuredArt} from './illustrations.mjs';
 import {pair} from './i18n.mjs';
 import {site, escape as e} from './config.mjs';
 import {editorial} from './editorial-views.mjs';
@@ -36,7 +37,7 @@ export function selectedWork() {
     <div class="section-heading"><h2 id="work-title">${pair('Selected work','代表作')}</h2></div>
     <div class="work-list">${editorial.works.map((work,i)=>`<article class="work">
       <a href="${work.url}" class="work-main">
-        <span class="work-art" aria-hidden="true" style="--offset:${50*i}%"></span>
+        <img class="work-art" src="${featuredArt(i)}" alt="" width="724" height="724" loading="lazy" decoding="async">
         <span class="work-kind">${text(work.type)}</span>
         <h3>${text(work.title)}</h3>
         <p>${text(work.text)}</p>

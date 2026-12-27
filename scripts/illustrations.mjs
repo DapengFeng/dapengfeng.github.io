@@ -71,9 +71,10 @@ const sheets = {
     'daily-math',
   ],
 };
-const featured = [null,'human-visual-system','parallel-libraries-dense-sparse'];
-const keys = new Set([...Object.values(sheets).flat(),...featured.filter(Boolean)]);
+const featured = ['cartgs','human-visual-system','parallel-libraries-dense-sparse'];
+const keys = new Set([...Object.values(sheets).flat(),...featured]);
 export const artwork = key => keys.has(key) ? '/assets/plates/'+key+'.webp' : '';
+export const featuredArt = index => artwork(featured[index]);
 export const articleImage = post => artwork(post.slug) || post.cover || '';
 export function plate(src, {eager=false}={}) {
   if (!src) return '';
@@ -93,7 +94,6 @@ export async function buildIllustrations(write) {
     const edges=[0,...breaks,height];
     if (ids.length!==3*(edges.length-1)) throw Error('Invalid illustration sheet '+file);
     for (const [i,id] of ids.entries()) {
-      if (!id) continue;
       const col=i%3,row=Math.floor(i/3);
       const left=Math.round(width*col/3),top=edges[row];
       const image=source.clone().extract({left,top,

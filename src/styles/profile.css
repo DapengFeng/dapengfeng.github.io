@@ -62,7 +62,8 @@ html[data-language="both"] :is(.hero-copy,.profile-page) h1 .i18n>[data-lang="zh
   display: block;
   width: 100%;
   aspect-ratio: 1.34;
-  background: url('/assets/content/profile/works.webp') var(--offset) center / 300% auto no-repeat;
+  height: auto;
+  object-fit: cover;
   mask-image: radial-gradient(ellipse 70% 68%,#000 55%,transparent 94%);
 }
 .work-main { width: 100%; flex: 1; }
@@ -112,6 +113,14 @@ html[data-language="zh"] :is(.profile-work,.profile-page,.profile-follow) p .i18
   html[data-language="both"] .home-math-stage .hero-copy h1 { font-size: clamp(33px,8.6vw,58px); }
   .profile-page h1 { font-size: clamp(44px,6vw,60px); }
   .profile-links { gap: 10px 20px; font-size: 17px; }
+}
+@media screen and (max-width:800px) {
+  .home-editorial :is(.home-routes,.recent-section,.work) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 500px;
+    overflow-clip-margin: 12px;
+    background-color: var(--bg);
+  }
 }
 @media(max-width:800px) {
   .profile-page .about-grid,.profile-letter,.profile-follow,.work-list { grid-template-columns: minmax(0,1fr); }

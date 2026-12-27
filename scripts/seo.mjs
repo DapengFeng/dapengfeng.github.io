@@ -1,3 +1,4 @@
+import {applyResponsiveImages} from './responsive-images.mjs';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 import {artwork} from './illustrations.mjs';
@@ -32,8 +33,9 @@ function sharingImage(post,url) {
 const json = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
 // One canonical bilingual document; no fictitious hreflang alternatives for UI modes.
-export function optimizePage(html, url, post, pageMetadata, researchEntity) {
+export function optimizePage(html, url, post, pageMetadata, researchEntity, images) {
   const $ = cheerio.load(html);
+  if (images) applyResponsiveImages($, images);
   const info = post ? [post.titleEn, post.title, post.descriptionEn, post.description] : pageMetadata || pageInfo[url];
   if (!info || info.some(value => typeof value !== 'string' || !value.trim())) throw Error(`Missing bilingual search metadata: ${url}`);
   const [titleEn, titleZh, descriptionEn, descriptionZh] = info;

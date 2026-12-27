@@ -66,7 +66,7 @@ function researchMap() {
   const fallback=key=>paperUrl(papers.find(p=>p.topic===key));
   return `<figure class="pub-map">
     <div class="pub-landscape">
-      <img src="/assets/content/publications/lidar-town.webp" width="1536" height="1024" alt="" fetchpriority="high">
+      <img src="/assets/content/publications/lidar-town.webp" sizes="(max-width:596px) calc(100vw - 36px), (max-width:800px) 560px, (max-width:1384px) 52vw, 720px" width="1536" height="1024" alt="" fetchpriority="high">
       <div class="pub-shade"></div>
       ${entries.map(([key,t])=>`<aside class="pub-tooltip" hidden data-preview="${key}" style="--tone:${t.color}" aria-hidden="true">
         ${pair(...t.question)}<span lang="en">${papers.filter(p=>p.topic===key).map(p=>e(p.name)).join(' · ')}</span>

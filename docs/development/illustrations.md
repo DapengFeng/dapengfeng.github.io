@@ -8,6 +8,12 @@ The eye and the processor reuse the [selected work illustration](local-workflow.
 
 眼球和处理器取自[代表作插图](local-workflow.md)，游记和芯片设计沿用各自的封面。没有专用配图的新文章仍可用原有 SVG 展示卡片。[发布规范](../authoring/publishing.md)介绍如何链接到例子，承担论证的图应遵守[设计与排版规范](../authoring/presentation.md)。
 
+## Responsive delivery / 按显示尺寸加载
+
+[The image builder](../../scripts/responsive-images.mjs) creates WebP variants in `dist/assets/resized/` before rendering HTML. The timeline and other small slots can use 160px thumbnails. Search uses the smallest available image directly. Keep the original `src` for fallback and the full artwork for sharing. When adding a new cover source or photo directory, register its size options in the builder. Keep explicit `sizes` on travel photos and the research map. Lazy cards use `auto` with a fallback width for older browsers. Keep high priority for the main visible illustration. Check actual requests with a cold cache on desktop and a high-density phone, verify image widths against their captions and test scrolling, filters and keyboard focus.
+
+[图片构建脚本](../../scripts/responsive-images.mjs)在生成 HTML 前将多档 WebP 输出到 `dist/assets/resized/`。时间线等小图位可选用 160 像素缩略图，站内搜索直接用最小一档。保留原图 `src` 作为回退，分享图仍用完整素材。新增封面来源或照片目录时，在构建脚本中登记所需尺寸。游记照片和研究地图保留明确的 `sizes`，懒加载卡片用 `auto` 并为旧浏览器提供备选宽度。高优先级留给首屏主图。用空缓存分别检查桌面和高像素密度手机实际请求的资源，对照图注核对图片宽度，并测试滚动、筛选和键盘焦点。
+
 ## Source prompts / 图版生成记录
 
 Built-in imagegen. Each prompt combines the opening below with one ordered list. The build needs neither a network connection to an image service nor a model key.
