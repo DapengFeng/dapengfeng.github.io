@@ -13,10 +13,29 @@ function mount(root){
  const initial=JSON.parse(root.querySelector('[data-math-entry]').textContent),initialHTML=note.innerHTML;
  const cache=new Map(initial.id?[[initial.date,{...initial,html:initialHTML}]]:[]);
  let request=0,controller,pendingDate;
+ // The canvas stays decorative. A native range changes the phase of the
+ // drawing and works with touch, the keyboard and a pointer.
+ let aperture,phase=0;
+ function mountScrubber(){
+  if(fixed||!current.scene){aperture=null;return;}
+  aperture=document.createElement('div');
+  aperture.className='math-aperture';
+  const scrub=document.createElement('input');
+  scrub.type='range';scrub.min='0';scrub.max='100';scrub.value='0';
+  scrub.setAttribute('aria-label','Move through the construction / 拖动观察图形变化');
+  scrub.addEventListener('input',()=>{
+   const next=Number(scrub.value)/100*Math.PI*2;
+   time+=next-phase;phase=next;
+   aperture.style.setProperty('--phase',scrub.value+'%');
+   draw();
+  });
+  aperture.append(scrub);
+  note.querySelector('.daily-math-identity').prepend(aperture);
+ }
  const empty='<div class="daily-math-identity"><h2 id="daily-math-title">'+window.LabI18n.bi('Mathematics archive','数学往期')+'</h2><a class="daily-math-source" href="/math/">'+window.LabI18n.bi('Browse the collection','浏览往期内容')+'</a></div>';
  function show(entry,date){
   current={date,scene:entry};time=1.4;root.dataset.date=date;root.dataset.scene=entry?.id||'';
-  note.innerHTML=entry?.html||empty;resume();
+  note.innerHTML=entry?.html||empty;phase=0;mountScrubber();resume();
  }
  async function selectDate(){
   clearTimeout(dateTimer);const calendar=dateInfo(),date=fixed||calendar.date;
@@ -101,14 +120,10 @@ function mount(root){
   if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
   if(!current.scene){root.dataset.rendered="true";return;}
-  // The mathematical construction belongs to the entire hero background, independent of text flow.
-  for(let x=20;x<width;x+=48)for(let y=24;y<height;y+=48){ctx.fillStyle='#a5bf8a18';ctx.fillRect(x,y,1.2,1.2);}
-  const archived=Boolean(fixed),compact=width<=960;
-  // Keep geometry at a stable aspect ratio. Portrait screens crop the atmosphere,
-  // rather than stretching curves or reserving an illustration panel in the layout.
-  const sceneWidth=archived?width*.96:compact?Math.max(620,width*1.35):Math.max(width*.94,Math.min(height*1.65,width*1.14));
+  const frameBox=aperture?.getBoundingClientRect()||box;
+  const sceneWidth=Math.min(frameBox.width,frameBox.height*1.8)*(fixed?.96:1);
   const sceneHeight=sceneWidth/1.8;
-  const centerX=width*(archived?.5:compact?.56:.61),centerY=archived?height*.5:compact?Math.min(height*.32,260):height*.40;
+  const centerX=frameBox.left-box.left+frameBox.width/2,centerY=frameBox.top-box.top+frameBox.height/2;
   ctx.save();ctx.translate(centerX-sceneWidth/2,centerY-sceneHeight/2);
   if(current.scene.renderer==='fourier')drawFourier(sceneWidth,sceneHeight);
   else if(current.scene.renderer==='lissajous')drawLissajous(sceneWidth,sceneHeight);

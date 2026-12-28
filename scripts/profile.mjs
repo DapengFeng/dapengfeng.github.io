@@ -18,17 +18,14 @@ export function identity() {
   return `<div class="hero-copy">
     <div class="overline home-overline">${text(editorial.about.role)}</div>
     <h1 id="home-title">${byName()}</h1>
-    <nav class="profile-links" aria-label="Work / 作品">
+    <nav class="profile-links hero-actions" aria-label="Work / 作品">
       <a href="#work">${pair('Selected work','代表作')}</a>
       <a href="/publications/">${pair('Research','研究论文')}</a>
+      <a class="lime-button" href="#recent">${pair('Latest writing','最近更新')}</a>
     </nav>
   </div>
   <div class="hero-profile">
     <div class="home-intro"><p class="home-intro-name">${text(editorial.mission.title)}</p><p class="hero-description">${text(editorial.mission.summary)}</p></div>
-    <div class="hero-actions">
-      <a class="lime-button" href="#recent">${pair('Latest writing','最近更新')}</a>
-      <a class="quiet-link" href="/about/">${pair('About me','关于我')}</a>
-    </div>
   </div>`;
 }
 

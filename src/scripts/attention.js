@@ -35,6 +35,68 @@
     }
   }
 
+  // In the travel essays, let the reader examine the photographer's detail.
+  // Fetch the high-resolution file only after a deliberate zoom.
+  for (const photo of article.querySelectorAll('figure[data-detail]')) {
+    const img=photo.querySelector('img');
+    if (!img || img.closest('a, button')) continue;
+    const [x,y]=photo.dataset.detail.split(/\s+/).map(Number);
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='photo-focus';
+    button.setAttribute('aria-label','Inspect detail / 查看照片细节');
+    button.setAttribute('aria-pressed','false');
+    const stage=document.createElement('span');
+    stage.className='photo-window';
+    stage.style.setProperty('--detail-x',x+'%');
+    stage.style.setProperty('--detail-y',y+'%');
+    img.before(stage);stage.append(img,button);
+    const originalSizes=img.sizes;
+    function zoom(on) {
+      button.setAttribute('aria-pressed',String(on));
+      stage.classList.toggle('is-near',on);
+      if (img.srcset) img.sizes=on ? Math.ceil(img.offsetWidth*2.2)+'px' : originalSizes;
+    }
+    button.addEventListener('click',()=>zoom(!stage.classList.contains('is-near')));
+    button.addEventListener('keydown',event=>{if(event.key==='Escape')zoom(false);});
+  }
+
+  // Align a single instant across the four response curves of the red cup.
+  const traces=article.querySelector('#vision-cell .v-traces');
+  if (traces) {
+    const cursors=[...traces.querySelectorAll('svg')].map(svg=>{
+      const line=document.createElementNS(svg.namespaceURI,'line');
+      line.setAttribute('aria-hidden','true');
+      line.setAttribute('y1','7');line.setAttribute('y2','106');
+      line.setAttribute('stroke','#64432b');line.setAttribute('stroke-width','1.6');
+      line.setAttribute('stroke-dasharray','3 3');
+      svg.append(line);
+      return line;
+    });
+    const slider=document.createElement('input');
+    slider.className='response-time';
+    slider.type='range';slider.min='30';slider.max='470';slider.value='240';
+    slider.setAttribute('aria-label','Time across all four traces / 同步查看四条曲线的时刻');
+    traces.after(slider);
+    function alignTraces(x) {
+      slider.value=String(x);
+      slider.setAttribute('aria-valuetext',x<135?'Before / 增亮前':x<355?'Bright interval / 增亮中':'After / 增亮后');
+      for(const line of cursors) {
+        line.setAttribute('x1',slider.value);
+        line.setAttribute('x2',slider.value);
+      }
+    }
+    slider.addEventListener('input',()=>alignTraces(+slider.value));
+    function inspect(event) {
+      const svg=event.target.closest('svg');
+      const matrix=svg?.getScreenCTM();
+      if(matrix) alignTraces(new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()).x);
+    }
+    traces.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')inspect(e);});
+    traces.addEventListener('click',inspect);
+    alignTraces(+slider.value);
+  }
+
   function light(key) {
     if (active === key) return;
     for (const node of groups.get(active) || []) node.classList.remove('trace-lit');
@@ -71,7 +133,11 @@
   article.addEventListener('focusin', event => point(event.target));
   article.addEventListener('focusout', () => point(null));
   document.addEventListener('click', event => {
-    if (!groups.size || event.target.closest(interactive) || !window.getSelection()?.isCollapsed) return;
+    if (event.target.closest(interactive) || !window.getSelection()?.isCollapsed) return;
+    if (event.pointerType !== 'mouse' && event.target.closest('tbody td')) {
+      point(event.target);return;
+    }
+    if (event.pointerType !== 'mouse') point(null);
     const key = event.target.closest(marker)?.dataset.trace;
     if (!key || !article.contains(event.target)) light(null);
     else if (event.pointerType !== 'mouse') light(key);

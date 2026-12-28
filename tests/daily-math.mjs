@@ -52,6 +52,11 @@ try{
    timeout:5000,message:`Chromium must deliver the ${reducedMotion} media change before checking animation`,
   }).toBe(true);
  }
+ const scrub=page.locator('.math-aperture input');
+ const startFrame=await canvas();
+ await scrub.press('ArrowRight');
+ assert.notEqual(await canvas(),startFrame,'keyboard seeks to a new phase');
+ await scrub.press('Home');
  const initial=await canvas(),initialDraws=await draws();await page.clock.runFor(1000);
  assert.notEqual(await canvas(),initial,'visible mathematics animates despite reduced motion and a legacy static setting');
  assert.ok(await draws()-initialDraws<=30,'animation draws at most 30 frames per second');

@@ -1,5 +1,13 @@
 (() => {
  const content=document.getElementById('article-content'),links=[...document.querySelectorAll('.article-toc nav a')],bar=document.querySelector('.article-progress');if(!content)return;
+ // Leave the directory accessible without scripts. Do not close it while reading.
+ const compact=matchMedia('(max-width: 760px)');
+ const directory=document.querySelector('.article-toc details');
+ if(directory){
+  const arrange=()=>{directory.open=!compact.matches;};
+  arrange();compact.addEventListener('change',arrange);
+  directory.addEventListener('toggle',()=>{if(directory.open)queue();});
+ }
  let scheduled=false;
  function update(){
   scheduled=false;const top=content.getBoundingClientRect().top+scrollY,max=Math.max(1,content.offsetHeight-innerHeight),ratio=Math.min(1,Math.max(0,(scrollY-top)/max));

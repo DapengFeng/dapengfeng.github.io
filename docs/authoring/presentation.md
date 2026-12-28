@@ -58,6 +58,10 @@ Keep every claim legible at rest. Moving the pointer, focusing the phrase with t
 
 移开鼠标，结论与依据仍要完整可读。悬停、键盘聚焦或轻触只需指明关系，避免强制滚动、移动行文或模糊周围正文。保留链接、文本选择、代码、公式及原有控件的操作。分别在单语和双语下检查静态阅读与关闭脚本后的效果。
 
+Use an interaction only where it changes what the reader can see or test. The eye essay aligns four traces at one instant, the memory essay lets the reader try recalling a detail before revealing a cue, and photographs with `data-detail` offer a reversible close-up. On small screens the shared article directory starts collapsed when scripts run. Tags follow the body. On narrow touchscreens the action dock recedes with the header and returns on upward scroll or keyboard focus.
+
+交互只用在能帮助读者观察或验证的地方。视觉篇同步标出四条曲线的同一时刻，记忆篇让读者先回想、再看线索，带 `data-detail` 的照片可放大至指定细节并复原。启用脚本时，小屏文章目录默认收起。标签移至文末。在窄屏触控设备上，文章操作栏随页眉收起，向上滚动或用键盘聚焦时恢复。
+
 ## Visual cues and compact layout / 视觉提示与紧凑布局
 
 Use recognizable icons, consistent control dimensions, hover/focus states and input styling for familiar actions. Play, step, reset, copy, share and discussion need no repeated instruction banners; editable fields should look editable. Keep localized accessible names, keyboard access, selected/disabled states, necessary labels and units, explanations of unfamiliar actions and actionable errors.

@@ -153,7 +153,7 @@
       const chinese=document.documentElement.dataset.language==='zh';
       const titleKey=chinese?'titleZh':'titleEn',collator=new Intl.Collator(chinese?'zh-CN':'en',{numeric:true,sensitivity:'base'});
       cards.sort((a,b)=>sort.value==='title'?collator.compare(a.dataset[titleKey],b.dataset[titleKey]):sort.value==='oldest'?a.dataset.date.localeCompare(b.dataset.date):b.dataset.date.localeCompare(a.dataset.date)).forEach(c=>grid.append(c));
-      $('.empty-state').hidden=count>0;$('#result-count').innerHTML=bi(`${count} notes in the collection`,`共 ${count} 篇笔记`);
+      $('.empty-state').hidden=count>0;$('#result-count').innerHTML=bi(`${count} ${count===1?'note':'notes'}`,`共 ${count} 篇笔记`);
       if(sync){const url=new URL(location.href);category==='all'?url.searchParams.delete('category'):url.searchParams.set('category',category);query?url.searchParams.set('q',query):url.searchParams.delete('q');history.replaceState(null,'',url);}
     }
     categoryButtons.forEach(b=>b.addEventListener('click',()=>{

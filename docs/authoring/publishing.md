@@ -28,9 +28,9 @@ Place complete metadata in `<script type="application/json" id="article-metadata
 
 完整元信息写在 `<script type="application/json" id="article-metadata">` 中。构建器也支持 `title`、`meta[name=description]`、`meta[name=category]` 和 `meta[name=article:published_time]`。所有元信息都放在文章自身，无需单独的目录配置或译文文件。必填元信息缺失、日期无效或缺少一种语言都会阻止构建。
 
-Use `cardDescriptionEn` and `cardDescription` for the short English and Chinese introductions in article listings. Keep the fuller `descriptionEn` and `description` for the article opening and metadata; a missing card description falls back to that summary. Follow the [writing guide](writing.md#decide-what-the-reader-will-gain--先想清读者能得到什么) for each field's purpose and examples.
+Use the paired `cardDescriptionEn` and `cardDescription` for lists and a compact lead. Keep the fuller `descriptionEn` and `description` for metadata, the openings of travel and biology essays, and the fallback when no short pair exists. Follow the [writing guide](writing.md#decide-what-the-reader-will-gain--先想清读者能得到什么) for each field's purpose and examples.
 
-`cardDescriptionEn` 与 `cardDescription` 用于文章列表中的英文与中文短简介。正文开头和页面元信息使用较完整的 `descriptionEn` 与 `description`；未填写卡片简介时回退到正文摘要。各处文字的职责与示例见[写作指南](writing.md#decide-what-the-reader-will-gain--先想清读者能得到什么)。
+`cardDescriptionEn` 与 `cardDescription` 用于文章列表和简短导语。页面元信息、游记与生命科学文章的导语使用 `descriptionEn` 与 `description`。缺少成对短简介时，导语回退到完整摘要。各处文字的职责与示例见[写作指南](writing.md#decide-what-the-reader-will-gain--先想清读者能得到什么)。
 
 ```html
 <h2 class="parallel-text">

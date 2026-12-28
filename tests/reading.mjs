@@ -87,7 +87,30 @@ try{
  await mobile.evaluate(()=>document.fonts.ready);
  assert.ok(await mobile.locator('.valley-study,.loss-study,.loss-lines button').evaluateAll(
   nodes=>nodes.every(n=>n.scrollWidth<=n.clientWidth+1)));
+ const note=slug=>'http://localhost:4195/blog/'+slug+'.html';
+ await mobile.goto(note('jiuzhaigou-water-and-mountains'));
+ const dockTop=async()=>mobile.locator('.article-action-dock').evaluate(n=>n.getBoundingClientRect().top);
+ await mobile.evaluate(()=>scrollTo({top:800,behavior:'instant'}));
+ await mobile.waitForFunction(()=>document.querySelector('.article-action-dock').getBoundingClientRect().top>=innerHeight);
+ await mobile.evaluate(()=>scrollBy({top:-90,behavior:'instant'}));
+ await mobile.waitForFunction(()=>document.querySelector('.article-action-dock').getBoundingClientRect().bottom<=innerHeight);
+ assert.ok(await dockTop()<700);
+ const zoom=mobile.locator('.photo-focus').first();
+ await zoom.tap();
+ assert.equal(await zoom.getAttribute('aria-pressed'),'true');
+ await zoom.tap();
+ assert.equal(await zoom.getAttribute('aria-pressed'),'false');
+ await mobile.goto(note('human-memory-systems'));
+ assert.ok(await mobile.locator('.article-toc details:not([open])').count());
+ assert.equal(await mobile.locator('.recall-cue details').isVisible(),false);
+ await mobile.locator('.recall-cue > summary').tap();
+ await mobile.locator('.recall-cue details summary').tap();
+ assert.ok(await mobile.locator('.recall-cue details p').isVisible());
  await mobile.close();
+ await page.goto(note('human-visual-system'));
+ const cursor=page.locator('#vision-cell .response-time');
+ await cursor.press('End');
+ assert.deepEqual(await page.locator('#vision-cell svg line').evaluateAll(lines=>lines.map(l=>l.getAttribute('x1'))),Array(4).fill('470'));
 
  const plain=await browser.newPage({javaScriptEnabled:false});
  await plain.goto(article);
@@ -95,5 +118,5 @@ try{
  assert.ok(await plain.locator('.loss-static img').first().isVisible());
  assert.ok(await plain.locator('tr[data-trace="step53"]').isVisible());
  await plain.close();
- console.log('Reading checks passed for navigation, languages, paired evidence and optimizer charts.');
+ console.log('Reading checks passed for navigation, languages, paired evidence, optimizer charts, mobile tools, photo details, recall and vision traces.');
 }finally{await browser.close();server.close();}

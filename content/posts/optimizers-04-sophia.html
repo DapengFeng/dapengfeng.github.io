@@ -32,8 +32,8 @@
 <body>
 <div class="lesson">
 <p class="parallel-text">
-  <span lang="en" data-lang="en">In <a href="/blog/optimizers-03-lion.html">the sign-step example</a>, the point (1, 0.01) had a gradient of (1, 1). Decreasing both coordinates by 0.1 left us at (0.9, −0.09). The second coordinate ended up nine times farther from zero. What would have warned us? Its slope changes a hundred times as fast as the first. Sophia, proposed by Liu and colleagues in 2023, periodically estimates that rate of change and caps the resulting step.</span>
-  <span lang="zh-CN" data-lang="zh">在<a href="/blog/optimizers-03-lion.html">上一期的符号步算例</a>里，点 (1, 0.01) 处的梯度是 (1, 1)。两个坐标各减去 0.1，落点成了 (0.9, −0.09)。纵坐标到零的距离变成了原来的九倍。出发前有没有迹象可循？有，纵向的斜率变化得比横向快 100 倍。Liu 等人在 2023 年提出的 Sophia 定期估计这种变化率，再给算出的步长设定上限。</span>
+  <span lang="en" data-lang="en">A slope of 1 can mean the bottom is a unit away or just 0.01 away. At (1, 0.01), <a href="/blog/optimizers-03-lion.html">the sign-step example</a> took y to −0.09. What if the optimizer also knew that the slope changes 100 times faster along y? Sophia (Liu et al., 2023) periodically estimates that curvature and caps the step.</span>
+  <span lang="zh-CN" data-lang="zh">斜率同为 1，离谷底可能还有一个单位，也可能只差 0.01。从 (1, 0.01) 出发，<a href="/blog/optimizers-03-lion.html">上一期的符号步算例</a>让 y 跨到了 −0.09。若提前知道纵向斜率变化快 100 倍呢？Liu 等人于 2023 年提出的 Sophia 定期估计曲率，再给步长设上限。</span>
 </p>
 
 <h2 class="parallel-text" id="bounded-quadratic">
@@ -66,8 +66,8 @@
 <div data-trace="short-step" class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ m&amp;=(1,1),\qquad h=(1,100),\\ m/(\gamma h)&amp;=(2,0.02),\\ \eta u^\star&amp;=(-0.1,-0.002).\end{aligned}"></div>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">Watch the second coordinate. Starting at 0.01, the sign step took off 0.1 and landed at −0.09. Sophia takes off <span data-trace="short-step">only 0.002</span> and lands at 0.008. The first coordinate ends at 0.9 in both cases. That one difference takes the loss from an initial 0.505 to 0.4082 with Sophia and 0.81 with the sign step. This isolates the value of exact axis-aligned curvature in this example. Rotate the surface by 45 degrees and both diagonal entries become 50.5, while the principal curvatures remain 1 and 100. The coupling between coordinates now carries the missing information. A diagonal preconditioner cannot recover the principal directions from those two equal entries.</span>
-  <span lang="zh-CN" data-lang="zh">只盯着第二个坐标。从 0.01 出发，上期的符号步减去 0.1，走到了 −0.09。Sophia <span data-trace="short-step">只减去 0.002</span>，停在了 0.008。两个算法的横坐标都落在 0.9。纵向这一步走多远，决定了损失是从 0.505 降到 0.4082，还是升到 0.81。这次差异来自已知的精确曲率，而且主轴恰好和坐标轴对齐。如果把曲面旋转 45 度，两个对角元素都会变成 50.5，两个主曲率却仍为 1 和 100。差别转移到了描述坐标耦合的非对角元素，仅凭两个相等的对角元素无法找回主轴方向。</span>
+  <span lang="en" data-lang="en">Both methods land at x = 0.9. Sophia subtracts <span data-trace="short-step">only 0.002</span> from y, leaving 0.008. Its loss falls from 0.505 to 0.4082. The sign step ends at y = −0.09 with loss 0.81. This comparison assumes exact curvature along aligned axes. Rotate the bowl 45° and the diagonal reads (50.5, 50.5). The principal curvatures remain 1 and 100, but recovering their directions now requires the off-diagonal terms.</span>
+  <span lang="zh-CN" data-lang="zh">两种方法都走到 x = 0.9。Sophia 让 y <span data-trace="short-step">只减去 0.002</span>，停在 0.008，损失从 0.505 降到 0.4082。符号步走到 y = −0.09，损失升至 0.81。这里用了与坐标轴对齐的精确曲率。曲面转过 45°，对角线就变成 (50.5, 50.5)。主曲率仍是 1 和 100，要找回主轴方向，还得看非对角元。</span>
 </p>
 
 <h2 class="parallel-text" id="estimators">
@@ -100,11 +100,11 @@
 </h2>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">For the 770M model, Table 1 reports 3.25 seconds per AdamW step and 3.42 seconds per Sophia-G step. If a run actually matches the target validation loss in half as many steps, those average times imply a speed ratio of about 1.90. The reported step times already include the amortized curvature work. This calculation illustrates the authors’ measurements and is not a new timing run. <a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS4">Liu et al., Table 1</a>.</span>
-  <span lang="zh-CN" data-lang="zh">论文表 1 报告，在 7.7 亿参数模型上，AdamW 平均每步用时 3.25 秒，Sophia-G 用时 3.42 秒。若达到同一验证损失所需的步数确实减半，用这两项平均耗时换算，总用时之比约为 1.90。表中的每步时间已包含摊销后的曲率估计开销。这是根据论文测量做的换算。<a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS4">Liu 等人论文表 1</a>。</span>
+  <span lang="en" data-lang="en">For the 770M model, the authors measured 3.25 s per AdamW step and 3.42 s per Sophia-G step including amortized curvature work. Sophia-G must save <span data-trace="breakeven">about 5% of the steps (1 − 3.25/3.42)</span> to finish sooner at those rates. Halving the step count at equal validation loss would give the following speedup. <a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS4">Liu et al., Table 1</a>.</span>
+  <span lang="zh-CN" data-lang="zh">在 7.7 亿参数模型上，作者测得 AdamW 每步 3.25 秒，Sophia-G 每步 3.42 秒，已计入摊销的曲率开销。按这个速度，Sophia-G 要<span data-trace="breakeven">节省约 5% 的步数（1 − 3.25/3.42）</span>才开始省时。若达到相同验证损失的步数减半，可换算出下列加速比。<a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS4">Liu 等人论文表 1</a>。</span>
 </p>
 
-<div class="shared-equation" data-math="\frac{T_{\rm AdamW}}{T_{\rm Sophia\text{-}G}}=\frac{N\cdot3.25}{(N/2)\cdot3.42}\approx 1.90."></div>
+<div data-trace="breakeven" class="shared-equation" data-math="\frac{T_{\rm AdamW}}{T_{\rm Sophia\text{-}G}}=\frac{N\cdot3.25}{(N/2)\cdot3.42}\approx 1.90."></div>
 
 <p class="parallel-text">
   <span lang="en" data-lang="en">On another workload, fix the validation target and token budget, tune the schedule for each run length, then record elapsed time to the target, time per curvature refresh and the fraction of coordinates that hit the cap. If almost every coordinate saturates, most gradient-driven updates have become sign steps while curvature estimation still costs time. If a run misses the target, report the loss it reached within budget. <a data-citation href="https://arxiv.org/html/2305.14342v4#S3.SS2">Paper’s budget-matched evaluation protocol</a>.</span>

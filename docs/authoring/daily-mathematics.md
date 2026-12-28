@@ -96,6 +96,10 @@ The mathematical backgrounds on the homepage and dated entries animate continuou
 
 首页和日期页面的数学背景在画面与浏览器标签页可见时持续播放，帧率不超过每秒 30 帧。画面离屏或标签页隐藏时暂停，返回后恢复。页面没有“显示设置”；系统的减少动态效果偏好和以前保存的动态选择均不影响此行为。动画不依赖浏览器存储。禁用 JavaScript 时，公式、说明和延伸阅读链接仍可使用。
 
+The home diagram can be scrubbed by dragging across it or using the range control with the keyboard. The range shifts the animation phase. It does not store a playback preference.
+
+首页可横向拖动图形，或用键盘调节滑块，改变动画当前相位。这个操作不保存播放偏好。
+
 If no entry exists for today or loading fails, the homepage removes the old topic and offers the archive. It never labels yesterday's mathematics as today's. Transient failures are retried on return to the tab and hourly. No visitor identifiers or analytics are required.
 
 当天没有内容或加载失败时，首页移除旧主题并显示往期入口，不会把昨天的内容标成今天。临时故障会在返回页面或每小时检查时重试。整个功能不需要访客标识或访问统计。

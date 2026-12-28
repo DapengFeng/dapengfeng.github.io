@@ -29,3 +29,24 @@ After deployment, visit the production site and check the Cloudflare dashboard a
 Run `npm run build` and `npm run test:analytics` to verify the integration. The browser suite intercepts every request and uses a mock beacon, so it checks loading and configuration without reporting test visits or verifying a real Cloudflare account.
 
 运行 `npm run build` 和 `npm run test:analytics` 验证接入。浏览器测试拦截全部请求并模拟统计模块，用于检查加载和配置，不上报测试访问，也不验证真实 Cloudflare 账号中的数据。
+
+## Offline reading study / 离线阅读测试
+
+`scripts/reading-study.mjs` reads manual test diaries from standard input and prints an aggregate report. It is excluded from the site. The following example is synthetic. Keep private input and output in the ignored `test-results/` directory.
+
+`scripts/reading-study.mjs` 只从标准输入读取手工测试记录，在终端打印汇总结果。它不进入网站，也不会收集线上读者的行为。下面使用模拟记录。私有输入和报表仅放在已忽略的 `test-results/` 目录下。
+
+```sh
+node scripts/reading-study.mjs <<'JSON'
+[[
+  {"day":"2026-01-01","page":"/blog/human-memory-systems.html","events":[[0,"focus"],[10,"activity"],[90,"hide"],[150,"focus"],[155,"end"]]},
+  {"day":"2026-01-04","page":"/blog/human-memory-systems.html","events":[[0,"focus"],[35,"end"]]}
+]]
+JSON
+```
+
+Each inner list represents one test browser. Record the start date in Beijing time and elapsed seconds since page open. Use `focus` only when the page is visible and focused, `activity` for scrolling, tapping or typing without storing any content, `hide` or `blur` on leaving and `end` at the last observation. Active time counts up to 60 seconds after focus or activity. Report medians per page. Count each browser once per observed day, marking it as returning if it appeared on any of the preceding 30 days. Incomplete history undercounts returns.
+
+每个内层数组代表一个测试浏览器。按北京时间记下打开页面的日期，事件时间用打开后的秒数。页面在前台且获得焦点时记 `focus`，滚动、点击或按键时只记 `activity`，不记录输入内容。切走或失焦记 `hide` 或 `blur`，观察结束记 `end`。上例第一次浏览在前台停留 95 秒，按每次聚焦或操作后最多计 60 秒估算，活跃时间为 75 秒。两者都无法证明读者一直在阅读。
+
+报表逐篇给出时长中位数。同一浏览器同一天只计一次，之前 30 天内来过就算回访。示例的两个浏览日中有一个回访日，占 50%。历史记录不足会低估回访占比，不能据此推断独立读者的留存率。

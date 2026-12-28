@@ -32,8 +32,8 @@
 <body>
 <div class="lesson">
 <p class="parallel-text">
-  <span lang="en" data-lang="en">Give a linear model two slopes, 1 and 100, and allow each coordinate to move by at most 0.1. A move of −0.1 along the first axis cuts the predicted loss by 0.1. The same move along the second cuts it by 10. The two limits are independent, so we can take both gains. Lion uses this logic with smoothed slopes. The catch is that a slope can change sign before the step ends.</span>
-  <span lang="zh-CN" data-lang="zh">设两个坐标方向的斜率分别为 1 和 100，每个坐标最多移动 0.1。按线性模型计算，第一个坐标减去 0.1，损失就少 0.1。第二个坐标也减去 0.1，损失能少 10。两边的限额各算各的，这两份收益都可以拿到。Lion 用平滑后的斜率来作这个判断。麻烦在于，一步还没走完，斜率就可能变号了。</span>
+  <span lang="en" data-lang="en">One slope is 1, the other 100. Lion can take <strong>exactly the same step on both axes</strong>. Give each coordinate its own limit of 0.1. In the linear model, moving both by −0.1 saves 0.1 on one axis and 10 on the other. Neither gain costs the other anything.</span>
+  <span lang="zh-CN" data-lang="zh">两个方向的斜率分别是 1 和 100，Lion 却可以让<strong>两个坐标走一样远</strong>。若每个坐标各有 0.1 的位移额度，在线性模型里，各减去 0.1 能分别省下 0.1 和 10。多走一边，不会挤占另一边的额度。</span>
 </p>
 
 <h2 class="parallel-text" id="box-step">
@@ -66,9 +66,10 @@
 <div data-trace="two-averages" class="shared-equation" data-math="\begin{aligned} c_t &amp;= \beta_1 m_{t-1}+(1-\beta_1)g_t,\\ \theta_{t+1} &amp;= (1-\eta_t\lambda)\theta_t-\eta_t\operatorname{sign}(c_t),\\ m_t &amp;= \beta_2m_{t-1}+(1-\beta_2)g_t .\end{aligned}"></div>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">How hard must a new gradient push to reverse the step? With momentum +1, the <span data-trace="two-averages">two weighted sums</span> change sign at different points. Solve 0.9 + 0.1g = 0 and 0.99 + 0.01g = 0. The thresholds are −9 and −99. If the old scalar momentum is +1 and the new gradient is −12, the first mixture is −0.3 and the stored mixture is +0.87. The gradient-driven step moves the parameter up while the history remains positive. Lion stores one running tensor per parameter tensor, compared with two in ordinary AdamW. Activations, gradients and parameter copies count separately.</span>
-  <span lang="zh-CN" data-lang="zh">迎面来一个负梯度，得有多大才能让这一步掉头？取旧动量 +1，用参考实现的两个系数，把<span data-trace="two-averages">两次加权的结果</span>分别写成 0.9 + 0.1g 和 0.99 + 0.01g。前者在 g = −9 时归零，后者要等到 g = −99。取中间的 −12，算出 −0.3 和 +0.87。单看梯度贡献，这一步会让参数增大，留给下一步的动量仍是正数。每组参数只需保存一组同形状的动量，常规 AdamW 则保存一阶矩和二阶矩两组。这里算的是优化器状态，训练还需要为激活值、梯度和参数副本留出空间。</span>
+  <span lang="en" data-lang="en">With old momentum +1, the <span data-trace="two-averages">two mixtures</span> are 0.9 + 0.1g and 0.99 + 0.01g. They cross zero at −9 and −99. Try g = −12. The first gives −0.3, so the gradient step increases the parameter. The second stores +0.87. <strong>The step has reversed while the memory still points the old way.</strong></span>
+  <span lang="zh-CN" data-lang="zh">旧动量为 +1 时，<span data-trace="two-averages">两次加权</span>分别得到 0.9 + 0.1g 和 0.99 + 0.01g，过零点分别是 −9 和 −99。代入 g = −12。第一项为 −0.3，这一步的梯度项让参数增大。第二项存下 +0.87。<strong>这一步已经掉头，动量还指着原来的方向。</strong></span>
 </p>
+<p class="parallel-text"><span lang="en" data-lang="en">Only the second mixture persists. Lion stores one tensor per parameter tensor, ordinary AdamW two. Count activations, gradients and parameter copies separately.</span><span lang="zh-CN" data-lang="zh">只有第二项留给下一步。每组参数，Lion 存一组同形状的状态，常规 AdamW 存两组。激活值、梯度和参数副本另计。</span></p>
 
 <h2 class="parallel-text" id="overshoot">
   <span lang="en" data-lang="en">When a downhill direction sends the loss uphill</span>
@@ -76,8 +77,8 @@
 </h2>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">On the series quadratic, start at (1, 0.01) with zero momentum. The gradient is (1, 1), although the second coordinate lies only 0.01 from the bottom. Set η = 0.1 and λ = 0. Both coordinates move down by 0.1. The Taylor expansion is exact on this quadratic, whose Hessian H has diagonal entries 1 and 100 and zero off-diagonals.</span>
-  <span lang="zh-CN" data-lang="zh">仍用本专题的二次函数，从 (1, 0.01) 出发，动量初始化为零。两个坐标的梯度都是 1，可第二个坐标离谷底只有 0.01。取 η = 0.1、λ = 0，符号步让两个坐标各减去 0.1。这个函数的 Hessian 矩阵 H 的对角元素为 1 和 100，非对角元素为零。二次函数的泰勒展开到二阶就给出了损失的实际变化。</span>
+  <span lang="en" data-lang="en">Now start at (1, 0.01) with zero momentum, η = 0.1 and λ = 0. Both slopes are 1. The sign step takes y from 0.01 to −0.09. The exact quadratic expansion separates the initial slope from the cost of overshooting. H is diagonal with entries 1 and 100.</span>
+  <span lang="zh-CN" data-lang="zh">再从 (1, 0.01) 出发，动量初值为零，η = 0.1，λ = 0。两边斜率都是 1，符号步却让 y 从 0.01 跨到了 −0.09。这个二次函数的 Hessian 矩阵 H 为对角阵，对角元是 1 和 100。精确展开损失，就能把初始斜率和跨过头的代价分开。</span>
 </p>
 
 <div data-trace="overshoot-cost" class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ g^\mathsf{T}d&amp;=-0.2,\\ \tfrac12 d^\mathsf{T}H d&amp;=\tfrac12(0.1^2+100\cdot0.1^2)=0.505,\\ f(0.9,-0.09)-f(1,0.01)&amp;=+0.305.\end{aligned}"></div>

@@ -46,9 +46,6 @@
   #article-content .trace-lit .trace-detail { transform: translate(-50%,-50%); opacity: 1; }
 }
 @media screen and (hover:hover) and (pointer:fine) {
-  #article-content :is(.lesson,.article-edition,.bilingual-chapter) > p:hover:not(:has(.trace-lit)) {
-    box-shadow: -10px 0 var(--bg),-12px 0 var(--trace-edge);
-  }
   #article-content tbody tr:not(.trace-lit):hover > :is(td,th):not(.trace-lit) {
     box-shadow: inset 0 0 0 100vmax var(--trace-wash);
   }
@@ -63,3 +60,38 @@
   #article-content .trace-detail { transition: opacity .18s,transform .32s ease; }
 }
 @media print { .trace-detail { display:none; } }
+
+/* One intervention per subject. All evidence remains in the static markup. */
+#article-content .recall-cue {border-block:1px solid var(--rule-soft); margin:1.65em 0; padding:1em 0;}
+#article-content .recall-cue summary {display:block;list-style:none;cursor:pointer;color:var(--brass);line-height:1.65;}
+#article-content .recall-cue summary::-webkit-details-marker {display:none;}
+#article-content .recall-cue summary::before {content:'+'; float:right; margin-inline-start:1em;}
+#article-content .recall-cue[open] > summary::before, #article-content .recall-cue details[open] > summary::before {content:'−';}
+#article-content .recall-cue details {margin-inline-start:1em;}
+#article-content .recall-cue p {text-wrap:pretty;}
+#article-content .response-time {display:block; width:84%; max-width:480px; height:40px; margin:8px auto; cursor:ew-resize; accent-color:#29695c;}
+#vision-cell .v-traces svg {cursor:crosshair;}
+#vision-cell .v-traces path.trace-lit {stroke-width:6;filter:none;}
+#vision-cell .v-traces .v-trace.trace-lit {outline:1px solid #538377;box-shadow:none;}
+.photo-window {display:block;position:relative;overflow:hidden;}
+.photo-window img {transform-origin:var(--detail-x) var(--detail-y);}
+#article-content .photo-window.is-near img {transform:scale(2.2);}
+#article-content .photo-window .photo-focus {position:absolute; inset:0; width:100%; height:100%; border:0; border-radius:0; background:transparent; cursor:zoom-in; padding:0;}
+.photo-focus::after {content:'+';display:grid;place-items:center;position:absolute;bottom:10px;right:10px;background:#101310c9;color:white;width:32px;height:32px;border-radius:50%;font:22px/1 var(--font);}
+#article-content .photo-window.is-near .photo-focus {cursor:zoom-out;}
+.photo-window.is-near .photo-focus::after {content:'−';}
+#article-content .photo-focus:focus-visible {outline:2px solid #fff;outline-offset:-4px;}
+#article-content .photo-window.is-near ~ .trace-detail {opacity:0;}
+@media (prefers-reduced-motion:no-preference) { .photo-window img {transition:transform .55s ease;} }
+@media print { .photo-focus, .response-time {display:none!important;} #article-content .photo-window.is-near img {transform:none;} }
+
+/* Reuse the header's scroll threshold on phones. Keep the actions in tab order. */
+@media screen and (max-width: 760px) and (pointer: coarse) {
+  body:has(.lab-header.is-retracted) .article-action-dock:not(:focus-within) {
+    transform: translateY(calc(100% + max(24px, env(safe-area-inset-bottom))));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .article-action-dock { transition: transform .18s ease-out; }
+    .article-action-dock:focus-within { transition: none; }
+  }
+}

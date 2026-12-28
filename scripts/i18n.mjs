@@ -46,7 +46,7 @@ export function localizePage(html, posts) {
  for(const p of posts){map[p.title]=p.titleEn||p.title;map[p.description]=p.descriptionEn||p.description;}
  function english(text) {
   const t=text.trim();if(map[t])return map[t];
-  if(/^共 \d+ 篇笔记$/.test(t))return `${t.match(/\d+/)[0]} notes in the collection`;
+  if(/^共 \d+ 篇笔记$/.test(t))return `${t.match(/\d+/)[0]} notes`;
   if(/^\d+ 分钟阅读$/.test(t))return `${t.match(/\d+/)[0]} min read`;
   if(/^\d+ 篇$/.test(t))return `${t.match(/\d+/)[0]} notes`;
   if(t.startsWith('# '))return '# '+(map[t.slice(2)]||t.slice(2));

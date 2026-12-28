@@ -8,10 +8,10 @@
 {
   "titleEn": "Parallel matrix–vector benchmark: C++, Rust and Python",
   "title": "并行矩阵向量乘法基准测试：C++、Rust 与 Python",
-  "descriptionEn": "On a busy i7-1270P, compare startup cost, warm calls, sustained throughput and process-tree memory across 16 CPU implementations. Which library would you try first for dense matrices, uniform sparse rows or a handful of very long rows?",
-  "description": "在一台繁忙的 i7-1270P 上，对照十六种 CPU 实现的启动成本、热调用耗时、持续吞吐与进程树内存。稠密矩阵、均匀稀疏矩阵和长行集中的稀疏矩阵，分别该先试哪种并行库？",
-  "cardDescriptionEn": "For clustered long rows, static OpenMP scheduling beat dynamic scheduling at baseline. The order reversed in the 16-worker stress test.",
-  "cardDescription": "在长行集中的稀疏矩阵上比较 OpenMP 的两种调度。基线测试中静态调度更快，16 路压测中动态调度更快。",
+  "descriptionEn": "On a busy i7-1270P, oneTBB had the lowest warm median across three 16-worker workloads. Sixteen CPU implementations expose the costs of scheduling, startup and data transfer.",
+  "description": "在繁忙的 i7-1270P 上，三项 16 路压测中 oneTBB 的热调用中位数都最低。十六种 CPU 实现的对照显示了调度、启动和数据传输的代价。",
+  "cardDescriptionEn": "On a busy i7-1270P with clustered long rows, static OpenMP scheduling took less time at baseline. Dynamic scheduling took less under 16-worker stress.",
+  "cardDescription": "繁忙的 i7-1270P 上，长行集中的稀疏矩阵在基线测试中用 OpenMP 静态调度更快，16 路压测中动态调度更快。",
   "date": "2026-10-12",
   "category": "benchmark",
   "tags": ["C++", "Rust", "Python", "OpenMP", "oneTBB", "Rayon", "Numba", "Parallelism", "Sparse matrices"],
@@ -88,12 +88,12 @@
 </style>
 
 <h2 class="parallel-text" id="parallel-question">
- <span lang="en" data-lang="en">Test summary and scope</span>
- <span lang="zh-CN" data-lang="zh">测试摘要与范围</span>
+ <span lang="en" data-lang="en">The same schedule change added 1.35 ms and saved 10.53 ms</span>
+ <span lang="zh-CN" data-lang="zh">同样改调度，一组多用 1.35 ms，另一组省下 10.53 ms</span>
 </h2>
 <p class="parallel-text">
- <span lang="en" data-lang="en">On a busy i7-1270P, switching OpenMP from static scheduling to 32-row dynamic chunks cut median call time from <strong>20.91 to 10.38 ms</strong> on a large sparse matrix. With the same concentration of long rows in the smaller baseline, the switch increased it from <strong>2.44 to 3.79 ms</strong>. The two tests also used different CPU sets and worker counts. A useful first check is to compare schedules on the matrix and cores the application will actually use.</span>
- <span lang="zh-CN" data-lang="zh">在一台繁忙的 i7-1270P 工作站上，把 OpenMP 静态调度改成每次动态领取 32 行，大型稀疏矩阵的调用耗时中位数从 <strong>20.91 ms 降到 10.38 ms</strong>。基线矩阵较小，长行同样集中，改用动态调度后却从 <strong>2.44 ms 升到 3.79 ms</strong>。两轮测试使用的 CPU 集合与并行度也不同。选调度方案时，先用应用的实际矩阵和可用核心做一次对照。</span>
+ <span lang="en" data-lang="en">On a busy i7-1270P, both sparse inputs concentrated long rows at the start. Switching OpenMP from static to dynamic scheduling in 32-row chunks raised median warm latency <strong>from 2.44 to 3.79 ms</strong> in the four-worker baseline. Under 16-worker stress it fell <strong>from 20.91 to 10.38 ms</strong>. Matrix size and CPU placement also changed. Compare schedules within each column.</span>
+ <span lang="zh-CN" data-lang="zh">在繁忙的 i7-1270P 上，两组稀疏输入的长行都集中在开头。OpenMP 从静态调度改为每次动态领取 32 行，四路基线的热调用中位数<strong>从 2.44 ms 升到 3.79 ms</strong>，16 路压测则<strong>从 20.91 ms 降到 10.38 ms</strong>。矩阵规模和可用核心也变了，调度差异要在同一列内比较。</span>
 </p>
 <figure id="schedule-comparison" class="pb-compare" aria-labelledby="pb-caption">
  <figcaption id="pb-caption">
@@ -124,16 +124,16 @@
    </tbody>
   </table>
   <div class="pb-scale" data-reading="sparse-skew">
-   <span lang="en" data-lang="en">Read down the stress column. Going from <span data-trace="omp-fixed">OpenMP static at 20.91 ms</span> to <span data-trace="omp-queue">dynamic at 10.38 ms</span> saved 10.53 ms. <span data-trace="tbb-queue">oneTBB at 9.30 ms</span> saved a further 1.08 ms. I’d weigh the cost of a new dependency against that last millisecond.</span>
-   <span lang="zh-CN" data-lang="zh">沿压测这一列往下读。从<span data-trace="omp-fixed">静态调度的 20.91 ms</span> 改到<span data-trace="omp-queue">动态调度的 10.38 ms</span>，已省下 10.53 ms。再换成 <span data-trace="tbb-queue">oneTBB 的 9.30 ms</span>，多省 1.08 ms。项目已有 OpenMP 时，我会用这最后的 1.08 ms 衡量引入新依赖是否值得。</span>
+   <span lang="en" data-lang="en">Read down the stress column. Going from <span data-trace="omp-fixed">OpenMP static at 20.91 ms</span> to <span data-trace="omp-queue">dynamic at 10.38 ms</span> saved 10.53 ms. <span data-trace="tbb-queue">oneTBB at 9.30 ms</span> saved a further 1.08 ms. For an existing OpenMP project, 1.08 ms is the incremental gain to verify before adding oneTBB.</span>
+   <span lang="zh-CN" data-lang="zh">沿压测这一列往下读。从<span data-trace="omp-fixed">静态调度的 20.91 ms</span> 改到<span data-trace="omp-queue">动态调度的 10.38 ms</span>，已省下 10.53 ms。再换成 <span data-trace="tbb-queue">oneTBB 的 9.30 ms</span>，多省 1.08 ms。项目已有 OpenMP 时，引入新依赖前要复测的是这最后的 1.08 ms。</span>
   </div>
   <div class="pb-scale" data-reading="sparse-uniform" hidden>
    <span lang="en" data-lang="en">Each row holds 64 entries. Compare both columns against <span data-trace="omp-fixed">OpenMP static</span>. <span data-trace="omp-queue">OpenMP dynamic</span> had the lowest baseline median of these three, <span data-trace="tbb-queue">oneTBB</span> the lowest stress median. Repeat both on idle cores before adding a dependency.</span>
    <span lang="zh-CN" data-lang="zh">每行都存储 64 项。以 <span data-trace="omp-fixed">OpenMP static</span> 为参照，分别看两列。三种方案里，基线中位数最低的是 <span data-trace="omp-queue">OpenMP dynamic</span>，压测中最低的是 <span data-trace="tbb-queue">oneTBB</span>。引入新依赖前，先在空闲核心上复测两者。</span>
   </div>
   <div class="pb-scale" data-reading="dense" hidden>
-   <span lang="en" data-lang="en">I’d use <span data-trace="omp-fixed">OpenMP static</span> as the reference. <span data-trace="omp-queue">OpenMP dynamic</span> and <span data-trace="tbb-queue">oneTBB</span> differ by just 0.15 ms in the stress test. A single window on a busy host gives little reason to migrate a working loop.</span>
-   <span lang="zh-CN" data-lang="zh">我会先以 <span data-trace="omp-fixed">OpenMP static</span> 为参照。压测中 <span data-trace="omp-queue">OpenMP dynamic</span> 与 <span data-trace="tbb-queue">oneTBB</span> 只差 0.15 ms。繁忙主机上的单个计时窗口不足以支持迁移已有循环。</span>
+   <span lang="en" data-lang="en">Use <span data-trace="omp-fixed">OpenMP static</span> as the reference. <span data-trace="omp-queue">OpenMP dynamic</span> and <span data-trace="tbb-queue">oneTBB</span> differ by just 0.15 ms in the stress test. A single window on a busy host gives little reason to migrate a working loop.</span>
+   <span lang="zh-CN" data-lang="zh">以 <span data-trace="omp-fixed">OpenMP static</span> 为参照。压测中 <span data-trace="omp-queue">OpenMP dynamic</span> 与 <span data-trace="tbb-queue">oneTBB</span> 只差 0.15 ms。繁忙主机上的单个计时窗口不足以支持迁移已有循环。</span>
   </div>
   <div class="pb-scale" data-reading="memory" hidden>
    <span lang="en" data-lang="en">Within each column, sampled peak process-tree PSS differs by less than 1.1 MiB across <span data-trace="omp-fixed">OpenMP static</span>, <span data-trace="omp-queue">OpenMP dynamic</span> and <span data-trace="tbb-queue">oneTBB</span>. One separate sampling pass can miss short peaks. Leave headroom and <a href="#memory-results">check the whole process tree</a>.</span>
@@ -146,8 +146,8 @@
  </div>
 </figure>
 <p class="parallel-text">
- <span lang="en" data-lang="en"><strong>What I would try first.</strong> For a new native implementation I would benchmark oneTBB first. It had the lowest median warm-call time in all three 16-worker stress cases. In an existing C++ codebase I would measure the gain over tuned OpenMP before adding a dependency. For Rust I would start with Rayon, and for standard Python matrix operations with NumPy or SciPy. The <a href="#practical-lessons">selection criteria</a> separate the measured times from the cost of integrating each library.</span>
- <span lang="zh-CN" data-lang="zh"><strong>我会先试哪一个？</strong>从头写原生实现，我会先测 oneTBB。本轮三项 16 路压测里，它的热调用耗时中位数都最低。如果 C++ 项目已经用上 OpenMP，我会先比较几种调度策略，再看引入新依赖还能省多少时间。Rust 先试 Rayon，Python 的标准矩阵运算先用 NumPy 或 SciPy。具体的<a href="#practical-lessons">选型依据</a>里，实测耗时与接入成本分开讨论。</span>
+ <span lang="en" data-lang="en"><strong>oneTBB had the lowest warm median in all three 16-worker tests.</strong> For new native code, benchmark it first. In an OpenMP project, tune scheduling before adding a dependency. Start with Rayon in Rust and NumPy or SciPy for standard Python operations. See the <a href="#practical-lessons">selection criteria</a> for integration and startup costs.</span>
+ <span lang="zh-CN" data-lang="zh"><strong>本轮三项 16 路压测中，oneTBB 的热调用中位数均最低。</strong>新写原生代码可优先测试它。已有 OpenMP 的项目先调整调度策略，再考虑引入新依赖。Rust 先试 Rayon，Python 标准矩阵运算先试 NumPy 或 SciPy。接入和启动成本见<a href="#practical-lessons">选型依据</a>。</span>
 </p>
 <p class="parallel-text">
  <span lang="en" data-lang="en">A worker is a participating thread or process. The configured p specifies requested parallelism or a runtime limit; active concurrency is not sampled. The comparison concerns concrete implementations, not languages in isolation: Python scalar loops, BLAS calls and Numba-compiled loops use different execution paths.</span>
@@ -158,7 +158,7 @@
  <span lang="zh-CN" data-lang="zh">完整测试覆盖十六种 CPU 实现，含串行参考。负载为 float64 稠密矩阵向量乘法（GEMV）与 CSR 稀疏矩阵向量乘法（SpMV），分别测量启动成本、热调用耗时、持续吞吐与进程树内存。测试不含矩阵矩阵乘法、GPU、分布式系统或 I/O 并发。</span>
 </p>
 
-<aside class="lesson-note pb-findings"><p class="parallel-text"><span lang="en" data-lang="en"><strong>Measurement condition: CPU contention.</strong> During this run, another job occupied the same four P-cores and several additional CPU-heavy tasks were active. The baseline host load average was about 9.5 at the start and 10.8 at the end. CPU affinity sets where a program may run; it does not reserve those cores. This experiment records behavior on a busy workstation, not clean-machine peak performance. Close rankings and scaling ratios need a repeat on an idle host.</span><span lang="zh-CN" data-lang="zh"><strong>测量条件：存在 CPU 竞争。</strong>运行期间，另一个任务占用了相同的四个 P 核，同时还有多个高 CPU 负载任务。基础测试开始与结束时，主机一分钟平均负载约为 9.5 和 10.8。CPU 亲和性只限定程序可以在哪里执行，不会独占这些核心。本轮记录的是繁忙工作站上的表现，不能当作空闲机器的峰值性能；接近的名次与扩展比需要在空闲环境复测。</span></p></aside>
+<aside class="lesson-note pb-findings"><p class="parallel-text"><span lang="en" data-lang="en"><strong>CPU contention.</strong> Another job occupied the same four P-cores alongside several CPU-heavy tasks. Baseline host load average rose from about 9.5 to 10.8. Affinity limits placement without reserving cores. Recheck small gaps and scaling on idle hardware.</span><span lang="zh-CN" data-lang="zh"><strong>CPU 竞争。</strong>另一项任务占用了同样的四个 P 核，另有多项高负载任务在运行。基线测量期间，主机一分钟平均负载由约 9.5 升至 10.8。绑核只限定运行位置，不能独占核心。相近的耗时和扩展比需在空闲主机上复测。</span></p></aside>
 
 <h2 class="parallel-text" id="same-contract">
  <span lang="en" data-lang="en">Operation contract and input construction</span>
@@ -303,7 +303,7 @@
 </tbody></table>
 <figcaption id="dense-time-memory-caption"><span lang="en" data-lang="en">Dense matvec on the contended workstation: warm-call time and sampled lifecycle peak PSS. Parallel implementations use four workers; serial implementations use one.</span><span lang="zh-CN" data-lang="zh">繁忙工作站上的稠密 matvec：热调用耗时与生命周期 PSS 采样峰值。并行实现使用四个 worker，串行实现使用一个。</span></figcaption></figure>
 <p class="parallel-text"><span lang="en" data-lang="en">The largest observed separation is between scalar Python and native numerical kernels: scalar Python takes 384.19 ms, its four-thread version 377.77 ms, and one-thread NumPy 2.05 ms. The two Python-loop distributions overlap; these data show no clear thread-pool gain for that loop. NumPy moves the numerical work into a compiled BLAS kernel, so its much shorter time cannot be attributed to a better Python loop scheduler.</span><span lang="zh-CN" data-lang="zh">最大的实测组间差距出现在 Python 标量循环与本地数值内核之间：Python 标量循环为 384.19 ms，四线程版本为 377.77 ms，而单线程 NumPy 为 2.05 ms。前两者的分布重叠，数据没有显示这个循环在线程池中获得明确提升。NumPy 把数值工作交给编译后的 BLAS 内核，较短耗时不能解释成“更好的 Python 循环调度器”。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">A small scaling sample makes the machine constraint visible. For each backend, the table compares timings across worker counts with the input unchanged. Several native paths fail to improve as workers increase on the occupied P-cores. This is an observation about this run; an idle-machine test is needed before blaming the library or claiming a bandwidth ceiling.</span><span lang="zh-CN" data-lang="zh">下面从完整数据中选取几种后端，保持输入不变，比较同一后端在不同 worker 数量下的耗时。在已经被占用的 P 核上，多个本地执行路径没有随 worker 增多而改善。这描述的是本轮现象；归因到某个库，或断言达到带宽上限，都需要空闲环境的进一步测量。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Hold the dense input fixed and read across each backend. On the occupied P-cores, adding workers failed to improve several native loops. These runs cannot isolate a bandwidth ceiling.</span><span lang="zh-CN" data-lang="zh">固定稠密输入，横看每种后端。在已有负载的 P 核上，几种原生循环增加并行度后都没有提速。仅凭这组数据无法判断是否已经用尽带宽。</span></p>
 <div class="lesson-scroll" tabindex="0" role="region" aria-label="Measured results / 实测结果"><table class="pb-results"><thead><tr><th scope="col"><span lang="en" data-lang="en">Dense backend</span><span lang="zh-CN" data-lang="zh">稠密后端</span></th><th scope="col">p=1 · ms</th><th scope="col">p=2 · ms</th><th scope="col">p=4 · ms</th><th scope="col">T₁ / T₄</th></tr></thead><tbody><tr><th scope="row">C++ OpenMP static</th><td>3.83</td><td>3.81</td><td>4.02</td><td>0.95×</td></tr><tr><th scope="row">C++ OpenMP dynamic</th><td>3.90</td><td>4.32</td><td>3.79</td><td>1.03×</td></tr><tr><th scope="row">Rust Rayon</th><td>4.24</td><td>7.09</td><td>4.70</td><td>0.90×</td></tr><tr><th scope="row">Python shared processes</th><td>460.59</td><td>259.38</td><td>192.32</td><td>2.39×</td></tr><tr><th scope="row">NumPy + threads</th><td>3.09</td><td>3.14</td><td>3.38</td><td>0.91×</td></tr><tr><th scope="row">Numba prange</th><td>5.17</td><td>4.16</td><td>4.80</td><td>1.08×</td></tr></tbody></table></div>
 <p class="parallel-text"><span lang="en" data-lang="en">Numba illustrates why first-call time also belongs in a result. Its four-worker dense median is 4.80 ms warm, but 694.37 ms for the first call, including compilation. The useful choice depends on how many times the compiled function will run.</span><span lang="zh-CN" data-lang="zh">Numba 的首次调用与热调用存在明显差异：四 worker 稠密版本的热调用中位数为 4.80 ms，而包含编译的首次调用中位数为 694.37 ms。选型时需按实际调用次数分摊编译成本。</span></p>
 
@@ -361,7 +361,7 @@
 </tbody></table>
 <figcaption id="sparse-uniform-skew-caption"><span lang="en" data-lang="en">Baseline CSR warm-call medians. Both matrices have 2,097,152 stored entries; parallel p=4 and serial p=1.</span><span lang="zh-CN" data-lang="zh">基础 CSR 的热调用中位数。两种矩阵都存储 2,097,152 项；并行 p=4，串行 p=1。</span></figcaption></figure>
 <p class="parallel-text"><span lang="en" data-lang="en">The four-process shared-memory path takes 126.84 ms for uniform rows and 249.91 ms for skewed rows, a 1.97× ratio. With equal contiguous quarters, the first worker receives 81.25% of stored entries in the skewed case. Three more workers cannot divide that worker’s already assigned slab. The changed column access and host contention also affect the measured ratio.</span><span lang="zh-CN" data-lang="zh">四进程共享内存路径在均匀行上为 126.84 ms，在不均匀行上为 249.91 ms，后者约为前者的 1.97 倍。连续四等分时，不均匀输入中的第一个 worker 分到了 81.25% 的存储项；其他三个 worker 无法再拆分它已领取的行块。列访问变化与主机竞争也会影响这个实测比值。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">The result does not establish that dynamic scheduling always has lower latency: on the skewed matrix, OpenMP static measures 2.44 ms and dynamic measures 3.79 ms here. The controlled input gives a reason to investigate load balance; this busy-host measurement does not isolate its contribution from scheduling cost and memory access.</span><span lang="zh-CN" data-lang="zh">结果也没有证明动态调度总是更快：本轮不均匀矩阵上，OpenMP static 为 2.44 ms，dynamic 为 3.79 ms。这个输入提供了研究负载均衡的理由，但繁忙主机上的测量并未把它与调度成本、访存等因素分离。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Dynamic OpenMP took 1.35 ms longer here despite the skew. To isolate scheduling overhead, repeat on idle cores and keep the column access pattern fixed.</span><span lang="zh-CN" data-lang="zh">即使长行集中，这组 OpenMP 动态调度仍多用了 1.35 ms。要单独研究调度开销，需在空闲核心上固定列访问模式复测。</span></p>
 
 <p class="parallel-text">
  <span lang="en" data-lang="en">OpenMP’s dynamic variant hands out chunks of 32 rows as workers become available. <a data-citation href="https://uxlfoundation.github.io/oneTBB/main/tbb_userguide/How_Task_Scheduler_Works.html">oneTBB’s task scheduler</a> and <a data-citation href="https://docs.rs/rayon/latest/rayon/fn.join.html">Rayon’s work stealing</a> also let idle workers take remaining tasks. These mechanisms can reduce a long tail, but scheduling more chunks costs something. One fixed chunk size is a tested choice, not the optimum for every matrix.</span>
@@ -463,8 +463,8 @@
  <span lang="zh-CN" data-lang="zh">工程结论与库选型</span>
 </h2>
 <p class="parallel-text">
- <span lang="en" data-lang="en"><strong>For a new native implementation covering these three large workloads, prioritize C++ oneTBB.</strong> Among the eleven parallel implementations in the 16-worker stress test, it records the lowest warm-call median in all three cases: 11.82 ms for dense, 8.87 ms for uniform CSR, and 9.30 ms for skewed CSR. Its sampled lifecycle peak PSS is about 130 MiB for dense and 101 MiB for either sparse input, close to OpenMP's 129 and 100 MiB.</span>
- <span lang="zh-CN" data-lang="zh"><strong>针对本文三种大矩阵负载新增原生并行实现时，优先采用 C++ oneTBB。</strong>在 16 路压测的十一种并行实现中，它的热调用中位数均最低：稠密 11.82 ms，均匀 CSR 8.87 ms，不均匀 CSR 9.30 ms。生命周期 PSS 采样峰值约为稠密 130 MiB、两种稀疏各 101 MiB，与 OpenMP 的 129 和 100 MiB 接近。</span>
+ <span lang="en" data-lang="en"><strong>New C++ code for the three large workloads.</strong> On this busy host, oneTBB had the lowest warm medians among eleven parallel implementations at 16 workers. Dense took 11.82 ms, uniform CSR 8.87 ms and skewed CSR 9.30 ms. Sampled peak PSS was about 130 MiB for dense and 101 MiB for either sparse case, close to OpenMP’s 129 and 100 MiB.</span>
+ <span lang="zh-CN" data-lang="zh"><strong>新写 C++ 代码处理这三种大型负载，优先测试 oneTBB。</strong>繁忙主机的 16 路压测里，十一种并行实现中它的热调用中位数均最低。稠密为 11.82 ms，均匀 CSR 为 8.87 ms，长行集中的 CSR 为 9.30 ms。生命周期 PSS 采样峰值约为稠密 130 MiB、两种稀疏各 101 MiB，与 OpenMP 的 129 和 100 MiB 接近。</span>
 </p>
 <p class="parallel-text">
  <span lang="en" data-lang="en">On skewed CSR, oneTBB takes 9.30 ms versus OpenMP static's 20.91 ms, a measured speedup of about 2.25×. On dense input, oneTBB's 11.82 ms is only about 1.2% below OpenMP dynamic's 11.97 ms. That small difference is insufficient evidence for migrating an existing implementation. Each stress result comes from one timed window on a contended host, and serial NumPy/SciPy was excluded from this larger test. The recommendation is limited to the tested workload mix and must be validated on the target machine.</span>
@@ -514,28 +514,28 @@
  <summary><span lang="en" data-lang="en">Tuning and validation checklist</span><span lang="zh-CN" data-lang="zh">调优与验证要点</span></summary>
 <ol class="pb-takeaways">
  <li><p class="parallel-text">
-  <span lang="en" data-lang="en"><strong>Improve the numerical kernel before adding workers.</strong> On the baseline dense input, the Python scalar loop takes 384.19 ms, its four-thread version 377.77 ms, and single-thread NumPy 2.05 ms. For this kind of numerical task, first look for a NumPy/SciPy operation; consider Numba when the custom loop is worth compiling. Adding threads leaves the interpreted loop in place. Calling a native kernel changes that execution path, so this comparison cannot rank the languages themselves.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>先优化数值内核，再增加 worker。</strong>基线稠密输入上，Python 标量循环为 384.19 ms，四线程版为 377.77 ms，而单线程 NumPy 为 2.05 ms。处理这类数值任务时，优先评估 NumPy/SciPy 的现成运算；有必要保留自定义循环时，再考虑 Numba。增加线程仍在执行原来的解释型循环，调用本地内核则改变了计算路径，因此这组差距不能解释成语言排名。</span>
+  <span lang="en" data-lang="en"><strong>Custom Python loops.</strong> If NumPy or SciPy lacks the required operation, test a compiled Numba loop before splitting the scalar loop across threads.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>Python 自定义循环。</strong> NumPy 或 SciPy 没有现成运算时，先测 Numba 编译循环，再考虑拆分标量循环。</span>
  </p></li>
  <li><p class="parallel-text">
-  <span lang="en" data-lang="en"><strong>Plan data reuse before creating a process pool.</strong> With four processes and the same dense input, copying measures 329.16 ms and 236.0 MiB of sampled peak PSS; sharing measures 192.32 ms and 89.6 MiB. For repeated work on large read-only arrays, consider attaching buffers once and sending ranges thereafter, with disjoint output ownership. This removes repeated bulk transfers in this implementation; interpreter and coordination costs still remain.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>使用多进程前，先安排数据如何复用。</strong>同样的稠密输入、四个进程，复制版测得 329.16 ms、236.0 MiB 的 PSS 采样峰值，共享版为 192.32 ms、89.6 MiB。反复处理大型只读数组时，可以先挂接缓冲区，随后只发送行范围，并让各进程负责互不重叠的输出。这消除了本实现中反复的大块传输，解释器与协调成本仍然存在。</span>
+  <span lang="en" data-lang="en"><strong>Repeated process-pool work.</strong> Attach the read-only buffers once, send row ranges and assign disjoint output regions. On the dense baseline, sharing cut sampled peak PSS from 236.0 to 89.6 MiB. Interpreter and coordination costs remained.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>反复使用进程池。</strong>只读缓冲区挂接一次，后续只发行范围，各进程写入互不重叠的区域。稠密基线中，共享使 PSS 采样峰值从 236.0 降到 89.6 MiB，解释器与协调开销仍在。</span>
  </p></li>
  <li><p class="parallel-text">
-  <span lang="en" data-lang="en"><strong>Balance work, not just row counts.</strong> The four-process shared-memory path takes 126.84 ms for uniform CSR and 249.91 ms for skewed CSR. In the latter, the first quarter of rows holds 81.25% of entries. That is a reason to compare OpenMP static with dynamic scheduling, or investigate task-based execution with oneTBB in C++ and Rayon in Rust. Partitioning by cumulative CSR entries is another experiment to add; it was not tested here. Column access also changes, and dynamic scheduling did not have the lowest latency in every measured case.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>按工作量分区，验证负载均衡。</strong>四进程共享内存版处理均匀 CSR 需要 126.84 ms，不均匀 CSR 则为 249.91 ms；后者前四分之一的行包含 81.25% 的存储项。遇到这种输入，应比较 OpenMP static 与 dynamic，也可以考察 C++ 的 oneTBB、Rust 的 Rayon 如何分配任务。按 CSR 累计存储项分区是另一项值得补测的方案，本文尚未验证。两组输入的列访问也有变化，动态调度在部分实测配置中的耗时高于静态调度。</span>
+  <span lang="en" data-lang="en"><strong>Uneven CSR rows.</strong> With 81.25% of entries in the first quarter, compare fixed slabs with dynamic chunks or work stealing. Partitioning by cumulative entries remains untested. Varying column access can also change memory costs.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>稀疏矩阵行长不均。</strong>前四分之一的行占了 81.25% 的存储项，适合对照固定分块、动态领块和工作窃取。按累计存储项分区尚未测试，列访问变化也会影响访存成本。</span>
  </p></li>
  <li><p class="parallel-text">
-  <span lang="en" data-lang="en"><strong>Budget for the program's lifetime.</strong> Four-worker Numba takes 694.37 ms on the first dense call, including compilation, and 4.80 ms warm. For a one-shot command, measure launch to exit; for repeated work, account for how many calls share initialization and compilation costs. Repeated short operations also deserve a comparison between a reusable pool and per-call thread creation. First-call and warm medians alone do not give a universal break-even count.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>按程序的使用方式计算成本。</strong>四路 Numba 的稠密首次调用包含编译，耗时 694.37 ms，热调用为 4.80 ms。一次性命令要看启动到退出；重复执行的程序，要看初始化与编译成本能分摊到多少次调用。反复执行短操作时，也应比较复用线程池与每次创建线程的完整开销。仅凭首次与热调用两个中位数，不能给出通用的盈亏平衡次数。</span>
+  <span lang="en" data-lang="en"><strong>Short-lived jobs.</strong> Four-worker Numba took 694.37 ms on the first dense call and 4.80 ms warm. Measure one-shot jobs from launch to exit. For repeated work, amortize compilation and compare reusable pools with per-call thread creation.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>短任务。</strong>四路 Numba 稠密运算首次调用耗时 694.37 ms，热调用 4.80 ms。一次性命令从启动量到退出。重复执行则要分摊编译成本，并对照线程池复用与每次重建线程的开销。</span>
  </p></li>
  <li><p class="parallel-text">
-  <span lang="en" data-lang="en"><strong>Tune worker count against available CPU capacity.</strong> Dense OpenMP static goes from 3.83 ms with one worker to 4.02 ms with four; Rayon goes from 4.24 to 4.70 ms. These occupied P-cores show no clear scaling benefit. Start with a worker-count sweep, check available CPU capacity, and keep inner numerical-library threads explicit when adding outer workers. This study fixed BLAS to one thread; it did not compare nested parallelism. Repeat on an idle host before attributing the result to a library or a memory-bandwidth ceiling.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>扫描并行度，核对可用 CPU 资源。</strong>稠密 OpenMP static 从一路的 3.83 ms 变为四路的 4.02 ms，Rayon 则从 4.24 ms 变为 4.70 ms。在这些已被占用的 P 核上，没有看到明确的扩展收益。实际调优时，先扫描 worker 数量，检查可用 CPU，并在增加外层 worker 时明确数值库内部的线程数。本实验固定 BLAS 为单线程，并未比较嵌套并行；把结果归因于库本身或带宽上限之前，应先在空闲主机复测。</span>
+  <span lang="en" data-lang="en"><strong>Worker count.</strong> Going from one to four workers on the busy cores raised dense latency from 3.83 to 4.02 ms for OpenMP static and 4.24 to 4.70 ms for Rayon. Sweep worker counts on the target host. BLAS used one thread here, leaving nested parallelism untested.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>并行度。</strong>繁忙核心上从一路增至四路，稠密 OpenMP 静态调度从 3.83 ms 升至 4.02 ms，Rayon 从 4.24 ms 升至 4.70 ms。应在目标主机上逐档测量。本次 BLAS 固定为单线程，未测嵌套并行。</span>
  </p></li>
  <li><p class="parallel-text">
-  <span lang="en" data-lang="en"><strong>Set stress duration together with a sample target.</strong> In the larger dense windows, Python threads complete only 6 calls, copying processes 14, and shared processes 33. Slow paths need longer windows and independent repeat runs to characterize their tails. The thresholds used here—20 calls for P95 and 100 for P99—only decide whether a number is reported; they do not guarantee a stable tail estimate. Ten seconds of closed-loop execution also cannot establish endurance or service-request latency.</span>
-  <span lang="zh-CN" data-lang="zh"><strong>同时设置压测时长与目标样本数。</strong>更大稠密输入的压测窗口里，Python 线程只完成 6 次调用，复制进程完成 14 次，共享进程完成 33 次。较慢的路径需要延长窗口、增加独立轮次，才能进一步观察尾部。本文的 P95 至少 20 次、P99 至少 100 次，只是决定是否展示数字的门槛，不保证尾部估计已经稳定。十秒闭环执行也不能证明长期稳定性或服务请求延迟。</span>
+  <span lang="en" data-lang="en"><strong>Tail latency.</strong> The dense stress windows yielded 6 calls for Python threads, 14 for copying processes and 33 for shared processes. Thresholds of 20 calls for P95 and 100 for P99 only govern reporting. Tail estimates need longer, independent runs. Ten seconds of closed-loop work establishes neither endurance nor request latency.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>尾延迟。</strong>稠密压测窗口内，Python 线程、复制进程和共享进程分别只完成 6、14、33 次调用。P95 至少 20 次、P99 至少 100 次，只是展示门槛。估计尾部还需更长时间和多轮独立测量。十秒闭环运行无法说明长期稳定性或服务请求延迟。</span>
  </p></li>
 </ol>
 </details>
