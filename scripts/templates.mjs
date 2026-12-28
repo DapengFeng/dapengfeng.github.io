@@ -11,6 +11,7 @@ import { categories, site, escape as e } from './config.mjs';
 import {identity,selectedWork,aboutPage,profileStyles,channels} from './profile.mjs';
 import {articleImage,artwork,plate} from './illustrations.mjs';
 import {signature} from './signature.mjs';
+import {readingScript} from './reading-config.mjs';
 const readingLinks = JSON.parse(readFileSync(new URL('../content/reading-links.json', import.meta.url), 'utf8'));
 
 function readingPlate(post) {
@@ -52,7 +53,8 @@ export function footer() { return `<footer class="lab-footer site-width"><div><a
 export function shell({title, description=site.description, body, active='', url='/', extraHead='', extraScripts=''}) {
  const token=process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN?.trim();
  if(token&&!/^[a-f0-9]{32}$/i.test(token))throw Error('CLOUDFLARE_WEB_ANALYTICS_TOKEN must be the 32-character token from the Cloudflare Web Analytics snippet, not a variable name or the full snippet.');
- const analytics=token?`<script type="module" src="/assets/analytics.js" data-analytics-token="${e(token)}" data-analytics-host="${e(new URL(site.url).hostname)}"></script>`:'';
+ const standard=token&&url!=='/404.html'?`<script type="module" src="/assets/analytics.js" data-analytics-token="${e(token)}" data-analytics-host="${e(new URL(site.url).hostname)}"></script>`:'';
+ const analytics=standard+readingScript(url);
  const values={TITLE:e(title),DESCRIPTION:e(description),CANONICAL:site.url+url,TYPE:url.endsWith('.html')?'article':'website',SITE_URL:site.url,EXTRA_HEAD:extraHead,HEADER:header(active),BODY:body,FOOTER:footer(),EXTRA_SCRIPTS:extraScripts,ANALYTICS:analytics};
  return layoutTemplate.replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>values[key]??'');
 }

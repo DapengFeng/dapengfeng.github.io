@@ -1,6 +1,8 @@
-# Cloudflare Web Analytics / Cloudflare 访问统计
+# Private reading statistics and Web Analytics / 私有阅读统计与访问统计
 
 [Documentation index / 文档索引](../README.md) · [Deployment / 部署](deployment.md)
+
+## Standard traffic metrics / 标准访问统计
 
 The blog stays on GitHub Pages. Cloudflare hosts the analytics service; no server, DNS change, or Cloudflare proxy is required. In Cloudflare **Web Analytics**, add the hostname `dapengfeng.github.io`, then open **Manage site** and copy the `token` value from the generated `data-cf-beacon` snippet.
 
@@ -14,9 +16,9 @@ An unset or blank variable emits no analytics loader. A malformed value fails th
 
 变量未设置或为空时不输出统计加载脚本；格式错误时构建会明确报错。移除变量并重新部署即可关闭采集。历史跳转页不加载统计脚本，由跳转后的页面记录访问。
 
-The loader requests Cloudflare's module only on the HTTPS hostname configured in `scripts/config.mjs`. Local previews and CI browser checks make no analytics requests. Browsers with Global Privacy Control or Do Not Track enabled are also excluded. Only Cloudflare's standard traffic and performance beacon is loaded; the site does not add user identifiers or custom event payloads.
+The standard loader requests Cloudflare's module only on the exact HTTPS origin configured in `scripts/config.mjs`. It works independently of the optional reading counter below. Both exclude previews, 404 pages, redirect stubs and browsers that signal Global Privacy Control or Do Not Track.
 
-加载器只在 `scripts/config.mjs` 指定的正式 HTTPS 域名请求 Cloudflare 模块，本地预览和 CI 浏览器检查不会请求统计服务。启用 Global Privacy Control 或 Do Not Track 的浏览器也不会加载。网站仅接入 Cloudflare 标准流量与性能统计，不附加用户身份或自定义事件数据。
+标准加载器只在 `scripts/config.mjs` 指定的正式 HTTPS 来源请求 Cloudflare 模块。它与下方的可选阅读统计独立启用。两者均排除本地预览、404 页面、跳转页，以及发出 Global Privacy Control 或 Do Not Track 信号的浏览器。
 
 Keep reporting aggregate: do not expose individual readers or their IP locations on the site. Do not add IP lookups for recommendations or payment routing. [Language selection](../authoring/language.md) remains local to the browser; service configuration and optional loading stay independent of visitor location.
 
@@ -29,6 +31,66 @@ After deployment, visit the production site and check the Cloudflare dashboard a
 Run `npm run build` and `npm run test:analytics` to verify the integration. The browser suite intercepts every request and uses a mock beacon, so it checks loading and configuration without reporting test visits or verifying a real Cloudflare account.
 
 运行 `npm run build` 和 `npm run test:analytics` 验证接入。浏览器测试拦截全部请求并模拟统计模块，用于检查加载和配置，不上报测试访问，也不验证真实 Cloudflare 账号中的数据。
+
+## Optional private reading statistics / 可选的私有阅读统计
+
+The counter stays off until a production build receives `READING_WORKER_SUBDOMAIN`. GitHub Pages serves the site. The owner's [Worker](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/) accepts writes only. A private [D1 database](https://developers.cloudflare.com/d1/get-started/) holds counters. No page or public API returns a report. Enabling the counter adds a short notice to the About page.
+
+只有正式构建设置了 `READING_WORKER_SUBDOMAIN` 才启用。网站仍由 GitHub Pages 托管。站主自己账户下的 Worker 只提供写入接口，D1 私有数据库保存统计。网站和公开接口都不返回报表。启用后，关于页会说明统计方式和退出方法。
+
+### Owner setup / 站主配置
+
+1. From the repository root, sign in locally and confirm the intended Cloudflare account. Create a dedicated D1 once. If the names are already in use, check ownership and existing data before proceeding. Keep the local config and API credentials out of Git.
+
+   在仓库根目录运行。先登录并确认 Cloudflare 账户，再创建专用 D1。若同名服务已存在，先核对归属和用途。只需初始化一次，本地配置和管理凭据不进 Git。
+
+   ```sh
+   npx wrangler@4.147.0 login
+   npx wrangler@4.147.0 whoami
+   npx wrangler@4.147.0 d1 create feng-reading
+   cp -n workers/reading/wrangler.example.jsonc workers/reading/wrangler.jsonc
+   ```
+
+2. Replace `REPLACE_WITH_YOUR_D1_DATABASE_ID` in the ignored copy with the returned database ID. Keep the binding `DB`, the hourly cleanup and disabled request logging. Apply the schema, then deploy the Worker when ready. The site's Actions workflow does not deploy Workers.
+
+   在被忽略的 `workers/reading/wrangler.jsonc` 中，将 `REPLACE_WITH_YOUR_D1_DATABASE_ID` 替换为上一步返回的数据库 ID。保留绑定名 `DB`、每小时清理任务和关闭日志的设置。先建表，确认后再发布 Worker。网站的 Actions 工作流不会发布 Worker。
+
+   ```sh
+   npx wrangler@4.147.0 d1 execute DB --config workers/reading/wrangler.jsonc --remote --file workers/reading/schema.sql
+   npx wrangler@4.147.0 deploy --config workers/reading/wrangler.jsonc
+   ```
+
+3. Verify the deployed address belongs to your account. For `https://feng-reading.<label>.workers.dev`, set the GitHub Actions repository **Variable** `READING_WORKER_SUBDOMAIN` to just `<label>` without angle brackets. Never put a URL, D1 ID or API key there. Only a lowercase DNS label is accepted. Rebuild and publish Pages. Pull requests omit this variable. To stop new submissions, remove the variable and republish. Disable the Worker route to stop requests from cached pages immediately.
+
+   确认部署结果为自己账户的 `https://feng-reading.<子域名>.workers.dev`。在 GitHub 仓库的 **Settings / Secrets and variables / Actions / Variables** 新增 `READING_WORKER_SUBDOMAIN`。只填中间那段小写子域名，不含尖括号、完整网址、D1 ID 或密钥。重新构建并发布 Pages 后生效。PR 构建不传入此变量。停用时删除变量并重新发布。如需立即停止旧页面上报，同时关闭 Worker 路由。
+
+### Owner report / 查看私有报表
+
+Run locally while authenticated to the configured account. Choose 7, 30 (default) or 90 calendar days including today in Beijing time. The terminal command reads only the aggregate tables and resolves titles locally. Keep its output private and out of Actions logs and artifacts.
+
+在登录了对应 Cloudflare 账户的本机执行。可选 7、30（默认）或 90 天，按北京时间计算，包含尚未结束的今天。命令只读汇总表，用本地文章匹配标题。请勿将输出写入公开工作流日志或构建产物。
+
+```sh
+node scripts/reading-report.mjs 30
+```
+
+- **Return share.** One browser-day per visible, focused browser per Beijing date across the site. A visit on any of the previous 30 dates counts as a return. Divide returning browser-days by all observed browser-days. Same-day reloads do not count as returns. Private browsing, storage resets, devices and a short history affect the estimate. Blocked storage excludes the browser from both sides of the ratio.
+
+  **回访占比**按全站统计。同一浏览器每天首次在前台聚焦时计一个浏览器日，前 30 天中来过即算回访。用回访浏览器日除以全部可观察的浏览器日。同日刷新不算回访。跨设备、无痕浏览、清除存储和初期历史不足会影响结果。存储被禁用时不进入分子或分母。
+
+- **Reading time.** For article pages, each page load with at least one foreground second counts once per Beijing date. Foreground means visible and focused. Active time expires 60 seconds after focus or the last scroll, key, pointer press or wheel event. Report per-view means and the shares reaching 30 and 120 active seconds. A page left open across midnight splits into two dates. Reloading starts a new reading. Background tabs contribute no time. Silent reading can exceed the activity window. A sudden close, sleep, blockers or connectivity loss can distort the estimate. Check availability from the reader's network.
+
+  **文章时长**只统计博客正文。一次加载在当天有至少一秒可见且聚焦的时间才计一次。切后台或失焦时暂停。每次聚焦、滚动、按键、按下指针或使用滚轮后，最多计 60 秒活跃时间。报表显示前台与活跃时长的均值，以及活跃时间达到 30 秒和 120 秒的比例。跨午夜按天拆分，刷新另计一次阅读。静读可能超过 60 秒，突然关闭、系统休眠、网络或拦截插件也会影响结果。读者所在地区的可达性需在当地网络验证。
+
+### Data boundaries / 数据边界
+
+The page uses separate random IDs for the browser-day and the article view. The browser keeps the last date and, only until acknowledgment or replacement on a later visit, a pending day ID and return flag. Article submissions contain a date, an independent view ID, a public article code and cumulative whole seconds. The Worker accepts only small POST bodies from the configured site origin. It does not log request bodies or store IPs, input, referrers, URLs or cross-day visitor IDs. Cloudflare handles network metadata. Origin checks limit browser access but cannot authenticate anonymous traffic.
+
+浏览器日和文章阅读使用独立随机编号。浏览器保留上次来访日期，未确认的当日编号和回访标记只保留到确认成功或下次跨日访问时替换。文章请求仅含日期、独立阅读编号、公开文章编号和累计整秒数。Worker 只接收指定来源的小型 POST 请求。应用不记录请求正文，不存 IP、输入内容、来源网址、完整页面地址或跨日访客编号。Cloudflare 处理网络元数据。来源校验能限制浏览器请求，无法证明每条记录都来自真人。
+
+Snapshots arrive every 60 foreground seconds and on exit or loss of focus. D1 counts only increases. Yesterday's late writes close at 00:15 Beijing time. Under normal operation the hourly job removes yesterday's temporary keys at 00:20, leaving daily aggregates. A missed job delays deletion. [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) retains recoverable history for 7 days on Free or 30 days on Paid. Verify the scheduled job and [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) settings after deployment.
+
+每 60 秒及失焦、离开时提交累计快照，D1 只累计增量。北京时间 00:15 起拒收昨日记录。定时任务正常运行时在 00:20 清除昨日去重记录，保留每日汇总。任务失败会延迟清理。D1 的恢复历史另有保留期，免费版 7 天、付费版 30 天。部署后核对清理任务和日志设置。
 
 ## Offline reading study / 离线阅读测试
 

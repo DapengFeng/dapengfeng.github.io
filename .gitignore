@@ -6,6 +6,9 @@ test-results/
 *.log
 .DS_Store
 .env.local
+.wrangler/
+workers/reading/wrangler.jsonc
+workers/reading/.dev.vars*
 
 # Local payment research
 /docs/private/blog-support-payments.md

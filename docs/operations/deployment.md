@@ -10,7 +10,7 @@ In the repository, go to Settings → Pages → Build and deployment → Source 
 | --- | --- |
 | `README.md`, root `AGENTS.md`, `docs/**/*.md` only / 仅文档（含根目录 `AGENTS.md`） | UTF-8, local link targets, code fences, merge conflicts; no dependency installation.<br>检查编码、本地链接目标、代码围栏和冲突标记，无需安装依赖。 |
 | Known articles or their photos / 已知文章或配图 | Full build and unit tests; reading, language, layout, accessibility, formulas, copying, sharing, and relevant article suites.<br>完整构建与单元测试；阅读、语言、排版、无障碍、公式、复制、分享及相关专题检查。 |
-| Analytics script / 统计脚本 | Full build and unit tests; basic browser, language, reading, and analytics suites.<br>完整构建与单元测试；基础浏览、语言、阅读及统计检查。 |
+| Analytics scripts, reading Worker and report / 统计脚本、阅读统计 Worker 与报表 | Full build and unit tests plus basic browser, language, reading and analytics suites.<br>完整构建与单元测试，以及基础浏览、语言、阅读和统计检查。 |
 | Daily mathematics content/code or daily timer / 每日数学内容、代码或每日定时任务 | Full build, unit tests, history/inventory checks; basic browsing/language/reading plus the daily-math suite, which covers formulas and responsive layouts. Daily timer runs also include the economics calculator suite.<br>完整构建与单元测试、历史与库存检查；基础浏览、语言、阅读及每日数学套件，后者包含公式与响应式排版验证；每日定时运行另含经济性计算器套件。 |
 | Shared styles/templates, dependencies, workflows, unknown paths or unavailable diff / 公共样式、模板、依赖、工作流、未知路径或无法比较改动 | All checks / 全部检查。 |
 
@@ -34,9 +34,9 @@ The site uses the root path `/` and targets `https://dapengfeng.github.io`. A pr
 
 站点使用根路径 `/`，目标地址为 `https://dapengfeng.github.io`。若改成项目子路径站点，需要统一配置路径前缀。历史日期式文章链接保留跳转。经济性文章从 `/blog/deepseek-v4-1-flash-roi.html` 跳转到 `/blog/llm-deployment-roi.html`；启用 JavaScript 时保留查询参数与章节锚点，并保留 meta-refresh 与链接作为回退。
 
-See [testing](../development/testing.md) for failed check reports, [search configuration](discoverability.md) for Actions verification variables, and [Web Analytics](analytics.md) for the optional Cloudflare beacon variable.
+See [testing](../development/testing.md) for failed check reports, [search configuration](discoverability.md) for Actions verification variables, and [analytics](analytics.md) for the Cloudflare beacon and separate private reading counter.
 
-检查失败时的报告位置见[测试与验证](../development/testing.md)，Actions 中的站点验证变量见[搜索配置](discoverability.md)，可选的 Cloudflare 统计变量见[访问统计](analytics.md)。
+检查失败时的报告位置见[测试与验证](../development/testing.md)，Actions 中的站点验证变量见[搜索配置](discoverability.md)，Cloudflare 标准统计与独立的私有阅读统计配置见[访问统计](analytics.md)。
 
 The model price directory refresh and snapshot caching run before the build; the same checked artifact carries those prices to Pages. See [model pricing](model-pricing.md) for the CC Switch upstream, imported billing scope, cache isolation and dated fallback behavior.
 

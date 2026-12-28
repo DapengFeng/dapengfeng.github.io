@@ -24,7 +24,7 @@ export async function build(){
  await fs.rm('dist',{recursive:true,force:true});await fs.mkdir('dist/assets',{recursive:true});
  await fs.cp('content/assets','dist/assets/content',{recursive:true});
  async function write(file,content){await fs.mkdir(path.dirname('dist/'+file),{recursive:true});await fs.writeFile('dist/'+file,content);}
- const pages=[['index.html',templates.home(posts,entries.find(t=>t.date===today),today)],['blog/index.html',templates.library(posts)],['categories/index.html',templates.categoryPage(posts)],['archive/index.html',templates.archive(posts)],['about/index.html',templates.about()],['404.html',templates.shell({title:'未找到页面',body:'<main id="main" class="site-width page-heading"><span class="overline">404 / UNCHARTED TERRITORY</span><h1>这里还没有留下笔记。</h1><a class="lime-button" href="/">返回首页</a></main>'})]];
+ const pages=[['index.html',templates.home(posts,entries.find(t=>t.date===today),today)],['blog/index.html',templates.library(posts)],['categories/index.html',templates.categoryPage(posts)],['archive/index.html',templates.archive(posts)],['about/index.html',templates.about()],['404.html',templates.shell({url:'/404.html',title:'未找到页面',body:'<main id="main" class="site-width page-heading"><span class="overline">404 / UNCHARTED TERRITORY</span><h1>这里还没有留下笔记。</h1><a class="lime-button" href="/">返回首页</a></main>'})]];
  const research=publicationPages(templates.shell);
  for(const [url,{html}] of research)pages.push([url.slice(1)+'index.html',html]);
  await write('publications/publications.bib',bibliography());
@@ -54,7 +54,7 @@ export async function build(){
  for(const post of posts)await renderShareAssets(post,write);
  await writeSharingImages(posts,write);
  for(const name of ['editorial','daily-math','site','legacy','reader','discussions','giscus-theme','sharing','support','typography','publications','profile','journal','attention'])await fs.copyFile(`src/styles/${name}.css`,`dist/assets/${name}.css`);
- for(const name of ['analytics','daily-math','daily-math-models','daily-math-drawings','daily-math-geometry','daily-math-dynamics','daily-math-euclidean','daily-math-analysis','daily-math-probability','daily-math-discrete',
+ for(const name of ['analytics','reading-metrics','daily-math','daily-math-models','daily-math-drawings','daily-math-geometry','daily-math-dynamics','daily-math-euclidean','daily-math-analysis','daily-math-probability','daily-math-discrete',
   'daily-math-classical-geometry','daily-math-statistics','daily-math-combinatorics','daily-math-applied',
   'publications','math-archive','eye-viewer','eye-renderer','eye-model','sharing','support','discussions','site','surface','article','attention','reading-demos','process-demos','process-models','labs','benchmark-worker','paired','syntax','compiler','code-copy'])await fs.copyFile(`src/scripts/${name}.js`,`dist/assets/${name}.js`);
  for(const name of ['three.module.min.js','three.core.min.js'])await fs.copyFile(`node_modules/three/build/${name}`,`dist/assets/${name}`);

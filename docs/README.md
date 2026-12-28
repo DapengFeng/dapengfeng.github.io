@@ -34,7 +34,7 @@ Agent 从根目录 [AGENTS.md](../AGENTS.md)开始，再阅读下列归属文档
 | --- | --- |
 | [GitHub Pages deployment / GitHub Pages 部署](operations/deployment.md) | Repository settings, Actions, branches, permissions, and historical URLs.<br>仓库设置、Actions、分支、权限与历史链接。 |
 | [Search and AI discoverability / 搜索与 AI 可发现性](operations/discoverability.md) | Metadata, citations, SEO/GEO, verification variables, and sitemap submission.<br>元信息、引用、SEO/GEO、验证变量与站点地图提交。 |
-| [Cloudflare Web Analytics / Cloudflare 访问统计](operations/analytics.md) | Hosted analytics, Actions variable, production-only collection, and privacy signals.<br>托管统计、Actions 变量、正式站点采集与隐私信号。 |
+| [Analytics and private reports / 访问统计与私有报表](operations/analytics.md) | Cloudflare Web Analytics, optional Worker and D1 setup, reading time, repeat visits and privacy.<br>标准统计、可选的 Worker 与 D1 配置、阅读时长、回访与隐私。 |
 | [GitHub Discussions / GitHub 讨论](operations/discussions.md) | giscus setup, one thread per article, loading, login, and draft behavior.<br>giscus 配置、每文一个话题、加载、登录与草稿行为。 |
 | [Reader support / 读者赞赏](operations/support.md) | PayPal support panel and Actions variable configuration.<br>PayPal 赞赏面板及 Actions 变量配置。 |
 | [Model pricing directory / 模型报价目录](operations/model-pricing.md) | CC Switch's upstream models.dev catalogue, daily refresh, dated fallbacks and calculator imports.<br>CC Switch 同源 models.dev 目录、每日更新、带日期回退与计算器导入。 |

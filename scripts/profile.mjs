@@ -57,6 +57,14 @@ export function channels() {
 
 export function aboutPage() {
   const {role,mission,approach,observation}=editorial.about;
+  const privacy=process.env.READING_WORKER_SUBDOMAIN?.trim()?`
+    <section class="site-width profile-letter" id="reading-privacy">
+      <h2>${pair('Reading privacy','阅读与隐私')}</h2>
+      <div>
+        <p>${pair('I use Cloudflare to count returning browsers and estimate time spent reading. Your browser remembers the last visit date. The counter uses separate temporary codes for visits and articles. It saves neither IP addresses nor what you type.','我通过 Cloudflare 统计回访和阅读时长。浏览器会记住上次来访的日期。回访和文章计时各用独立的临时编号，阅读统计库不保存 IP 地址或输入内容。')}</p>
+        <p>${pair('The reports are private. Enable Global Privacy Control or Do Not Track in your browser to opt out.','报表不公开。你可以在浏览器中开启“全球隐私控制”（GPC）或“请勿跟踪”（DNT）退出统计。')}</p>
+      </div>
+    </section>`:'';
   return `<main id="main" class="profile-page">
     <div class="site-width about-grid">
       <div>
@@ -79,5 +87,6 @@ export function aboutPage() {
       <p>${pair('In these pages I try to leave enough of the trail for you to check a result, question a choice or see a familiar place differently.','我想把这些过程也写下来。你可以复算一个结果，质疑一次选择，也可以跟我一起，再看一眼某个熟悉的地方。')}</p></div>
     </section>
     ${channels()}
+    ${privacy}
   </main>`;
 }

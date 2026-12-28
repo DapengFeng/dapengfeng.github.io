@@ -74,7 +74,8 @@ export function planChecks({files=null,mode='auto',suites}){
   else if(file.startsWith('content/assets/vision/'))related=[...article,'vision'];
   else if(dailyFiles.has(file))related=daily;
   else if(['scripts/support.mjs','src/scripts/support.js','src/styles/support.css'].includes(file))related=[...core,'support','sharing'];
-  else if(file==='src/scripts/analytics.js')related=[...core,'analytics'];
+  else if(['src/scripts/analytics.js','src/scripts/reading-metrics.js','scripts/reading-config.mjs','scripts/reading-report.mjs',
+    'tests/reading-report.test.mjs','tests/reading-worker.test.mjs'].includes(file)||file.startsWith('workers/reading/'))related=[...core,'analytics'];
   else{
    const suite=suites.find(suite=>suite.file===file);
    if(suite)related=[...core,suite.name];

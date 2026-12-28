@@ -26,7 +26,10 @@ test('documentation-only changes skip site jobs; mixed article edits retain rele
 });
 
 test('analytics and daily publications keep basic coverage without unrelated article suites',()=>{
- assert.deepEqual(new Set(plan(['src/scripts/analytics.js']).suites),new Set(['browser','language','reading','analytics']));
+ for(const file of ['src/scripts/analytics.js','src/scripts/reading-metrics.js','scripts/reading-config.mjs','scripts/reading-report.mjs',
+  'tests/reading-report.test.mjs','tests/reading-worker.test.mjs','workers/reading/schema.sql','workers/reading/index.mjs']){
+  assert.deepEqual(new Set(plan([file]).suites),new Set(['browser','language','reading','analytics']));
+ }
  assert.deepEqual(new Set(plan(null,'daily').suites),new Set(['daily-math','browser','language','reading','economics']));
  assert.deepEqual(new Set(plan(['content/daily-math/topics.json']).suites),new Set(['daily-math','browser','language','reading']));
  assert.ok(plan(['content/assets/vision/eye-cutaway.webp']).suites.includes('vision'));
