@@ -6,8 +6,8 @@
   "titleEn": "What makes an optimizer faster?",
   "description": "比较优化器，我会把同一条验证损失曲线画两遍，横轴分别用处理过的数据量和训练秒数。结合十组方法与公开实验，看看哪些优势能从样本效率转化成时间收益。",
   "descriptionEn": "I plot validation loss twice, once against data consumed and once against training time. Across ten families of updates and published experiments, which gains in sample efficiency survive the switch to a clock?",
-  "cardDescription": "在同一组语言模型实验中，按 token 数比较时 Muon 占优，按训练秒数比较时优势消失了。",
-  "cardDescriptionEn": "In one language model experiment, Muon leads on average validation loss at a fixed token budget. That lead disappears when the budget is time.",
+  "cardDescription": "在这组用单张 A100 训练语言模型的实验中，token 数相同时，Muon 的平均验证损失比 AdamW 低 3.25%，训练时间相同时却高 6.96%。",
+  "cardDescriptionEn": "In one language model experiment on an A100, Muon’s average validation loss was 3.25% lower than AdamW’s at equal token counts and 6.96% higher at equal training time.",
   "date": "2026-12-03", "category": "math", "art": "math",
   "tags": ["Optimization","Preconditioning","Schedule-Free","AlgoPerf"],
   "series": {"id":"optimizer-methods","title":"优化器的数学原理","titleEn":"The Mathematics of Optimizers","part":6}

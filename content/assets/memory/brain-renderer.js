@@ -249,8 +249,9 @@ export async function mountBrain(root) {
   });
   const resize = new ResizeObserver(request);
   resize.observe(stage);
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting && !document.hidden;
+  const observer = new IntersectionObserver(entries => {
+    // A resize can move this stage out of view and back in a single batch.
+    visible = entries.at(-1).isIntersecting && !document.hidden;
     if (visible) request();
     else { cancelAnimationFrame(raf); raf = 0; }
   });

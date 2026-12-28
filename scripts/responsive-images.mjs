@@ -47,9 +47,9 @@ export async function buildResponsiveImages(write) {
 // preload scanner, older browsers, and the eager illustration on article pages.
 function slot(img) {
   // Use simple lengths here. WebKit may skip a sizes clause containing min().
-  if (img.hasClass('work-art')) return '(max-width:436px) calc(100vw - 36px), (max-width:800px) 400px, 29vw';
   if (img.closest('.timeline-entry').length) return '(max-width:660px) 21vw, 120px';
-  if (img.closest('.recent-notes,.reading-routes,.topic-shelf').length) return '(max-width:660px) 25vw, 200px';
+  if (img.closest('.recent-notes').length) return '(max-width:660px) 25vw, (max-width:960px) 20vw, 175px';
+  if (img.closest('.topic-shelf').length) return '(max-width:660px) 25vw, 200px';
   if (img.closest('.series-links').length) return '(max-width:520px) 44vw, 240px';
   if (img.closest('.series-episodes').length) return '(max-width:660px) 215px, 24vw';
   if (img.closest('.card-visual').length) return '(max-width:660px) 92vw, (max-width:1100px) 45vw, 30vw';

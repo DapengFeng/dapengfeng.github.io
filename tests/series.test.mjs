@@ -79,7 +79,7 @@ test('PyTorch series is discoverable and contains only published episodes',async
  }
  assert.equal(firstPage('.series-directory').text(),second('.series-directory').text());
  assert.ok((await fs.readFile('dist/sitemap.xml','utf8')).includes('/series/pytorch-internals/'));
- for(const file of ['index.html','blog/index.html','blog/pytorch-01-what-is-pytorch.html']){
+ for(const file of ['blog/index.html','blog/pytorch-01-what-is-pytorch.html']){
   const page=load(await fs.readFile('dist/'+file,'utf8'));
   assert.ok(page('a[href="/series/pytorch-internals/"]').length,file);
  }
@@ -164,7 +164,7 @@ test('Roadster series preserves its article URL and does not take over PyTorch d
  assert.deepEqual(landing('.series-roadmap [data-series-part]').map((_,el)=>Number(landing(el).attr('data-series-part'))).get(),plannedParts);
  assert.equal(landing('.series-roadmap a,.series-roadmap time').length,0,'remaining plans have no links or publication dates');
  const home=load(await fs.readFile('dist/index.html','utf8'));
- assert.equal(home('.reading-routes a').filter((_,el)=>home(el).text().includes('Inside PyTorch')).attr('href'),'/series/pytorch-internals/');
+ assert.equal(home('.hero-actions a[href="/blog/"]').length,1);
  const library=load(await fs.readFile('dist/blog/index.html','utf8'));
  assert.equal(library(`.series-links a[href="${seriesUrl}"]`).length,1);
  const index=JSON.parse(await fs.readFile('dist/search-index.json','utf8'));

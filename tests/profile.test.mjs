@@ -15,26 +15,38 @@ test('the author and subscription links match the public profile', async () => {
     const person = JSON.parse($('script[type="application/ld+json"]').first().text())['@graph'].find(n => n['@type'] === 'Person');
     for (const href of [site.x,site.github,site.scholar]) {
       assert.ok(person.sameAs.includes(href));
-      assert.equal($(`#follow a[rel="me"][href="${href}"]`).length,1);
+      if(url==='/about/')assert.equal($(`#follow a[rel="me"][href="${href}"]`).length,1);
     }
     for (const href of ['/feed.xml','/feed-zh.xml','/feed-en.xml']) {
-      assert.equal($(`#follow a[href="${href}"]`).length,1);
+      if(url==='/about/')assert.equal($(`#follow a[href="${href}"]`).length,1);
       assert.equal($(`head link[rel="alternate"][href="${href}"]`).length,1);
     }
   }
 });
 
-test('each illustrated work opens the corresponding experiment', async () => {
+test('the homepage presents just the latest four notes after the author and daily math', async () => {
   const $ = await page('/');
-  assert.equal($('.hero-copy a[href="#work"]').length,1);
-  const covers = new Set([$('[property="og:image"]').attr('content')]);
-  const anchors = $('#work .work-experiment').toArray();
-  assert.equal(anchors.length,3);
-  for (const a of anchors) {
-    const [url,id] = $(a).attr('href').split('#');
-    assert.equal($(a).siblings('.work-main').attr('href'),url);
-    const article = await page(url);
-    assert.equal(article('#'+id).length,1,url);
+  assert.deepEqual($('.home-editorial > section').map((_,el)=>$(el).attr('class')).get(),
+    ['home-math-stage','site-width recent-section']);
+  assert.equal($('#work,.home-routes,#follow,a[href="#work"]').length,0);
+  assert.deepEqual($('.hero-actions a').map((_,el)=>$(el).attr('href')).get(),['#recent','/blog/','/publications/']);
+  const latest=JSON.parse(await read('/search-index.json')).filter(p=>p.kind==='article'&&!p.archiveOnly).slice(0,4);
+  assert.deepEqual($('#recent .recent-notes > a').map((_,el)=>$(el).attr('href')).get(),latest.map(p=>p.url));
+  for(const post of latest){
+    const row=$(`#recent a[href="${post.url}"]`);
+    assert.equal(row.find('time').attr('datetime'),post.date);
+    assert.equal(row.find('h3 [data-lang=zh]').text(),post.title);
+    assert.ok(Number(row.find('[data-reading-minutes]').attr('data-minutes-en'))>0);
+    assert.ok(Number(row.find('[data-reading-minutes]').attr('data-minutes-zh'))>0);
+  }
+});
+
+test('social artwork stays available for the three original essays', async () => {
+  const {works}=JSON.parse(await readFile('content/editorial.json','utf8'));
+  const covers=new Set([(await page('/'))('[property="og:image"]').attr('content')]);
+  for(const {url,anchor} of works){
+    const article=await page(url);
+    assert.equal(article('#'+anchor).length,1,url);
     covers.add(article('[property="og:image"]').attr('content'));
   }
   assert.equal(covers.size,4);

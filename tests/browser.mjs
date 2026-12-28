@@ -31,6 +31,16 @@ try{
    await scrollTo(0);await page.locator('.mobile-menu').click();await scrollTo(600);
    assert.equal(await header.evaluate(n=>n.classList.contains('is-retracted')),false,'expanded menu remains visible');
    await page.keyboard.press('Escape');assert.equal(await page.locator('.mobile-menu').getAttribute('aria-expanded'),'false');
+   await page.locator('.mobile-menu').click();
+   const boxes=await page.locator('.desktop-nav.open a').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect()));
+   assert.equal(boxes.length,6);
+   assert.equal(new Set(boxes.map(b=>b.y)).size,2);
+   assert.ok(boxes.every(b=>b.height>=44));
+   await page.mouse.click(12,820);
+   const recent=page.locator('.recent-notes > a').first();
+   const summary=await recent.locator('p').boundingBox();
+   assert.ok(summary.width >= (await recent.boundingBox()).width-1,'recent descriptions span the row on mobile');
+   assert.equal(await page.locator('.mobile-menu').getAttribute('aria-expanded'),'false');
   }
   await scrollTo(0);await scrollTo(700);await page.waitForFunction(()=>document.querySelector('.lab-header').classList.contains('is-retracted'));
   await page.keyboard.press('Control+k');await page.waitForSelector('#knowledge-search[open]');

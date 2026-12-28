@@ -1,4 +1,3 @@
-import {featuredArt} from './illustrations.mjs';
 import {pair} from './i18n.mjs';
 import {site, escape as e} from './config.mjs';
 import {editorial} from './editorial-views.mjs';
@@ -18,30 +17,15 @@ export function identity() {
   return `<div class="hero-copy">
     <div class="overline home-overline">${text(editorial.about.role)}</div>
     <h1 id="home-title">${byName()}</h1>
-    <nav class="profile-links hero-actions" aria-label="Work / 作品">
-      <a href="#work">${pair('Selected work','代表作')}</a>
+    <nav class="profile-links hero-actions" aria-label="Explore / 浏览">
+      <a class="lime-button" href="#recent">${pair('Latest','最近更新')}</a>
+      <a href="/blog/">${pair('Notebook','知识库')}</a>
       <a href="/publications/">${pair('Research','研究论文')}</a>
-      <a class="lime-button" href="#recent">${pair('Latest writing','最近更新')}</a>
     </nav>
   </div>
   <div class="hero-profile">
     <div class="home-intro"><p class="home-intro-name">${text(editorial.mission.title)}</p><p class="hero-description">${text(editorial.mission.summary)}</p></div>
   </div>`;
-}
-
-export function selectedWork() {
-  return `<section class="site-width profile-work" id="work" aria-labelledby="work-title">
-    <div class="section-heading"><h2 id="work-title">${pair('Selected work','代表作')}</h2></div>
-    <div class="work-list">${editorial.works.map((work,i)=>`<article class="work">
-      <a href="${work.url}" class="work-main">
-        <img class="work-art" src="${featuredArt(i)}" alt="" width="724" height="724" loading="lazy" decoding="async">
-        <span class="work-kind">${text(work.type)}</span>
-        <h3>${text(work.title)}</h3>
-        <p>${text(work.text)}</p>
-      </a>
-      <a class="work-experiment" href="${work.url}#${work.anchor}">${text(work.action)}</a>
-    </article>`).join('')}</div>
-  </section>`;
 }
 
 export function channels() {

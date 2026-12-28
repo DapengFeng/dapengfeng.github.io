@@ -60,13 +60,19 @@
     window.addEventListener('scroll',()=>{if(!headerFrame)headerFrame=requestAnimationFrame(updateHeader);},{passive:true});
     header.addEventListener('focusin',revealHeader);
     menu?.addEventListener('click',revealHeader);
-    navigation?.addEventListener('click',event=>{
-      if(event.target.closest('a')){navigation.classList.remove('open');menu?.setAttribute('aria-expanded','false');revealHeader();}
+    function closeMenu(){
+      navigation?.classList.remove('open');
+      menu?.setAttribute('aria-expanded','false');
+      revealHeader();
+    }
+    document.addEventListener('click',event=>{
+      if(navigation?.classList.contains('open')&&!menu?.contains(event.target)
+        &&(!navigation.contains(event.target)||event.target.closest('a')))closeMenu();
     });
     document.addEventListener('keydown',event=>{
       if(event.key==='Tab')revealHeader();
       if(event.key==='Escape'&&navigation?.classList.contains('open')){
-        navigation.classList.remove('open');menu?.setAttribute('aria-expanded','false');menu?.focus();revealHeader();
+        closeMenu();menu?.focus();
       }
     });
     dialog?.addEventListener('close',revealHeader);
@@ -143,8 +149,11 @@
     const params=new URLSearchParams(location.search);let category=params.get('category')||'all';if(!categoryButtons.some(b=>b.dataset.categoryFilter===category))category='all';
     let categoryLanding=category!=='all';
     if(queryInput)queryInput.value=params.get('q')||'';
+    // On Back, the browser can restore the select after the cards have been sorted.
+    const order=params.get('sort');
+    if(order==='oldest'||order==='title')sort.value=order;
     function filter(sync=false){
-      const query=(queryInput?.value||'').trim().toLowerCase(),tokens=query.split(/\s+/).filter(Boolean);
+      const query=(queryInput?.value||'').trim(),tokens=query.toLowerCase().split(/\s+/).filter(Boolean);
       // Do not move the tabs under the pointer as readers switch topics.
       if(category==='all')categoryLanding=false;
       $('.series-links')?.toggleAttribute('hidden',!!query||categoryLanding);
@@ -154,7 +163,13 @@
       const titleKey=chinese?'titleZh':'titleEn',collator=new Intl.Collator(chinese?'zh-CN':'en',{numeric:true,sensitivity:'base'});
       cards.sort((a,b)=>sort.value==='title'?collator.compare(a.dataset[titleKey],b.dataset[titleKey]):sort.value==='oldest'?a.dataset.date.localeCompare(b.dataset.date):b.dataset.date.localeCompare(a.dataset.date)).forEach(c=>grid.append(c));
       $('.empty-state').hidden=count>0;$('#result-count').innerHTML=bi(`${count} ${count===1?'note':'notes'}`,`共 ${count} 篇笔记`);
-      if(sync){const url=new URL(location.href);category==='all'?url.searchParams.delete('category'):url.searchParams.set('category',category);query?url.searchParams.set('q',query):url.searchParams.delete('q');history.replaceState(null,'',url);}
+      if(sync){
+        const url=new URL(location.href);
+        category==='all'?url.searchParams.delete('category'):url.searchParams.set('category',category);
+        query?url.searchParams.set('q',query):url.searchParams.delete('q');
+        sort.value==='newest'?url.searchParams.delete('sort'):url.searchParams.set('sort',sort.value);
+        history.replaceState(history.state,'',url);
+      }
     }
     categoryButtons.forEach(b=>b.addEventListener('click',()=>{
       const top=b.getBoundingClientRect().top;
@@ -164,7 +179,7 @@
       if(delta)window.scrollBy({top:delta,behavior:'instant'});
     }));
     queryInput?.addEventListener('input',()=>filter(true));
-    sort?.addEventListener('change',()=>filter());
+    sort?.addEventListener('change',()=>filter(true));
     window.addEventListener('languagechange',()=>filter());
     $('[data-reset-filters]')?.addEventListener('click',()=>{category='all';if(queryInput)queryInput.value='';filter(true);});filter();
   }

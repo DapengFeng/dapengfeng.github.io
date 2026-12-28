@@ -38,6 +38,7 @@ Agent 从根目录 [AGENTS.md](../AGENTS.md)开始，再阅读下列归属文档
 | [GitHub Discussions / GitHub 讨论](operations/discussions.md) | giscus setup, one thread per article, loading, login, and draft behavior.<br>giscus 配置、每文一个话题、加载、登录与草稿行为。 |
 | [Reader support / 读者赞赏](operations/support.md) | PayPal support panel and Actions variable configuration.<br>PayPal 赞赏面板及 Actions 变量配置。 |
 | [Model pricing directory / 模型报价目录](operations/model-pricing.md) | CC Switch's upstream models.dev catalogue, daily refresh, dated fallbacks and calculator imports.<br>CC Switch 同源 models.dev 目录、每日更新、带日期回退与计算器导入。 |
+| [Sharing new publications on X / 在 X 上分享新内容](operations/x-publishing.md) | Review prefilled posts in the Actions summary and confirm in X.<br>在 Actions 摘要检查预填文案，在 X 上确认发布。 |
 | [Article sharing / 文章分享](operations/sharing.md) | Platform sharing, QR codes, image generation, language selection, and compatibility.<br>平台分享、二维码、图片生成、语言选择与兼容性。 |
 
 ## Keep the guides current / 文档维护

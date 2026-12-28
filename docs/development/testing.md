@@ -29,9 +29,9 @@ Catalog checks derive category membership from the published search index and co
 
 ## Brain anatomy viewer / 大脑解剖模型
 
-After building, run `npm run test:brain` for the memory article's lazy-loaded 3D model. The Chromium suite checks real WebGL rendering, surface/location/hippocampus views, keyboard and zoom controls, horizontal touch rotation with native vertical scrolling, four widths from 320px to desktop, and all three language modes. It also checks gzip delivery with a raw-mesh fallback, optional shading-data failure, no-JavaScript reading, unavailable WebGL, missing mesh assets, context loss/restoration, and offscreen rendering. Inspect the screenshots under `test-results/brain/`; automated checks do not establish anatomical accuracy. Check mesh provenance, coordinates and scientific labels separately against the source data.
+After building, run `npm run test:brain` for the memory article's lazy-loaded 3D model. The Chromium suite checks real WebGL rendering, surface/location/hippocampus views, keyboard and zoom controls, horizontal touch rotation with native vertical scrolling, four widths from 320px to desktop, and all three language modes. It also checks gzip delivery with a raw-mesh fallback, optional shading-data failure, no-JavaScript reading, unavailable WebGL, missing mesh assets, context loss/restoration, offscreen rendering and a single batch of viewport exit and re-entry notifications. Inspect the screenshots under `test-results/brain/`; automated checks do not establish anatomical accuracy. Check mesh provenance, coordinates and scientific labels separately against the source data.
 
-构建后运行 `npm run test:brain`，检查记忆文章中按需加载的三维模型。Chromium 测试覆盖真实 WebGL 渲染、外观／位置／海马视角、键盘与缩放、横向触摸旋转与原生纵向滚动、320px 至桌面的四种宽度，以及三种语言模式。同时检查 gzip 传输与原始网格回退、可选着色数据缺失、无 JavaScript 阅读、WebGL 不可用、模型资源缺失、上下文丢失与恢复，以及离屏渲染。实际查看 `test-results/brain/` 下的截图；自动检查不证明解剖准确性，模型来源、坐标和科学标注须另行对照源数据核实。
+构建后运行 `npm run test:brain`，检查记忆文章中按需加载的三维模型。Chromium 测试覆盖真实 WebGL 渲染、外观／位置／海马视角、键盘与缩放、横向触摸旋转与原生纵向滚动、320px 至桌面的四种宽度，以及三种语言模式。同时检查 gzip 传输与原始网格回退、可选着色数据缺失、无 JavaScript 阅读、WebGL 不可用、模型资源缺失、上下文丢失与恢复、离屏渲染，以及同一批通知中先离开视口再进入的情况。实际查看 `test-results/brain/` 下的截图；自动检查不证明解剖准确性，模型来源、坐标和科学标注须另行对照源数据核实。
 
 ## Recorded performance experiments / 已记录的性能实验
 

@@ -42,9 +42,9 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
 - `scripts/profile.mjs`, `src/styles/profile.css`
 
-  Author profile, selected works and public links. See [publishing](../authoring/publishing.md) for the selection rules.
+  Author profile, homepage shortcuts and public links. See [publishing](../authoring/publishing.md) for the selection rules.
 
-  作者介绍、代表作与公开主页入口。取文规则见[发布指南](../authoring/publishing.md)。
+  作者介绍、首页快捷链接与公开主页入口。取文规则见[发布指南](../authoring/publishing.md)。
 
   <details>
   <summary>Selected work illustration / 代表作插图</summary>
@@ -58,9 +58,9 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
 - `scripts/illustrations.mjs`, `scripts/signature.mjs`, `src/styles/journal.css`
 
-  [Illustrated reading links](illustrations.md), the author line and the gallery/list layouts. The browser remembers a layout choice in `feng-library-view` when local storage is available. Search and category filters use the same cards in both views.
+  [Illustrated reading links](illustrations.md), the author line and the gallery/list layouts. The browser remembers a layout choice in `feng-library-view` when local storage is available. Both layouts use the same cards. The URL retains the search term (`q`), category (`category`) and non-default sort (`sort=oldest` or `sort=title`) across reloads and navigation.
 
-  [题图与阅读入口](illustrations.md)、文末署名及图文和列表布局。浏览器允许本地存储时，`feng-library-view` 记录读者选择的排版。切换排版时沿用当前卡片、搜索条件与分类。
+  [题图与阅读入口](illustrations.md)、文末署名及图文和列表布局。浏览器允许本地存储时，`feng-library-view` 记录读者选择的排版。两种排版共用卡片。网址保留搜索词（`q`）、分类（`category`）和非默认排序（`sort=oldest` 或 `sort=title`），便于刷新或返回后继续阅读。
 
 - `scripts/templates.mjs`
 
@@ -109,9 +109,9 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
 - `src/scripts/site.js`, `src/styles/site.css`
 
-  The sticky navigation retracts while scrolling down and returns while scrolling up or using the keyboard. Expanded menus and search keep it visible. Transforms preserve the document layout, and reduced-motion preferences disable the transition.
+  The sticky navigation retracts while scrolling down and returns while scrolling up or using the keyboard. Expanded menus and search keep it visible. On phones, tap outside the menu or press Escape to close it. Transforms preserve the document layout, and reduced-motion preferences disable the transition.
 
-  顶部导航向下滚动时收起，向上滚动或使用键盘时恢复；菜单或搜索打开时保持可见。通过平移保留原有文档布局，系统开启“减少动态效果”时取消过渡动画。
+  顶部导航向下滚动时收起，向上滚动或使用键盘时恢复；菜单或搜索打开时保持可见。在手机上点击菜单外部或按 Esc 即可收起菜单。通过平移保留原有文档布局，系统开启“减少动态效果”时取消过渡动画。
 
 - `src/scripts/benchmark-worker.js`
 

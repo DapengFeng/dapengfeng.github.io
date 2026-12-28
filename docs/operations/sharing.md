@@ -1,6 +1,6 @@
 # Article sharing / 文章分享
 
-[Documentation index / 文档索引](../README.md)
+[Documentation index / 文档索引](../README.md) · [X share drafts / X 分享草稿](x-publishing.md)
 
 Every blog article has a share icon in the fixed bottom-right toolbar, alongside discussion and, when configured, [reader support](support.md). The dialog offers WeChat, RedNote, X, LinkedIn, Telegram, link/text copying, and a downloadable image. The system share option appears when the browser supports it; the available destination apps depend on the device. Native file sharing appears after a local poster has loaded and the browser reports support. Opening a share sheet does not mean a post has been published.
 

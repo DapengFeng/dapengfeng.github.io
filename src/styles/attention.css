@@ -69,7 +69,17 @@
 #article-content .recall-cue[open] > summary::before, #article-content .recall-cue details[open] > summary::before {content:'−';}
 #article-content .recall-cue details {margin-inline-start:1em;}
 #article-content .recall-cue p {text-wrap:pretty;}
-#article-content .response-time {display:block; width:84%; max-width:480px; height:40px; margin:8px auto; cursor:ew-resize; accent-color:#29695c;}
+/* From x=30 to x=470 on the 500-unit plot, allowing for the native thumb. */
+#article-content .response-time {
+  grid-column: -2 / -1;
+  justify-self: center;
+  width: calc(88% + 16px);
+  height: 44px;
+  margin: 0;
+  cursor: ew-resize;
+  accent-color: #29695c;
+}
+#article-content .response-time:focus-visible { outline: 2px solid #29695c; outline-offset: 2px; }
 #vision-cell .v-traces svg {cursor:crosshair;}
 #vision-cell .v-traces path.trace-lit {stroke-width:6;filter:none;}
 #vision-cell .v-traces .v-trace.trace-lit {outline:1px solid #538377;box-shadow:none;}

@@ -44,9 +44,9 @@ Keep a readable main path, with optional derivations, full programs or secondary
 
 保留清楚的主阅读线，必要时在近旁提供可选推导、完整程序或次要对比；理解结论必需的前提不能藏在折叠区，也不应要求读者操作控件或跳到外站才能获得主要解释。每篇文章在所需基础范围内应能独立读懂，专题可链接已有基础，避免整段重复。
 
-Make navigation describe the published content it leads to. Categories group subjects, series establish a learning sequence, and related reading connects questions. Do not add a category for a single keyword or label unrelated articles as a course. Representative reading should demonstrate the mission and offer a useful first step; keep evidence, stable references and meaningful next reading available for readers who want to revisit or continue.
+Make navigation describe the published content it leads to. Categories group subjects, series establish a learning sequence, and related reading connects questions. Do not add a category for a single keyword or label unrelated articles as a course. Give each article a concrete starting question. Retain evidence, stable references and meaningful further reading so readers can check a result or return later.
 
-导航应准确描述它指向的已发布内容：分类组织主题，专题建立学习顺序，相关阅读连接问题。不为一个关键词就新增分类，也不把无关文章包装成课程。代表作应体现使命、提供合适的阅读起点；保留依据、稳定引用与有联系的延伸阅读，方便读者核对、回看或继续探索。
+导航应准确描述它指向的已发布内容：分类组织主题，专题建立学习顺序，相关阅读连接问题。不为一个关键词就新增分类，也不把无关文章包装成课程。每篇文章从一个具体问题入手，保留依据、稳定引用与有联系的延伸阅读，方便读者核对、回看或继续探索。
 
 Depth should follow the question. A short observation need not acquire an experiment, and a technical derivation need not acquire a travel-style ending. Choose a form that provides enough evidence and room to think, then stop when the promise is fulfilled. Article count, word count, animation count and repeated engagement prompts are not content goals.
 

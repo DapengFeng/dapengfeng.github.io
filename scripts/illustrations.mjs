@@ -74,7 +74,6 @@ const sheets = {
 const featured = ['cartgs','human-visual-system','parallel-libraries-dense-sparse'];
 const keys = new Set([...Object.values(sheets).flat(),...featured]);
 export const artwork = key => keys.has(key) ? '/assets/plates/'+key+'.webp' : '';
-export const featuredArt = index => artwork(featured[index]);
 export const articleImage = post => artwork(post.slug) || post.cover || '';
 export function plate(src, {eager=false}={}) {
   if (!src) return '';

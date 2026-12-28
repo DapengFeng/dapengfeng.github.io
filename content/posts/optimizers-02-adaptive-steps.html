@@ -9,8 +9,8 @@
   "title": "从 AdaGrad 到 AdamW：每个坐标该走多远？",
   "descriptionEn": "A single large gradient can influence many later updates. Compare what AdaGrad, RMSProp and Adam remember, then set the data gradient to zero to isolate the difference between L₂ regularization and AdamW’s weight decay.",
   "description": "AdaGrad、RMSProp 和 Adam 都能用梯度历史调整步长，区别在于一次大梯度能影响后面多少步。再把数据梯度设为零，就可以单独看清 L₂ 正则和 AdamW 权重衰减的差别。",
-  "cardDescriptionEn": "Ten steps after a gradient spike, how much does it still affect the update? Track what each optimizer keeps in its denominator.",
-  "cardDescription": "一次异常大的梯度，过了十步还影响步长吗？答案藏在各个优化器的分母里。",
+  "cardDescriptionEn": "A gradient spike can shrink later steps. AdaGrad keeps its square in the running sum, while RMSProp gives it less weight with each update.",
+  "cardDescription": "一次大梯度可能缩短后续步长。AdaGrad 始终把它的平方计入总和，RMSProp 则逐步降低它的权重。",
   "tags": [
     "Optimization",
     "AdaGrad",

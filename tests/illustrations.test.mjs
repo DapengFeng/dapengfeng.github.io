@@ -52,7 +52,7 @@ test('responsive covers and photos reference real, correctly sized local files',
   for (const url of ['/','/blog/','/archive/','/publications/','/about/',
     '/blog/jiuzhaigou-water-and-mountains.html','/blog/chaoshan-streets-and-sea.html']) {
     const $=await html(url);
-    const images=$('.work-art,.ink-plate,.pub-landscape img,.travel-photo img,.about-grid img');
+    const images=$('.ink-plate,.pub-landscape img,.travel-photo img,.about-grid img');
     assert.ok(images.length,url);
     for(const el of images.toArray()){
       const img=$(el),src=img.attr('src');
@@ -81,14 +81,14 @@ test('responsive covers and photos reference real, correctly sized local files',
   }
 });
 
-test('the research map has a smaller first-screen option and offscreen works are lazy',async()=>{
+test('the research map has a smaller first-screen option and recent thumbnails are lazy',async()=>{
   const map=(await html('/publications/'))('.pub-landscape img');
   assert.equal(map.attr('fetchpriority'),'high');
   const mobile=map.attr('srcset').split(', ').find(item=>item.endsWith(' 768w')).split(' ')[0];
   const original=await readFile('dist'+map.attr('src'));
   assert.ok((await readFile('dist'+mobile)).length < original.length/2);
   const home=await html('/');
-  assert.equal(home('.work-main img[loading="lazy"]').length,3);
+  assert.equal(home('.recent-notes img[loading="lazy"]').length,4);
   const library=await html('/blog/');
   assert.equal(library('.series-links [fetchpriority="high"]').length,0);
 });

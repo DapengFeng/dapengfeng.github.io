@@ -139,22 +139,41 @@ try{
  const noJS=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
  await noJS.goto(url);await assertPoster(noJS);await noJS.close();
  // Compatibility and optional shading must not prevent the anatomy from rendering.
- for(const scenario of ['raw-mesh','missing-occlusion']){
+ for(const scenario of ['raw-mesh','missing-occlusion','batched-visibility']){
   const compatible=await browser.newPage({viewport:{width:390,height:844}}),downloads=[],compatibilityErrors=[];
   let occlusionBlocked=false;
   compatible.on('request',request=>downloads.push(new URL(request.url()).pathname));
   compatible.on('pageerror',error=>compatibilityErrors.push(error.message));
   if(scenario==='raw-mesh')await compatible.addInitScript(()=>Object.defineProperty(globalThis,'DecompressionStream',{value:undefined,configurable:true}));
-  else await compatible.route('**/assets/content/memory/brain-occlusion.bin*',route=>{
+  else if(scenario==='missing-occlusion')await compatible.route('**/assets/content/memory/brain-occlusion.bin*',route=>{
    occlusionBlocked=true;
    return route.fulfill({status:404,body:'Missing optional shading'});
+  });
+  else await compatible.addInitScript(()=>{
+   // Reproduce the exit and re-entry Chromium can deliver together during a tall screenshot.
+   window.IntersectionObserver=class extends IntersectionObserver {
+    constructor(notify,options){
+     super((entries,observer)=>{
+      const latest=entries.at(-1);
+      if(latest.target.matches('.brain-stage')&&latest.isIntersecting){
+       window.brainVisibilityBatched=true;
+       notify([{target:latest.target,isIntersecting:false},latest],observer);
+      }else notify(entries,observer);
+     },options);
+    }
+   };
   });
   await compatible.goto(url);await compatible.locator(`${selector} .brain-stage`).scrollIntoViewIfNeeded();
   await state(compatible,'ready');await settled(compatible);
   if(scenario==='raw-mesh'){
    assert.ok(downloads.some(path=>path.endsWith('/brain-mesh.bin')),'without DecompressionStream, fetch the raw mesh');
    assert.ok(!downloads.some(path=>path.endsWith('/brain-mesh.bin.gz')),'unsupported decompression must not fetch gzip data');
-  }else assert.equal(occlusionBlocked,true,'exercise a real missing-occlusion response');
+  }else if(scenario==='missing-occlusion')assert.equal(occlusionBlocked,true,'exercise a real missing-occlusion response');
+  else{
+   await compatible.waitForFunction(()=>window.brainVisibilityBatched);
+   await compatible.locator(`${selector} canvas`).press('+');await settled(compatible);
+   assert.ok(Number(await compatible.locator(selector).getAttribute('data-zoom'))>1,'a stage that re-entered in the same batch must still redraw');
+  }
   assert.equal(await compatible.locator(`${selector} .brain-poster`).isVisible(),false,`${scenario} must retain the interactive model`);
   assert.ok((await sharp(await compatible.locator(`${selector} canvas`).screenshot()).stats()).channels.some(channel=>channel.stdev>10),`${scenario} must draw visible anatomy`);
   assert.deepEqual(compatibilityErrors,[]);

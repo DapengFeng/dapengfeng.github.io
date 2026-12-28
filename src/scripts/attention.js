@@ -7,6 +7,18 @@
   const marker = '[data-trace]';
   let active, column;
 
+  function localized(en, zh) {
+    const lang = document.documentElement.dataset.language;
+    return lang === 'en' ? en : lang === 'zh' ? zh : `${en} / ${zh}`;
+  }
+
+  // The shared language switch updates these attributes after the first render.
+  function label(control, en, zh) {
+    control.dataset.ariaLabelEn = en;
+    control.dataset.ariaLabelZh = zh;
+    control.setAttribute('aria-label', localized(en, zh));
+  }
+
   for (const node of article.querySelectorAll(marker)) {
     const key = node.dataset.trace;
     if (!groups.has(key)) groups.set(key, []);
@@ -44,7 +56,7 @@
     const button=document.createElement('button');
     button.type='button';
     button.className='photo-focus';
-    button.setAttribute('aria-label','Inspect detail / 查看照片细节');
+    label(button, 'Inspect photo detail', '查看照片细节');
     button.setAttribute('aria-pressed','false');
     const stage=document.createElement('span');
     stage.className='photo-window';
@@ -76,17 +88,21 @@
     const slider=document.createElement('input');
     slider.className='response-time';
     slider.type='range';slider.min='30';slider.max='470';slider.value='240';
-    slider.setAttribute('aria-label','Time across all four traces / 同步查看四条曲线的时刻');
-    traces.after(slider);
+    label(slider, 'Time across all four traces', '同步查看四条曲线的时刻');
+    // Reuse the final row's responsive plot column, including its narrow layout.
+    traces.lastElementChild.append(slider);
     function alignTraces(x) {
       slider.value=String(x);
-      slider.setAttribute('aria-valuetext',x<135?'Before / 增亮前':x<355?'Bright interval / 增亮中':'After / 增亮后');
+      const time = slider.valueAsNumber;
+      slider.setAttribute('aria-valuetext', time < 135 ? localized('Before the light increase', '增亮前')
+        : time < 355 ? localized('Bright interval', '增亮中') : localized('After the light increase', '增亮后'));
       for(const line of cursors) {
         line.setAttribute('x1',slider.value);
         line.setAttribute('x2',slider.value);
       }
     }
     slider.addEventListener('input',()=>alignTraces(+slider.value));
+    window.addEventListener('languagechange',()=>alignTraces(+slider.value));
     function inspect(event) {
       const svg=event.target.closest('svg');
       const matrix=svg?.getScreenCTM();

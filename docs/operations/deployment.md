@@ -1,6 +1,6 @@
 # GitHub Pages deployment / GitHub Pages 部署
 
-[Documentation index / 文档索引](../README.md) · [Website mission / 网站使命](../../README.md)
+[Documentation index / 文档索引](../README.md) · [Website mission / 网站使命](../../README.md) · [X share drafts / X 分享草稿](x-publishing.md)
 
 In the repository, go to Settings → Pages → Build and deployment → Source and select **GitHub Actions**. Pushes to `main` or `master` and pull requests into them run `deploy.yml`. `checks.yml` is the shared implementation: it selects checks from changed files, builds once, runs all unit tests, and distributes selected browser suites across up to three parallel jobs. The final **CI result** job requires every selected job to succeed. Pull requests never publish; documentation-only changes do not build or publish.
 

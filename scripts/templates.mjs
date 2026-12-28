@@ -8,7 +8,7 @@ import {shareTrigger,articleSharing} from './sharing.mjs';
 import {loadSupport,supportTrigger,supportDialog} from './support.mjs';
 import {collectSeries,seriesMetadata,renderSeriesPreviews} from './series.mjs';
 import { categories, site, escape as e } from './config.mjs';
-import {identity,selectedWork,aboutPage,profileStyles,channels} from './profile.mjs';
+import {identity,aboutPage,profileStyles} from './profile.mjs';
 import {articleImage,artwork,plate} from './illustrations.mjs';
 import {signature} from './signature.mjs';
 import {readingScript} from './reading-config.mjs';
@@ -58,9 +58,10 @@ export function shell({title, description=site.description, body, active='', url
  const values={TITLE:e(title),DESCRIPTION:e(description),CANONICAL:site.url+url,TYPE:url.endsWith('.html')?'article':'website',SITE_URL:site.url,EXTRA_HEAD:extraHead,HEADER:header(active),BODY:body,FOOTER:footer(),EXTRA_SCRIPTS:extraScripts,ANALYTICS:analytics};
  return layoutTemplate.replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>values[key]??'');
 }
-export function dateMeta(p) {
+export function dateMeta(p,compact=false) {
  const en=p.minutesEn??p.minutes,zh=p.minutesZh??p.minutes,both=p.minutesBoth??p.minutes;
- return `<span>${p.dateKind==='added'?'收录':'发布'} <time datetime="${p.date}">${p.date.replaceAll('-','.')}</time></span><span data-reading-minutes data-minutes-en="${en}" data-minutes-zh="${zh}" data-minutes-both="${both}">${pair(`${both} min read`,`${both} 分钟阅读`)}</span>`;
+ const label=compact?'':(p.dateKind==='added'?'收录 ':'发布 ');
+ return `<span>${label}<time datetime="${p.date}">${p.date.replaceAll('-','.')}</time></span><span data-reading-minutes data-minutes-en="${en}" data-minutes-zh="${zh}" data-minutes-both="${both}">${pair(`${both} min read`,`${both} 分钟阅读`)}</span>`;
 }
 export function card(p, featured=false) {
  const c=categories.find(c=>c.id===p.category);
@@ -96,13 +97,6 @@ export function filters(posts) {return `<div class="library-controls"><div class
 export function home(posts,scene,date) {
  const visible=posts.filter(p=>!p.archiveOnly);
  const latest=visible.slice(0,4);
- const series=collectSeries(posts).find(group=>group.id==='pytorch-internals');
- const routes=[
-  {url:series?.url||'/blog/?category=systems',en:'Inside PyTorch',zh:'沿着 PyTorch 深入',descriptionEn:'From tensor storage to dispatch, gradients and compiled kernels.',description:'从张量存储到算子调度、梯度与编译内核。'},
-  {url:'/math/',en:'One mathematical idea',zh:'每天理解一个数学想法',descriptionEn:'A drawing, a relation, and the principle that connects them.',description:'从一幅图、一个关系式，读懂它们背后的原理。'},
-  {url:'/series/reading-financial-statements/',en:'Read a business through its accounts',zh:'和巴菲特、芒格一起读财报',descriptionEn:'Connect cash, business quality and price through real disclosures and worked examples.',description:'用真实披露与算例，把现金、生意质量和买入价格连起来。'},
-  {url:'/blog/?category=travel',en:'Places & observations',zh:'在路上的观察',descriptionEn:'Places, everyday life, and moments worth keeping in words and photographs.',description:'用照片与文字，留下一个地方的风景、日常与片刻。'}
- ];
  return shell({title:site.author,active:'home',body:`
  <main id="main" class="home-editorial">
   <section class="home-math-stage" data-daily-math aria-labelledby="home-title">
@@ -111,16 +105,15 @@ export function home(posts,scene,date) {
    </div>
    <div class="daily-math-background"><canvas id="surface-canvas" aria-hidden="true"></canvas><aside class="daily-math-note site-width" aria-labelledby="daily-math-title">${mathNote(scene)}</aside></div>${mathInitial(scene,date)}
   </section>
-  ${selectedWork()}
-  <section class="site-width category-section home-routes" aria-labelledby="explore-title">
-   <div class="section-heading"><h2 id="explore-title">${pair('Follow a thread','沿着一个问题深入')}</h2><a class="quiet-link" href="/categories/">${pair('All topics','全部分类')}</a></div>
-   <nav class="reading-routes" aria-label="Reading paths / 阅读路径">${routes.map((route,i)=>`<a href="${route.url}">${plate([artwork('series-pytorch-internals'),artwork('daily-math'),artwork('series-reading-financial-statements'),'/assets/content/chaoshan/sea-through-trees-640.webp'][i])}<h3>${pair(route.en,route.zh)}</h3><p>${pair(route.descriptionEn,route.description)}</p></a>`).join('')}</nav>
-  </section>
   <section class="site-width recent-section" id="recent" aria-labelledby="recent-title">
    <div class="section-heading"><h2 id="recent-title">${pair('Recent notes','最近更新')}</h2><a class="quiet-link" href="/archive/">${pair('Timeline','时间线')}</a></div>
-   <div class="recent-notes">${latest.map(p=>`<a href="${p.url}"><time datetime="${p.date}">${p.date.replaceAll('-','.')}</time><div><h3>${pair(p.titleEn,p.title)}</h3><p>${pair(p.cardDescriptionEn||p.descriptionEn,p.cardDescription||p.description)}</p></div>${plate(articleImage(p))}</a>`).join('')}</div>
+   <div class="recent-notes">${latest.map(p=>`<a href="${p.url}">
+    <div class="recent-meta">${dateMeta(p,true)}</div>
+    <h3>${pair(p.titleEn,p.title)}</h3>
+    <p>${pair(p.cardDescriptionEn||p.descriptionEn,p.cardDescription||p.description)}</p>
+    ${plate(articleImage(p))}
+   </a>`).join('')}</div>
   </section>
-  ${channels()}
  </main>`,extraHead:'<link rel="stylesheet" href="/assets/math.css"><link rel="stylesheet" href="/assets/daily-math.css">'+profileStyles,extraScripts:'<script type="module" src="/assets/surface.js"></script>'});
 }
 export function library(posts) {

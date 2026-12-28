@@ -38,7 +38,7 @@ try{
   }
  }
  if(before)console.log(JSON.stringify(tight,null,2));else assert.deepEqual(tight,[],'content blocks need at least 12px clearance');assert.deepEqual(errors,[]);
- for(const [url,target,name]of [['/','.category-section','home'],['/blog/rust-vs-cpp-blog.html','#tradeoffs','rust'],['/blog/spike_notes.html','#article','spike'],['/blog/waves-and-phase.html','#topic-2','waves'],['/blog/band-storage-gaxpy.html','.lesson','band'],['/about/','.about-grid','about']]){
+ for(const [url,target,name]of [['/','#recent','home'],['/blog/rust-vs-cpp-blog.html','#tradeoffs','rust'],['/blog/spike_notes.html','#article','spike'],['/blog/waves-and-phase.html','#topic-2','waves'],['/blog/band-storage-gaxpy.html','.lesson','band'],['/about/','.about-grid','about']]){
   await page.goto('http://localhost:4191'+url);await page.locator('[data-language-choice=both]').click();
   for(const width of [1440,390]){await page.setViewportSize({width,height:1000});await page.evaluate(()=>document.fonts.ready);await page.locator(target).evaluate(n=>window.scrollTo(0,Math.max(0,n.getBoundingClientRect().top+scrollY-28)));await page.screenshot({path:`/tmp/feng-layout-${before?'before':'after'}-${name}-${width}.png`});}
  }

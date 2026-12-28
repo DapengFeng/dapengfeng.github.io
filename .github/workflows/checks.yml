@@ -5,6 +5,9 @@ on:
       mode:
         type: string
         default: auto
+      prepare_x_drafts:
+        type: boolean
+        default: false
     outputs:
       site:
         description: Whether this run produced a checked site artifact
@@ -82,10 +85,19 @@ jobs:
       # The tar preserves .nojekyll and is reused by every browser job and deployment.
       - name: Pack site
         run: tar -cf site.tar -C dist .
+      # Keep the share links outside dist. Only the deployment job displays them.
+      - name: Prepare X drafts against the current live site
+        if: ${{ inputs.prepare_x_drafts }}
+        continue-on-error: true
+        env:
+          X_POST_DAILY_MATH: ${{ vars.X_POST_DAILY_MATH }}
+        run: node scripts/x-publish.mjs --prepare > x-drafts.md
       - uses: actions/upload-artifact@v4
         with:
           name: checked-site
-          path: site.tar
+          path: |
+            site.tar
+            x-drafts.md
           if-no-files-found: error
           retention-days: 1
 
