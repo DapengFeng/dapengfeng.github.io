@@ -15,7 +15,8 @@ The homepage publishes one reviewed mathematical topic for each scheduled date i
 | `scripts/daily-math.mjs` | Validation, history protection, inventory and scheduling.<br>校验、历史保护、库存计算和排期。 |
 | `scripts/daily-math-issue.mjs` | Reconciles the inventory reminder issue using the same stock calculation and threshold.<br>复用库存计算和阈值，维护余量提醒 issue。 |
 | `src/scripts/daily-math-models.js` | Renderer registry and numerical models.<br>绘图注册表与数值模型。 |
-| `src/scripts/daily-math-drawings.js`, `src/scripts/surface.js` | Formula-driven canvas drawings, date loading and animation lifecycle.<br>按公式绘图、按日期加载和动画生命周期。 |
+| `src/scripts/daily-math-drawings.js`, `src/scripts/surface.js` | Shared drawing functions, date loading and animation controls.<br>静态图与动画共用的绘图函数、日期加载与播放控制。 |
+| `scripts/daily-math-views.mjs` | Static SVG previews, dated pages and the archive.<br>静态 SVG 题图、日期页与往期目录。 |
 | `src/scripts/daily-math-discrete.js` | Counting, graph theory and integer arithmetic drawings.<br>计数、图论与整数运算图示。 |
 | `src/scripts/daily-math-geometry.js`, `src/scripts/daily-math-dynamics.js` | Geometry, probability and dynamics constructions with independently testable numerical functions.<br>几何、概率与动力学图示，以及可独立测试的数值函数。 |
 | `src/scripts/daily-math-euclidean.js`, `src/scripts/daily-math-analysis.js`, `src/scripts/daily-math-probability.js` | Euclidean and conic constructions, calculus and numerical methods, and probability models; each module has independent numerical tests.<br>欧氏几何与圆锥曲线、微积分与数值方法、概率模型；各模块均有独立的数值测试。 |
@@ -31,13 +32,13 @@ The homepage publishes one reviewed mathematical topic for each scheduled date i
 
    填写中英标题、原理说明、读图说明、LaTeX 公式和来源。原理说明解释知识，读图说明将画面与知识对应。行内公式使用 `\(...\)`；较长的 display 公式可用 `compactFormula` 提供等价的窄屏排版。
 
-   An optional `related: [{url, en, zh}]` links to an existing, relevant article under `/blog/`. Use a short bilingual label that states what the article covers. Prefer one useful next step; do not imply that a related article proves or explains material it does not contain. These links supplement the primary source and appear on both the homepage and dated entry.
+   An optional `related: [{url, en, zh}]` links to an existing, relevant article under `/blog/`. Use a short bilingual label that states what the article covers. Prefer one useful next step; do not imply that a related article proves or explains material it does not contain. The dated entry lists these links beside the primary source.
 
-   可选的 `related: [{url, en, zh}]` 指向 `/blog/` 下已有且相关的文章。双语短标题应说明链接内容，优先提供一个有用的下一步，不要暗示文章解释或证明了其中并未涉及的知识。这些链接补充原始来源，在首页与日期页面均显示。
+   可选的 `related: [{url, en, zh}]` 指向 `/blog/` 下已有且相关的文章。双语短标题应说明链接内容，优先提供一个有用的下一步，不要暗示文章解释或证明了其中并未涉及的知识。日期页在原始来源旁列出这些延伸阅读。
 
-3. Implement a meaningful renderer and register its ID. Check the source, mathematical identities, both translations, continuous animation, and mobile formula layout. Set `status: "ready"` and the actual `reviewedOn` date only after review. The renderer may be reused for a different substantive question; reusing a topic's identity or concept is forbidden.
+3. Implement a meaningful renderer and register its ID. Check the source, mathematical identities, both translations, the static frame, animation controls and mobile formula layout. Set `status: "ready"` and the actual `reviewedOn` date only after review. The renderer may be reused for a different substantive question; reusing a topic's identity or concept is forbidden.
 
-   实现能表达原理的绘图并注册标识。核对来源、数学关系、双语对应、持续播放的动画，以及移动端公式排版。检查完成后才设为 `status: "ready"`，并填写实际 `reviewedOn` 日期。不同实质问题可以复用绘图代码，但不能重复使用主题或知识点标识。
+   实现能表达原理的绘图并注册标识。核对来源、数学关系、双语对应、静态图、动画控件与移动端公式排版。检查完成后才设为 `status: "ready"`，并填写实际 `reviewedOn` 日期。不同实质问题可以复用绘图代码，但不能重复使用主题或知识点标识。
 
 4. Append ready topics to the schedule, then build and verify:
 
@@ -88,17 +89,17 @@ This check runs independently of site builds, so an empty queue can still trigge
 
 ## Daily operation / 每日运行
 
-Each prepared date has a small same-origin JSON asset containing its pre-rendered MathJax/AMS equations and explanation. The homepage contains only one topic and requests only the current date; it does not download the entire library. It switches at Shanghai midnight, checks again after sleep, and retains at most four topic payloads in memory. A dated archive page stays on its original topic. Without JavaScript, the homepage shows the build-date entry with its actual date.
+The homepage plays the day's animation across the opening screen. “The mathematics” presents the title, equation, explanation, reading hint and sources. Both the date and “Permalink” open the interactive entry. “Archive” opens earlier entries. For each date the build creates a JSON file with the typeset note and an SVG fallback for the dated page.
 
-每个准备好的日期都有一个同源 JSON 文件，包含预先排版的 MathJax/AMS 公式与说明。首页只内嵌一个主题、按需获取当天文件，不下载整个题库。北京时间零点切换，休眠恢复时再次检查，内存最多保留四项。日期归档页面始终展示原主题。禁用 JavaScript 时，首页展示构建当天的内容并标明真实日期。
+首页以当天的数学动画作为首屏背景。“背后的数学”展示题目、公式、原理、读图提示和来源。点击日期或“日期链接”可进入当日交互页，点击“往期”可浏览归档。构建时，每个日期都会生成一份含已排版说明的 JSON 文件和一张供日期页回退显示的 SVG 图。
 
-The mathematical backgrounds on the homepage and dated entries animate continuously at up to 30 fps while the scene and browser tab are visible. They pause offscreen or in a hidden tab and resume on return. There are no Appearance settings: system reduced-motion preferences and previously saved motion choices do not change this behavior. Animation requires no browser storage. Without JavaScript, equations, explanations and reading links remain available.
+The homepage starts with the build date and loads another date only when necessary. It checks the Shanghai date at midnight and after sleep, caching up to four entries. Dated pages keep their original topic. Without JavaScript the homepage retains the build date, and each dated page still shows its diagram, explanation, equations and sources.
 
-首页和日期页面的数学背景在画面与浏览器标签页可见时持续播放，帧率不超过每秒 30 帧。画面离屏或标签页隐藏时暂停，返回后恢复。页面没有“显示设置”；系统的减少动态效果偏好和以前保存的动态选择均不影响此行为。动画不依赖浏览器存储。禁用 JavaScript 时，公式、说明和延伸阅读链接仍可使用。
+首页初始显示构建当日内容，按需加载其他日期，在北京时间零点与休眠恢复时核对日期，内存最多缓存四项。日期页始终保留原主题。禁用 JavaScript 后，首页仍显示构建当日内容与实际日期，日期页仍可查看图解、说明、公式和来源。
 
-The home diagram can be scrubbed by dragging across it or using the range control with the keyboard. The range shifts the animation phase. It does not store a playback preference.
+The homepage plays automatically without controls. Only dated pages offer playback controls. Their canvas starts at the same point as the static SVG. Dragging the slider or using its arrow keys pauses the animation at the selected frame. The play button resumes it. Both pages run at up to 30 fps and suspend playback while the drawing or tab is hidden. Returning to a paused drawing leaves it paused. Playback uses no browser storage and follows the same rules with reduced motion and legacy display preferences.
 
-首页可横向拖动图形，或用键盘调节滑块，改变动画当前相位。这个操作不保存播放偏好。
+首页自动播放，不显示控件。只有日期页提供播放控制。日期页从静态 SVG 对应的时刻开始播放，拖动滑块或用方向键调节时停在所选画面，点播放继续。两处动画每秒最多播放 30 帧，图形离屏或标签页隐藏时暂停，返回后保留读者原先选择的播放或暂停状态。播放不依赖浏览器存储，不受系统减少动态效果偏好和旧版显示偏好的影响。
 
 If no entry exists for today or loading fails, the homepage removes the old topic and offers the archive. It never labels yesterday's mathematics as today's. Transient failures are retried on return to the tab and hourly. No visitor identifiers or analytics are required.
 

@@ -24,7 +24,7 @@ export function identity() {
     </nav>
   </div>
   <div class="hero-profile">
-    <div class="home-intro"><p class="home-intro-name">${text(editorial.mission.title)}</p><p class="hero-description">${text(editorial.mission.summary)}</p></div>
+    <div class="home-intro"><p class="hero-description">${text(editorial.mission.summary)}</p></div>
   </div>`;
 }
 

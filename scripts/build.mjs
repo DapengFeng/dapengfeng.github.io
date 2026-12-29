@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import {renderShareAssets} from './sharing-assets.mjs';
 import {loadDailyMath} from './daily-math.mjs';
 import {dateInfo} from '../src/scripts/daily-math.js';
-import {mathNote,mathPage,mathArchive,mathMetadata,mathHead,mathScript} from './daily-math-views.mjs';
+import {mathNote,mathPlate,mathPage,mathArchive,mathMetadata,mathHead,mathScript} from './daily-math-views.mjs';
 import {mathStyles} from './math.mjs';
 import {loadContent} from './content.mjs';
 import {site,categories,escape as e} from './config.mjs';
@@ -39,6 +39,7 @@ export async function build(){
   const url=`/math/${t.date}/`;
   pages.push([url.slice(1)+'index.html',templates.shell({title:t.en,url,body:mathPage(t),extraHead:mathHead,extraScripts:mathScript})]);
   mathMeta.set(url,mathMetadata(t));
+  await write(`assets/daily-math/${t.date}.svg`,mathPlate(t));
   await write(`assets/daily-math/${t.date}.json`,JSON.stringify({date:t.date,id:t.id,renderer:t.renderer,html:mathNote(t)}));
  }
  await buildIllustrations(write);

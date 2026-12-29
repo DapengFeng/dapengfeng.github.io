@@ -13,13 +13,10 @@ try {
   await page.locator('.brain-stage').scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector('[data-brain-viewer]').brainViewer, {}, {timeout: 90000});
   const png = await page.evaluate(() => {
-    const {renderer, camera, renderFrame} = document.querySelector('[data-brain-viewer]').brainViewer;
+    const {renderer, frame, renderFrame} = document.querySelector('[data-brain-viewer]').brainViewer;
     renderer.setPixelRatio(1);
     renderer.setSize(1200, 1200, false);
-    camera.aspect = 1;
-    camera.position.normalize().multiplyScalar(4.2);
-    camera.updateProjectionMatrix();
-    camera.lookAt(0, 0, 0);
+    frame(1);
     renderFrame();
     return renderer.domElement.toDataURL('image/png').split(',')[1];
   });

@@ -1,4 +1,4 @@
-import {fourier} from './daily-math.js';
+import {fourier,lissajous,standing,heatKernel,mobius,phyllotaxis} from './daily-math.js';
 import {drawGeometryConstruction} from './daily-math-geometry.js';
 import {drawDynamicsConstruction} from './daily-math-dynamics.js';
 import {drawEuclideanConstruction} from './daily-math-euclidean.js';
@@ -15,22 +15,29 @@ const walks=Array.from({length:8},(_,i)=>randomWalk(41+i*97));
 const constructionGroups=[drawGeometryConstruction,drawDynamicsConstruction,drawEuclideanConstruction,
  drawAnalysisConstruction,drawProbabilityConstruction,drawDiscreteConstruction,drawClassicalGeometry,
  drawStatistics,drawCombinatorics,drawApplied];
+// The integral diagram starts at b = 2, where the two areas agree.
+export function initialTime(id){
+ if(id==='improper-tail')return Math.acos(2/3)/.35;
+ if(id==='fourier')return 1.4;
+ return 3.2;
+}
 // Draw in a shared mathematical coordinate system; equal units stay equal on both axes.
-export function drawDailyConstruction(ctx,w,h,id,time){
+export function drawDailyConstruction(ink,w,h,id,time){
+ if(id==='fourier')return drawFourier(ink,w,h,time);
+ if(id==='lissajous')return drawLissajous(ink,w,h,time);
+ if(['standing','heat','saddle'].includes(id))return drawSurface(ink,w,h,time,id);
+ if(id==='mobius')return drawMobius(ink,w,h,time);
+ if(id==='phyllotaxis')return drawPhyllotaxis(ink,w,h,time);
  const scale=Math.min(w/13,h/7),cx=w/2,cy=h/2;
  const p=([x,y])=>[cx+x*scale,cy-y*scale];
- function line(points,color=GREEN,width=1.8,fill){
-  ctx.beginPath();points.forEach((v,i)=>{const [x,y]=p(v);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
-  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill();}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
- }
- function dot(v,color=GREEN,r=3){const [x,y]=p(v);ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fillStyle=color;ctx.fill();}
- function label(v,text,color=GOLD){const [x,y]=p(v);ctx.font='16px ui-monospace,monospace';ctx.fillStyle=color;ctx.textAlign='left';ctx.fillText(text,x,y);}
+ function line(points,color=GREEN,width=1.8,fill){ink.line(points.map(p),color,width,fill);}
+ function dot(v,color=GREEN,r=3){ink.dot(p(v),color,r);}
+ function label(v,text,color=GOLD){ink.label(p(v),text,color);}
  function curve(fn,a,b,color=GREEN,n=240){line(Array.from({length:n+1},(_,i)=>fn(a+(b-a)*i/n)),color);}
  function circle(center,r,color=FAINT){curve(t=>[center[0]+r*Math.cos(t),center[1]+r*Math.sin(t)],0,TAU,color,120);}
  function axes(x=5,y=2.4){line([[-x,0],[x,0]],FAINT,1);line([[0,-y],[0,y]],FAINT,1);}
  function plot(fn,a,b,color=GREEN){curve(x=>[x,fn(x)],a,b,color);}
  const phase=(time*.22)%1,progress=(1-Math.cos(time*.35))/2;
- ctx.save();
  if(id==='euler'){
   const center=[-3,0],r=1.7,a=time*.65,end=[center[0]+r*Math.cos(a),r*Math.sin(a)];
   circle(center,r);line([center,end],GOLD);line([end,[end[0],0]],CYAN);line([end,[0,end[1]]],FAINT,1);dot(end);axes(5,2.4);
@@ -132,5 +139,72 @@ export function drawDailyConstruction(ctx,w,h,id,time){
  }
  const helpers={id,time,line,dot,label,curve,circle,axes,plot,phase,progress};
  constructionGroups.some(draw=>draw(helpers));
- ctx.restore();
+}
+
+// These constructions also draw in image coordinates, independent of the SVG or canvas backend.
+function drawFourier({line,dot,label},w,h,time){
+ const scale=Math.min(w*.1,h*.18),cx=w*.27,cy=h*.43,start=w*.56,length=w*.41;
+ let x=cx,y=cy;
+ for(let k=0;k<7;k++){
+  const n=2*k+1,r=4/Math.PI/n*scale,nx=x+r*Math.cos(n*time),ny=y-r*Math.sin(n*time);
+  line(Array.from({length:97},(_,i)=>[x+r*Math.cos(i/96*TAU),y+r*Math.sin(i/96*TAU)]),FAINT,1);
+  line([[x,y],[nx,ny]],k?GREEN:GOLD,1.6);x=nx;y=ny;
+ }
+ line([[x,y],[start,y]],FAINT,1);dot([x,y],GOLD,3.5);
+ line([[start,cy],[start+length,cy]],FAINT,1);
+ line(Array.from({length:221},(_,i)=>[start+length*i/220,cy-scale*fourier(time-i/220*TAU)]),GREEN,2);
+ dot([start,y],GOLD,3);
+ const base=h*.84,barW=length/11;
+ for(let k=0;k<7;k++){
+  const n=2*k+1,bx=start+k*length/7+barW/2;
+  line([[bx,base-h*.17/n],[bx,base]],k?GREEN:GOLD,barW);
+  if(w>420||k%2===0)label([bx,base+20],String(n),CYAN,'center');
+ }
+}
+function drawLissajous({line,dot},w,h,time){
+ const at=t=>{const [x,y]=lissajous(t);return [w*.5+x*w*.42,h*.48-y*h*.38];};
+ line([[w*.05,h*.48],[w*.95,h*.48]],FAINT,1);line([[w*.5,h*.06],[w*.5,h*.9]],FAINT,1);
+ line(Array.from({length:501},(_,i)=>at(i/500*TAU)),CYAN,1.6);
+ line(Array.from({length:169},(_,i)=>at(time*.6-(168-i)*.005)),'#ffcf85',3);
+ dot(at(time*.6),GOLD,4);
+}
+function drawSurface({line,dot},w,h,time,id){
+ const yaw=-.6,scale=Math.min(w/11,h/7.4);
+ const project=(x,y,z)=>[w*.5+(x*Math.cos(yaw)-y*Math.sin(yaw))*scale,h*.54+(x*Math.sin(yaw)+y*Math.cos(yaw))*scale*.46-z*scale];
+ const extent=id==='standing'?Math.PI:id==='heat'?4.5:2.5,n=42;
+ const heatTime=.28+((time+1)%18)/18*2.2;
+ const value=(x,y)=>id==='standing'?standing(x,y,time*.5)*1.15:id==='heat'?heatKernel(x,y,heatTime)*13:(x*x-y*y)*.25;
+ const at=(x,y)=>project(id==='standing'?(x-Math.PI/2)*2.5:x,id==='standing'?(y-Math.PI/2)*2.5:y,value(x,y));
+ const low=id==='standing'?0:-extent,high=extent;
+ for(let i=0;i<=n;i++){
+  const v=low+(high-low)*i/n,a=[],b=[];
+  for(let j=0;j<=n;j++){const u=low+(high-low)*j/n;a.push(at(u,v));b.push(at(v,u));}
+  line(a,'#c5ec9688',.9);line(b,'#83bec866',.7);
+ }
+ if(id==='standing'){
+  for(const x of [Math.PI/2])line([at(x,0),at(x,Math.PI)],GOLD,1.8);
+  for(const y of [Math.PI/3,2*Math.PI/3])line([at(0,y),at(Math.PI,y)],CYAN,1.8);
+ }
+ if(id==='saddle'){
+  for(const axis of [0,1]){const points=[];for(let i=0;i<=80;i++){const a=-2.5+i/16;points.push(at(axis?0:a,axis?a:0));}line(points,axis?CYAN:GOLD,2);const a=Math.sin(time*.6)*2.5;dot(at(axis?0:a,axis?a:0),axis?CYAN:GOLD,3);}
+ }
+}
+function drawMobius({line,dot},w,h,time){
+ const scale=Math.min(w/6.6,h/4.8),yaw=.35+Math.sin(time*.11)*.18;
+ const at=(u,v)=>{const [x,y,z]=mobius(u,v),a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);return [w*.5+a*scale,h*.52+b*scale*.45-z*scale,b];};
+ const tiles=[];
+ for(let i=0;i<100;i++)for(let j=0;j<8;j++){const u=i/100*Math.PI*2,v=-.7+j*.175;const points=[at(u,v),at(u+Math.PI/50,v),at(u+Math.PI/50,v+.175),at(u,v+.175)];tiles.push({points,depth:points.reduce((s,p)=>s+p[2],0)/4,i,j});}
+ tiles.sort((a,b)=>a.depth-b.depth);
+ for(const {points,i,j} of tiles)line(points,'#83bec844',.65,`hsl(${88+j*7},30%,${18+Math.sin(i/100*Math.PI)*18}%)`);
+ const edge=[];for(let i=0;i<=400;i++)edge.push(at(i/400*Math.PI*4,.7));line(edge,GREEN,1.2);
+ const t=time*.7;line(Array.from({length:80},(_,i)=>at(t-i*.012,.7)),GOLD,2.2);dot(at(t,.7),GOLD,4);
+}
+function drawPhyllotaxis({dot},w,h,time){
+ const scale=Math.min(w,h)*.44/Math.sqrt(610),head=Math.floor(time*35)%610;
+ for(let n=1;n<=610;n++){
+  const [x,y]=phyllotaxis(n);
+  dot([w*.5+x*scale,h*.48+y*scale],n<=head?GREEN:'#83bec840',Math.max(1.1,scale*.55));
+ }
+ const [x,y]=phyllotaxis(Math.max(1,head));
+ dot([w*.5+x*scale,h*.48+y*scale],GOLD,3);
 }

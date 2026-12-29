@@ -16,6 +16,28 @@ Give each passage one thing worth noticing. Ask what the reader would predict, p
 
 每一段都要知道，读者此刻最该看哪里。先引出一个值得判断的问题，让关键证据出现在读者眼前，再写清这个细节怎样改变判断。它可以是两条曲线交换位置的那一步，也可以是照片里一个容易错过的眼神。若两处内容同时争夺注意力，先删去重复与岔题的文字。图文联动见[设计与排版](presentation.md)。
 
+## Write the investigation into the essay / 把判断的来龙去脉写出来
+
+For technical essays, study how n+e develops an idea in [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) and the [Breakout passage](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout). A respectable score leaves a question open. Watching the trajectory reveals a repeated action that the score concealed. The next experiment follows from that observation. Use that reasoning in the author's own voice and keep the site's layout.
+
+写技术文章时，参考 n+e 的 [Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/) 和其中的 [Breakout 段落](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout)。分数看着不错，为什么还要回看过程？轨迹里反复发生的动作，恰好藏在总分看不见的地方。读者看到这一步，自然会想试下一种办法。学这种推理节奏，用作者自己的口吻，沿用本站布局。
+
+- Start where a reasonable prediction could fail. Give enough of the setup to let a reader make that prediction. If the summary already gives the result, open the body with the decision it changes.
+- Put the strongest competing explanation on the page. Pick the smallest change that separates the explanations. Keep the other inputs visible. A signed byte starting at 126 can hide a missed write. Starting at 125 exposes it, even though this second test can miss overflow.
+- Carry a concrete object across sections. Introduce a tool, equation or second paper when the previous result makes it useful. Remove lists that have no bearing on the decision. A reference table can follow the argument.
+- Say who observed what. Distinguish a published run, a measurement made here, a constructed example and a test still worth doing. A first-person judgment must have a reason. Never invent a trial, a recollection or a turning point.
+- End where the claim stops. Name a change of workload, metric or observation that could reverse it and link the reader to the relevant evidence. Use the same reasoning in both languages. Let a travel essay turn on a particular sight or sound.
+
+1. 找一个合理的预期可能落空的地方。把条件交代到读者也能猜一次。若导语已经说了结果，正文就从它会改变的那个决定起笔。
+2. 给最有力的另一种解释留位置。只改动一个足以区分二者的条件，把其余输入留在读者眼前。以 126 起步可能掩盖一次漏写，换成 125 就能看出来。反过来，第二组输入又可能漏掉溢出。
+3. 带着同一个具体对象往下走。上一段留下的问题，恰好需要下一段的工具、公式或论文来回答。与判断无关的清单删去，供查阅的表格可放在推理之后。
+4. 交代谁看到了什么。区分论文报告、本站实测、构造算例和待做的验证。写“我会怎么选”要给理由，不虚构尝试、回忆或顿悟。
+5. 写到结论的适用边界。点出什么工况、指标或新观察可能改变判断，给出能回查的证据。两种语言保留同样的推理。游记让一个听见或看见的细节带动转折。
+
+When revising, read the last sentence before each heading and the first sentence after it. Can a reader tell why this section comes next? Keep these questions in the editing process. Avoid a repeated set of headings across essays.
+
+改稿时，连起来读每个小标题前的末句和后面的首句。读者能说出为什么下一节要讲这个吗？这些问题留给编辑自检，各篇按内容自然分节。
+
 ## Decide what the reader will gain / 先想清读者能得到什么
 
 Before drafting, write a short working note: who is reading, what they already know, what question or experience holds the piece together, and what they should understand or notice afterward. Identify the evidence, photograph or example that can carry that promise. This is a drafting aid, not a block that must appear on the page. Narrow an oversized promise instead of padding the article to match it.

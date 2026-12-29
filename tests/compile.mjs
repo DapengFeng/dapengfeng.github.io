@@ -27,12 +27,13 @@ try{
   assert.equal(source(node).attr('data-godbolt'),undefined);
  }
 }finally{await fs.rm(temp,{recursive:true,force:true});}
-const server=serve(4225),browser=await chromium.launch({executablePath:chromiumExecutable(),headless:true,args:['--no-sandbox']});
+const server=serve(0),browser=await chromium.launch({executablePath:chromiumExecutable(),headless:true,args:['--no-sandbox']});
 try{
+ const url=`http://localhost:${server.address().port}/blog/${article}`;
  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('feng-language','both'));
- await page.goto('http://localhost:4225/blog/'+article);
+ await page.goto(url);
  const lab=page.locator('#compile-route-lab');
  await page.waitForFunction(()=>document.querySelector('#compile-route-lab')?.dataset.demoFrame==='complete');
  assert.equal(await page.locator('.compiler-check').count(),1);
@@ -73,7 +74,15 @@ try{
  await lab.locator('[data-icon=replay]').click();
  await page.waitForFunction(()=>document.querySelector('#compile-route-lab').dataset.stage==='1');
  assert.equal(await lab.locator('.cp-dot').isVisible(),true);
- await page.evaluate(()=>scrollTo(0,0));await page.waitForTimeout(250);
+ // Wait for the offscreen notification even on a busy CI runner.
+ await lab.evaluate(node=>new Promise(resolve=>{
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting){observer.disconnect();resolve();}
+  });
+  observer.observe(node);
+  scrollTo({top:0,behavior:'instant'});
+ }));
+ assert.notEqual(await lab.getAttribute('data-demo-frame'),'complete');
  const state=await lab.locator('.cp-dot').getAttribute('cx');
  await page.waitForTimeout(250);assert.equal(await lab.locator('.cp-dot').getAttribute('cx'),state);
  await lab.scrollIntoViewIfNeeded();
@@ -81,7 +90,7 @@ try{
  assert.equal(await lab.getAttribute('data-demo-playing'),'false');
  assert.equal(await lab.locator('.cp-dot').isVisible(),false);
  const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:1000}});
- await nojs.goto('http://localhost:4225/blog/'+article);
+ await nojs.goto(url);
  assert.equal(await nojs.locator('.cp-node:visible').count(),7);
  assert.equal(await nojs.locator('.cp-edge').count(),7);
  assert.equal(await nojs.locator('.cp-controls').isVisible(),false);

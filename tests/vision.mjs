@@ -27,6 +27,14 @@ try{
  assert.deepEqual(await page.locator('.eye-caption a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),['#vision-anatomy','#vision-anatomy']);
  const cut=await page.locator('.eye-stage canvas').screenshot();
  assert.ok((await sharp(cut).stats()).channels.slice(0,3).some(c=>c.stdev>25),'model must render visible geometry and shading');
+ const projection=await eye.evaluate(r=>r.eyeViewer.eye.paths.children.filter(p=>p.isGroup).map(p=>[p.name,Math.sign(p.userData.source.y),Math.sign(p.userData.target.y)]));
+ assert.deepEqual(projection,[['rim',1,-1],['base',-1,1]],'image positions reverse vertically');
+ for(const [ray,result] of [['base','rim'],['rim','off'],['base','base'],['rim','both']]){
+  await eye.locator('[data-eye-ray='+ray+']').click();
+  assert.equal(await eye.getAttribute('data-paths'),result);
+  assert.ok(await eye.locator('[data-eye-result='+result+']').isVisible());
+  assert.deepEqual(await eye.evaluate(r=>r.eyeViewer.eye.paths.children.filter(p=>p.isGroup&&p.visible).map(p=>p.name)),result==='both'?['rim','base']:result==='off'?[]:[result]);
+ }
  await page.locator('[data-eye-mode=whole]').click();
  await page.waitForFunction(()=>document.querySelector('[data-eye-viewer]').dataset.mode==='whole');
  const whole=await page.locator('.eye-stage canvas').screenshot();assert.notDeepEqual(whole,cut,'intact and cutaway views must differ');

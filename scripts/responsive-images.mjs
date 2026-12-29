@@ -30,7 +30,6 @@ export async function buildResponsiveImages(write) {
     await render('/assets/plates/'+file,[160,256,416,512]);
   }
   await render('/assets/content/publications/lidar-town.webp',[416,560,768,1080,1280]);
-  await render('/assets/content/learning-chip/cover.jpg',[160,256,416,512,768,1080]);
   for (const folder of ['jiuzhaigou','chaoshan']) {
     const dir = '/assets/content/'+folder+'/';
     const files = await readdir('dist'+dir);

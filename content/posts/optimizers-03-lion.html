@@ -31,10 +31,7 @@
 </head>
 <body>
 <div class="lesson">
-<p class="parallel-text">
-  <span lang="en" data-lang="en">One slope is 1, the other 100. Lion can take <strong>exactly the same step on both axes</strong>. Give each coordinate its own limit of 0.1. In the linear model, moving both by −0.1 saves 0.1 on one axis and 10 on the other. Neither gain costs the other anything.</span>
-  <span lang="zh-CN" data-lang="zh">两个方向的斜率分别是 1 和 100，Lion 却可以让<strong>两个坐标走一样远</strong>。若每个坐标各有 0.1 的位移额度，在线性模型里，各减去 0.1 能分别省下 0.1 和 10。多走一边，不会挤占另一边的额度。</span>
-</p>
+<p class="parallel-text"><span lang="en" data-lang="en">Let me defend the step that made the loss worse. Suppose I give you only the slopes here and let you move each coordinate by at most 0.1. Would you leave any of that allowance unused? In the linear approximation, a slope of 1 buys a reduction of 0.1 and a slope of 100 buys 10. Spending one allowance costs nothing on the other axis.</span><span lang="zh-CN" data-lang="zh">我想替这次走坏的更新辩护一下。假如只给你当前位置的斜率，还规定每个坐标至多走 0.1，你会把位移留一些给明天吗？在线性近似里，斜率是 1 就能省 0.1，斜率是 100 就能省 10。两边的额度各算各的，当然应该全用完。</span></p>
 
 <h2 class="parallel-text" id="box-step">
   <span lang="en" data-lang="en">The geometry of a sign step</span>
@@ -87,6 +84,7 @@
   <span lang="en" data-lang="en">The slope promised a saving of 0.2. <span data-trace="overshoot-cost">Curvature added back 0.505</span>, so the loss rose from 0.505 to 0.81. The initial slope is downhill, but the high-curvature coordinate crosses the bottom and climbs the opposite side. At this particular starting point the change is <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>. Any positive step smaller than <span data-math="4/101" data-display="inline"></span> therefore lowers the loss on this iteration. The bound changes with the starting point. Near a smooth minimum a fixed sign step can keep crossing the minimum.</span>
   <span lang="zh-CN" data-lang="zh">顺着初始斜率算，原以为能省下 0.2，<span data-trace="overshoot-cost">曲率这一项却又加回 0.505</span>。两笔合起来，损失净增 0.305，从 0.505 升到了 0.81。出发时确实是下坡，但曲率大的那个坐标越过谷底，又爬上了对面。从这个起点计算，损失变化为 <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>，所以这一步取小于 <span data-math="4/101" data-display="inline"></span> 的正步长，损失就会下降。换一个起点，这个界限也会变。接近光滑极小点时，固定长度的符号步可能反复跨过极小点。</span>
 </p>
+<p class="parallel-text"><span lang="en" data-lang="en">There is a cheaper fix. Cut both displacements to 0.01 and land at (0.99, 0) with loss about 0.4901. The price is easy to see. Along x we could safely have moved ten times as far. Can we shorten just the step along y?</span><span lang="zh-CN" data-lang="zh">有个更便宜的补救办法。把两步都缩到 0.01，正好落在 (0.99, 0)，损失约 0.4901。代价也摆在这里，原本可以放心走 0.1 的横坐标，现在也只走了十分之一。能不能单独把纵向那一步缩回来？</span></p>
 
 <h2 class="parallel-text" id="batch-evidence">
   <span lang="en" data-lang="en">What changes with batch size?</span>

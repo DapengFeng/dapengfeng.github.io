@@ -2,15 +2,15 @@ import * as T from './three.module.min.js';
 
 // Original educational geometry. Coordinates are normalized to the globe radius.
 // Coat thickness and texture contrast are enhanced for legibility, not clinical use.
-const TAU=Math.PI*2,START=.54,OPEN=Math.PI*.57,END=TAU-.12;
+const TAU=Math.PI*2,START=.54,OPEN=Math.PI/2,END=3*Math.PI/2;
 const clamp=T.MathUtils.clamp;
 const vec=a=>new T.Vector3(...a);
 export const eyeParts=[
- {id:'cornea',en:'Cornea',zh:'角膜',color:'#9bbeb9',anchor:[.04,-.12,1.062],detailEn:'The transparent anterior surface refracts incoming light. Its curvature and the air–tear interface contribute most of the eye’s optical power.',detailZh:'前部透明曲面折射入射光。角膜曲率与空气—泪膜界面贡献了眼球大部分屈光力。'},
+ {id:'cornea',en:'Cornea',zh:'角膜',color:'#9bbeb9',anchor:[-.08,-.12,1.087],detailEn:'The transparent anterior surface refracts incoming light. Its curvature and the air–tear interface contribute most of the eye’s optical power.',detailZh:'前部透明曲面折射入射光。角膜曲率与空气—泪膜界面贡献了眼球大部分屈光力。'},
  {id:'iris',en:'Iris / pupil',zh:'虹膜／瞳孔',color:'#6e9b8e',anchor:[-.19,-.28,.779],detailEn:'Radial stromal fibers surround the pupil. The pupil is an opening, not a black tissue layer; iris muscles regulate its diameter.',detailZh:'放射状基质纤维围绕瞳孔。瞳孔是开口，不是一层黑色组织；虹膜肌肉调节开口直径。'},
- {id:'lens',en:'Lens',zh:'晶状体',color:'#cab67d',anchor:[.13,.08,.662],detailEn:'The biconvex lens lies behind the iris. Zonular fibers attach near its equator; accommodation changes its curvature.',detailZh:'双凸晶状体位于虹膜后方。悬韧带在赤道部附近附着，调节通过改变晶状体曲率完成。'},
- {id:'ciliary',en:'Ciliary body',zh:'睫状体',color:'#b77f78',anchor:[-.30,-.41,.57],detailEn:'Ciliary processes form a folded ring behind the iris. Fine zonular fibers connect this apparatus to the lens capsule.',detailZh:'睫状突在虹膜后形成褶皱环，细的悬韧带将睫状结构与晶状体囊连接。'},
- {id:'wall',en:'Retina / eye wall',zh:'视网膜／眼球壁',color:'#c8896f',anchor:[.53,-.065,-.741],detailEn:'The salmon-colored inner lining is the retina. The cup’s optical image falls here; photoreceptors then convert absorbed light into electrical responses. The clear vitreous is omitted to expose the wall.',detailZh:'内侧的鲑红色衬层是视网膜。杯子的光学图像落在这里，感光细胞随后把吸收的光转换为电响应。图中省去透明玻璃体，以显示眼球壁。'},
+ {id:'lens',en:'Lens',zh:'晶状体',color:'#cab67d',anchor:[0,.14,.59],detailEn:'The biconvex lens lies behind the iris. Zonular fibers attach near its equator; accommodation changes its curvature.',detailZh:'双凸晶状体位于虹膜后方。悬韧带在赤道部附近附着，调节通过改变晶状体曲率完成。'},
+ {id:'ciliary',en:'Ciliary body',zh:'睫状体',color:'#b77f78',anchor:[-.13,-.52,.58],detailEn:'Ciliary processes form a folded ring behind the iris. Fine zonular fibers connect this apparatus to the lens capsule.',detailZh:'睫状突在虹膜后形成褶皱环，细的悬韧带将睫状结构与晶状体囊连接。'},
+ {id:'wall',en:'Retina / eye wall',zh:'视网膜／眼球壁',color:'#c8896f',anchor:[-.35,-.12,-.84],detailEn:'The retina lines the back of the eye. Its photoreceptors respond to light at different positions in the image. The clear vitreous is omitted here.',detailZh:'视网膜沿眼球后壁的内面铺开。像落在不同位置，就会照到不同的感光细胞。图中省略了透明的玻璃体。'},
  {id:'nerve',en:'Optic nerve',zh:'视神经',color:'#c4ad83',anchor:[-.62,.05,-1.51],detailEn:'Ganglion-cell axons converge at the optic disc and continue into the optic nerve. The fascicles and central vessels are enlarged in this model.',detailZh:'神经节细胞轴突在视盘汇合并延续为视神经。模型放大显示了轴突束及中央血管。'}
 ];
 
@@ -118,6 +118,8 @@ export function createEye(){
   }
   const front=makeGroup(mode+'-cornea',mode,'cornea',[0,0,.69]);
   mesh(front,surface((u,v)=>{const th=Math.PI/2*u,a=phi+len*v,r=.519*Math.sin(th);return{p:[r*Math.cos(a),r*Math.sin(a),.867+.23*Math.cos(th)],uv:[.5+r*Math.cos(a),.5+r*Math.sin(a)]};},64,160),mats.cornea,'cornea');
+  // Trace the exposed edge of the transparent cornea on the sectional plane.
+  if(cut)mesh(front,tube(sampled(t=>[0,.519*Math.cos(t*Math.PI),.867+.23*Math.sin(t*Math.PI)],64),.006,64),material('#77a7ba'),'cornea');
   // The limbus marks the transition from sclera to cornea without a thick frame.
   mesh(front,tube(sampled(t=>{const a=phi+len*t;return[.521*Math.cos(a),.521*Math.sin(a),.864];},130),.0045,130),mats.sclera,'cornea');
   const ir=makeGroup(mode+'-iris',mode,'iris',[0,0,.46]);
@@ -181,8 +183,71 @@ export function createEye(){
   mesh(nerve,merge(fascicles),mats.nerveFiber,'nerve');
   for(const [mat,dx] of [[mats.artery,-.013],[mats.vein,.013]])mesh(nerve,tube(nervePoints.map(p=>[p[0]+dx,p[1],p[2]-.009]),.009,40,10),mat,'nerve');
  }
+
+ // One schematic direction per point on the cup, with object distance
+ // compressed. Use a single nodal point just clear of the cut plane.
+ const paths=new T.Group(),rim=new T.Group(),base=new T.Group();
+ paths.name='image-inversion';rim.name='rim';base.name='base';
+ root.add(paths);paths.add(rim,base);
+ const cup=material('#b84332',{roughness:.47,clearcoat:.18}),zCup=1.88;
+ const profile=[[0,-.24],[.152,-.24],[.16,-.22],[.192,.22],[.19,.24],[.168,.24],[.133,-.194],[0,-.194]];
+ const vessel=new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),64);
+ vessel.translate(0,0,zCup);
+ mesh(paths,vessel,cup);
+ mesh(paths,tube([[0,.152,zCup+.178],[0,.14,zCup+.29],[0,.015,zCup+.316],[0,-.092,zCup+.258],[0,-.13,zCup+.163]],.026),cup);
+ const ink=color=>{
+  const m=new T.MeshBasicMaterial({color,toneMapped:false});resources.add(m);return m;
+ };
+ const white=ink('#fffef8');
+ function path(group,sign,radius,color){
+  const pen=ink(color);
+  const source=new T.Vector3(.018,sign*.234,zCup-radius);
+  const center=new T.Vector3(.018,0,.56);
+  const direction=center.clone().sub(source).normalize();
+  // Find the intersection with the inner retinal surface using the same
+  // distorted spherical coordinates as shell().
+  let lo=0,hi=2;
+  for(let i=0;i<24;i++){
+   const p=center.clone().addScaledVector(direction,(lo+hi)/2);
+   const z=p.z/1.015,th=Math.acos(clamp(z/.907,-1,1));
+   const r=Math.hypot(p.x,p.y)/(1+.012*Math.cos(2*th));
+   if(r*r+z*z<.907**2)lo=(lo+hi)/2;else hi=(lo+hi)/2;
+  }
+  const target=center.clone().addScaledVector(direction,lo);
+  group.userData={source,center,target};
+  const at=t=>source.clone().lerp(target,t);
+  // Shape and line style identify the two directions without colour.
+  const steps=sign>0?1:18;
+  for(let i=0;i<steps;i++){
+   const from=at(i/steps),to=at((i+(steps===1?1:.65))/steps);
+   mesh(group,tube([from.toArray(),to.toArray()],.010,1,8),pen);
+  }
+  const arrow=new T.ConeGeometry(.043,.119,20);
+  arrow.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),direction));
+  arrow.translate(...at(.68).toArray());mesh(group,arrow,pen);
+  for(const point of [source,target]){
+   for(const [r,m,dx] of [[.053,white,.012],[.036,pen,.018]]){
+    const marker=sign>0?new T.CircleGeometry(r,36):new T.PlaneGeometry(1.8*r,1.8*r);
+    marker.rotateY(Math.PI/2);marker.translate(point.x+dx,point.y,point.z);
+    mesh(group,marker,m);
+   }
+  }
+  group.traverse(o=>{o.castShadow=false;o.receiveShadow=false;});
+ }
+ path(rim,1,.192,'#b42d1e');path(base,-1,.152,'#005d88');
+ function setPaths(showRim,showBase){
+  rim.visible=showRim;base.visible=showBase;
+  paths.visible=mode==='cut'&&(showRim||showBase);
+ }
  let mode='cut';
- function setMode(next){mode=next;for(const g of Object.values(groups)){g.visible=g.userData.mode===(mode==='whole'?'whole':'cut');g.position.copy(g.userData.offset).multiplyScalar(mode==='layers'?1:0);}}
+ function setMode(next){
+  mode=next;
+  for(const g of Object.values(groups)){
+   g.visible=g.userData.mode===(mode==='whole'?'whole':'cut');
+   g.position.copy(g.userData.offset).multiplyScalar(mode==='layers'?1:0);
+  }
+  setPaths(true,true);
+ }
  setMode(mode);
- return{root,groups,parts:eyeParts,setMode,anchor(id){const spec=eyeParts.find(x=>x.id===id),g=groups[(mode==='whole'?'whole':'cut')+'-'+id];return vec(spec.anchor).add(g?.position||new T.Vector3());},dispose(){for(const r of resources)r.dispose();}};
+ return{root,groups,parts:eyeParts,setMode,paths,setPaths,anchor(id){const spec=eyeParts.find(x=>x.id===id),g=groups[(mode==='whole'?'whole':'cut')+'-'+id];return vec(spec.anchor).add(g?.position||new T.Vector3());},dispose(){for(const r of resources)r.dispose();}};
 }

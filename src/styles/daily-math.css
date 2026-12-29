@@ -17,17 +17,17 @@ html[data-language="zh"] .home-math-stage .hero-copy h1 [data-lang="zh"]{font-si
 .home-math-stage .hero-description{max-width:560px;color:#d2d9cc;font-size:18px;line-height:1.6;margin:0}
 .home-math-stage .hero-description .i18n>[data-lang]{line-height:inherit}
 .home-math-stage .hero-actions{flex-wrap:wrap;gap:16px 26px;margin-top:24px}
-.home-math-stage .hero-stats{gap:12px 20px;flex-wrap:wrap;margin-top:28px}
 .daily-math-note{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:clamp(28px,4vw,70px);row-gap:24px;align-content:center;min-width:0;padding-block:clamp(28px,3.5vh,48px);pointer-events:none}
-.daily-math-identity,.daily-math-explanation{grid-column:2;min-width:0;width:100%;max-width:560px;justify-self:end}
+.daily-math-identity,.daily-math-note .daily-math-explanation{grid-column:2;min-width:0;width:100%;max-width:560px;justify-self:end}
 .daily-math-identity{align-self:start}
-.daily-math-explanation{align-self:start}
+.daily-math-note .daily-math-explanation{align-self:start}
 .daily-math-note p,.daily-math-formula,.daily-math-note h2{pointer-events:auto}
-.daily-math-kicker{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"label" "date";align-items:center;gap:4px 16px;color:#bdcdb1;font:500 16px/1.4 var(--mono,monospace);letter-spacing:.035em}
-.daily-math-kicker>span{grid-area:label;min-width:0}
-.daily-math-kicker .i18n{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px;align-items:center}
-.daily-math-kicker .i18n>[data-lang="zh"]{margin:0;font-size:16px}
-.daily-math-kicker time{grid-area:date;color:#b7c5ac;white-space:nowrap}
+.daily-math-note .daily-math-kicker{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"label" "date";align-items:center;gap:4px 16px;color:#bdcdb1;font:500 16px/1.4 var(--mono,monospace);letter-spacing:.035em}
+.daily-math-note .daily-math-kicker>span{grid-area:label;min-width:0}
+.daily-math-note .daily-math-kicker .i18n{display:flex;flex-direction:row;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.daily-math-note .daily-math-kicker .i18n>[data-lang="zh"]{margin:0;font-size:16px}
+.daily-math-note .daily-math-kicker a{grid-area:date;text-decoration:underline;text-underline-offset:4px;}
+.daily-math-note .daily-math-kicker time{color:#b7c5ac;white-space:nowrap}
 .daily-math-note h2{font-size:clamp(24px,2vw,28px);font-weight:400;line-height:1.22;letter-spacing:-.025em;margin:18px 0 0;color:#d1ddc4}
 .daily-math-note h2 .i18n{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
 .daily-math-note h2 [data-lang="zh"]{font-size:22px;color:inherit;margin:0;letter-spacing:0}
@@ -35,19 +35,14 @@ html[data-language="zh"] .daily-math-note h2 [data-lang="zh"]{font-size:inherit;
 .daily-math-note p{color:#d0d8c8;font-size:17px;line-height:1.7;margin:0}
 .daily-math-note p .i18n>[data-lang]{line-height:inherit}
 .daily-math-note p [data-lang="zh"]{margin-top:8px;color:inherit;font-size:inherit}
-.daily-math-explanation mjx-container[jax="SVG"]:not([display]){display:inline;white-space:nowrap;letter-spacing:0}
-.daily-math-explanation mjx-container[jax="SVG"]>svg{display:inline-block}
-.daily-math-formula{margin-top:18px;padding-block:8px;color:#cadbb2;font-size:20px;line-height:1.5;letter-spacing:0;text-align:center}
-.daily-math-formula mjx-container[jax="SVG"][display="true"]{margin:0}
-.daily-math-formula mjx-container[jax="SVG"]>svg{margin-inline:auto}
-.daily-math-compact{display:none}
-.daily-math-source{display:inline-block;margin-top:12px;font-size:16px;line-height:1.6;color:#c5d5b7;text-decoration:underline;text-decoration-color:#b6c5a960;text-underline-offset:4px}
-.daily-math-source:hover{color:#e5ffbe;text-decoration-color:currentColor}
-.daily-math-source .i18n{display:flex;flex-direction:row;flex-wrap:wrap;gap:0 14px}
-.daily-math-source .i18n>[data-lang="zh"]{margin:0;font-size:inherit}
-@media(min-width:1600px){.home-math-stage .home-hero,.daily-math-note{padding-top:70px;padding-bottom:60px}.home-math-stage .hero-copy h1{font-size:76px}.daily-math-identity,.daily-math-explanation{max-width:600px}}
+.daily-math-note .daily-math-formula{margin-top:18px;padding-block:8px;color:#cadbb2;font-size:20px;line-height:1.5;letter-spacing:0;text-align:center}
+.daily-math-note .daily-math-source{display:inline-block;margin-top:12px;font-size:16px;line-height:1.6;color:#c5d5b7;text-decoration:underline;text-decoration-color:#b6c5a960;text-underline-offset:4px}
+.daily-math-note .daily-math-source:hover{color:#e5ffbe;text-decoration-color:currentColor}
+.daily-math-note .daily-math-source .i18n{display:flex;flex-direction:row;flex-wrap:wrap;gap:0 14px}
+.daily-math-note .daily-math-source .i18n>[data-lang="zh"]{margin:0;font-size:inherit}
+@media(min-width:1600px){.home-math-stage .home-hero,.daily-math-note{padding-top:70px;padding-bottom:60px}.home-math-stage .hero-copy h1{font-size:76px}.daily-math-identity,.daily-math-note .daily-math-explanation{max-width:600px}}
 @media(max-height:820px) and (min-width:1000px){.home-math-stage .home-hero{padding-top:28px;padding-bottom:28px}.home-math-stage .hero-copy h1{font-size:clamp(42px,4vw,60px);margin-top:22px}.home-math-stage .home-intro{margin-top:0}.home-math-stage .hero-description{line-height:1.6}.home-math-stage .hero-stats{margin-top:22px}}
-@media(max-width:1100px){.home-math-stage .home-hero{gap:24px 30px}.daily-math-note{column-gap:30px}.home-math-stage .hero-copy h1{font-size:48px}.home-math-stage .hero-stats>i{display:none}.daily-math-kicker{letter-spacing:0}.daily-math-kicker .i18n{gap:6px}}
+@media(max-width:1100px){.home-math-stage .home-hero{gap:24px 30px}.daily-math-note{column-gap:30px}.home-math-stage .hero-copy h1{font-size:48px}.home-math-stage .hero-stats>i{display:none}.daily-math-note .daily-math-kicker{letter-spacing:0}.daily-math-note .daily-math-kicker .i18n{gap:6px}}
 @media(max-width:960px){
  .home-math-stage{--home-gutter:64px;background:radial-gradient(ellipse at 70% 28%,#24432d99,transparent 65%),#101711}
  .home-math-stage:after{background:linear-gradient(90deg,#101711bb,#10171199),linear-gradient(0deg,#101711f5,transparent 78%)}
@@ -60,35 +55,130 @@ html[data-language="zh"] .daily-math-note h2 [data-lang="zh"]{font-size:inherit;
  .home-math-stage .hero-copy h1{font-size:clamp(36px,6vw,52px);margin-top:18px}
  .home-math-stage .home-intro{margin-top:0}
  .home-math-stage .hero-description{max-width:none;line-height:1.6}
- .home-math-stage .hero-stats{margin-top:24px}
  .daily-math-note{grid-area:2/1;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;row-gap:18px;padding-top:0;padding-bottom:28px}
- .daily-math-identity,.daily-math-explanation{grid-column:1;max-width:none}
+ .daily-math-identity,.daily-math-note .daily-math-explanation{grid-column:1;max-width:none}
  .daily-math-note h2{font-size:24px}
- .daily-math-formula{font-size:18px}
 }
 @media(max-width:800px){.home-math-stage{--home-gutter:40px}}
 @media(max-width:560px){.home-math-stage{--home-gutter:36px}}
-@media(max-width:480px){.daily-math-formula [data-compact-formula]>.daily-math-full{display:none}.daily-math-compact{display:block}}
-@media(max-width:600px){.home-math-stage .hero-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.home-math-stage .hero-stats>span{display:flex;align-items:center;gap:8px;min-width:0}.home-math-stage .hero-stats .i18n{min-width:0}.home-math-stage .hero-stats b{margin:0}.home-math-stage .hero-stats .growing{grid-column:1/-1}}
-@media(max-width:380px){.daily-math-kicker{letter-spacing:0}.daily-math-kicker .i18n{flex-direction:column;align-items:flex-start;gap:2px}}
+@media(max-width:380px){.daily-math-note .daily-math-kicker{letter-spacing:0}.daily-math-note .daily-math-kicker .i18n{flex-direction:column;align-items:flex-start;gap:2px}}
 @media(prefers-reduced-transparency:reduce){.home-math-stage:after{background:#101711e6}}
 
 .daily-math-note .daily-math-reading{margin-top:14px;font-size:16px;color:#b8c5ae}
 
-@media(max-width:760px){html[data-language="zh"] .home-math-stage .hero-copy h1 em{display:block}}
 
 .daily-math-links{display:flex;flex-wrap:wrap;gap:0 20px;align-items:baseline}
-.daily-math-related{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:14px;font-size:16px;line-height:1.5;pointer-events:auto}
-.daily-math-related>span{color:#aebda3}
-.daily-math-related a{color:#d5e5c6;text-decoration:underline;text-decoration-color:#b6c5a960;text-underline-offset:4px}
-.daily-math-related a:hover{color:#e5ffbe;text-decoration-color:currentColor}
-.daily-math-related .i18n{display:inline-flex;flex-wrap:wrap;gap:0 10px}
-.daily-math-related .i18n>[data-lang="zh"]{font-size:inherit;margin:0}
-.math-page-heading{padding-block:36px 24px}
-.math-page-heading h1{font:400 clamp(30px,4vw,48px)/1.2 var(--serif,Georgia);margin:20px 0}
-.math-page-heading a,.math-years a{color:var(--lime);text-underline-offset:5px}
-.math-entry-stage{min-height:70svh}
-.math-entry-stage .daily-math-note{min-height:70svh;padding-block:40px;align-content:center}
+.daily-math-note .daily-math-related{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-top:14px;font-size:16px;line-height:1.5;pointer-events:auto}
+.daily-math-note .daily-math-related>span{color:#aebda3}
+.daily-math-note .daily-math-related a{color:#d5e5c6;text-decoration:underline;text-decoration-color:#b6c5a960;text-underline-offset:4px}
+.daily-math-note .daily-math-related a:hover{color:#e5ffbe;text-decoration-color:currentColor}
+.daily-math-note .daily-math-related .i18n{display:inline-flex;flex-wrap:wrap;gap:0 10px}
+.daily-math-note .daily-math-related .i18n>[data-lang="zh"]{font-size:inherit;margin:0}
+
+/* Playback and scrubbing controls belong to dated entries. */
+.math-entry-stage .daily-math-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+  font-size: 16px;
+  color: var(--brass);
+}
+.math-entry-stage .daily-math-kicker time { white-space: nowrap; }
+.math-entry-stage .daily-math-kicker .i18n,
+.daily-math-related .i18n, .daily-math-source .i18n {
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+.math-entry-stage .daily-math-explanation p, .math-construction figcaption {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+  color: #d0d8c8;
+  text-wrap: pretty;
+}
+[data-daily-math] :is(p,figcaption) .i18n>[data-lang] { line-height: inherit; }
+[data-daily-math] :is(p,figcaption) .i18n>[data-lang="zh"] { margin-top: 8px; }
+.math-entry-stage .daily-math-kicker a, .daily-math-related a, .daily-math-source {
+  text-decoration: underline;
+  text-decoration-color: #e9bd8366;
+  text-underline-offset: .28em;
+}
+[data-daily-math] a:is(:hover,:focus-visible) {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.math-entry-stage {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas: "figure title" "figure copy";
+  gap: 16px clamp(34px,5vw,84px);
+  padding-block: clamp(40px,8svh,96px);
+}
+.math-entry-stage header { grid-area: title; align-self: end; }
+.math-entry-stage h1 {
+  margin: 12px 0 0;
+  font: 500 clamp(28px,3vw,42px)/1.25 var(--display);
+  color: var(--paper);
+  text-wrap: balance;
+}
+.math-entry-stage h1 .i18n>[data-lang] { line-height: inherit; }
+.math-entry-stage .daily-math-explanation { grid-area: copy; min-width: 0; }
+.math-construction { grid-area: figure; min-width: 0; margin: 0; align-self: center; }
+.math-diagram { width: 100%; aspect-ratio: 9 / 5; }
+.math-diagram :is(img,canvas) { display: block; width: 100%; height: 100%; }
+.math-construction figcaption { margin-top: 16px; font-size: 17px; color: var(--muted); }
+.math-controls, .math-controls label { display: flex; align-items: center; gap: 16px; }
+.math-controls label { flex: 1; min-width: 0; color: var(--muted); }
+.math-controls input { min-width: 0; flex: 1; height: 44px; margin: 0; accent-color: var(--brass); cursor: pointer; }
+.math-controls button {
+  min-width: 76px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--brass);
+}
+.math-controls button:is(:hover,:focus-visible) { border-color: currentColor; }
+[data-daily-math] mjx-container[jax="SVG"]:not([display]) { display: inline; white-space: nowrap; letter-spacing: 0; }
+[data-daily-math] mjx-container[jax="SVG"]>svg { display: inline-block; }
+.math-entry-stage .daily-math-formula {
+  margin-block: 20px;
+  padding-block: 8px;
+  overflow-x: auto;
+  color: #cadbb2;
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: center;
+}
+.daily-math-formula mjx-container[jax="SVG"][display="true"] { margin: 0; }
+.daily-math-formula mjx-container[jax="SVG"]>svg { margin-inline: auto; }
+.daily-math-compact { display: none; }
+.daily-math-source, .daily-math-related a { color: var(--lime); }
+.daily-math-related { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 12px; color: var(--muted); }
+@media(max-width:960px) {
+  .math-entry-stage {
+    grid-template-columns: minmax(0,1fr);
+    grid-template-areas: "title" "figure" "copy";
+    gap: 20px;
+    padding-block: 30px;
+    max-width: 680px;
+    margin-inline: auto;
+  }
+  .math-diagram { max-width: 580px; margin-inline: auto; }
+  [data-daily-math] .daily-math-formula { font-size: 18px; }
+}
+@media(max-width:480px) {
+  .math-controls, .math-controls label { gap: 10px; }
+  .daily-math-formula [data-compact-formula]>.daily-math-full { display: none; }
+  .daily-math-compact { display: block; }
+}
+
+.math-years a{color:var(--lime);text-underline-offset:5px}
 .math-archive{padding-bottom:64px}
 .math-years{display:flex;gap:24px;flex-wrap:wrap;margin-block:8px 32px}
 .math-archive-list{padding:0;list-style:none;max-width:980px}
@@ -97,15 +187,3 @@ html[data-language="zh"] .daily-math-note h2 [data-lang="zh"]{font-size:inherit;
 .math-archive-list a:hover{background:#c0f47b0b;color:var(--lime)}
 .math-archive-list time{font:16px/1.6 var(--mono,monospace);color:var(--muted,#b3bcae)}
 .math-archive-list a>span{font-size:22px;line-height:1.4}
-@media(max-width:960px){.math-entry-stage .daily-math-note{padding-block:32px;grid-area:1/1}.math-entry-stage{min-height:0}}
-@media(max-width:480px){.math-archive-list a{grid-template-columns:1fr;gap:8px;padding:18px 0}.math-archive-list a>span{font-size:20px}}
-/* Archive entries give the construction its own readable area. */
-.math-entry-stage:after{display:none}
-.math-entry-stage #surface-canvas{width:50%;opacity:1;z-index:0}
-.math-entry-stage .daily-math-note{position:relative;z-index:1}
-.math-entry-stage .daily-math-note h1{font-size:clamp(24px,2vw,32px);font-weight:400;line-height:1.3;margin:18px 0 0;color:#d1e2be}
-.math-entry-stage .daily-math-note h1 [data-lang="zh"]{font-size:inherit;color:inherit}
-@media(max-width:960px){
- .math-entry-stage #surface-canvas{position:relative;inset:auto;grid-area:1/1;width:100%;height:clamp(240px,55vw,420px)}
- .math-entry-stage .daily-math-note{grid-area:2/1;min-height:0}
-}

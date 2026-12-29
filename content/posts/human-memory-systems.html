@@ -20,8 +20,6 @@
 </script>
 <style>
 #memory-essay{--mem-paper:#f3efe4;--mem-ink:#263f3e;--mem-muted:#52645e;--mem-line:#c9cec0;--mem-teal:#246f65;--mem-gold:#8d5d32}
-#memory-essay .mem-lead{border-left:2px solid #b6c894;padding:0 0 0 22px;margin:30px 0 36px}
-#memory-essay .mem-lead p{margin:0;line-height:1.85}
 #memory-essay .mem-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:28px 0 32px}
 #memory-essay .mem-type{border-top:1px solid #78978466;padding:22px 0 18px;min-width:0}
 #memory-essay .mem-type dt{font:600 23px/1.5 var(--display);color:#e4e8cd;margin-bottom:8px}
@@ -43,7 +41,7 @@
 #memory-essay .mem-practice [data-lang]{color:inherit;opacity:1}
 #memory-essay .mem-recap{margin:28px 0;border-top:2px solid #b6c894;padding-top:22px}
 #memory-essay .mem-recap p{font-size:19px;line-height:1.85}
-@media(max-width:600px){#memory-essay .mem-types{grid-template-columns:minmax(0,1fr)}#memory-essay .mem-lead{padding-left:16px}#memory-essay .mem-troubles>li{grid-template-columns:30px minmax(0,1fr);gap:12px}}
+@media(max-width:600px){#memory-essay .mem-types{grid-template-columns:minmax(0,1fr)}#memory-essay .mem-troubles>li{grid-template-columns:30px minmax(0,1fr);gap:12px}}
 #memory-essay{--mem-paper:#f0eee3;--mem-ink:#263d3c;--mem-muted:#52645f;--mem-rule:#cbd0c0;--mem-green:#2b7064;--mem-gold:#9d653c;--mem-blue:#426f8b;--mem-pale:#dfe5d7}
 #memory-essay .mem-plate{margin:34px 0 40px;padding:clamp(16px,3vw,28px);border:1px solid #d7d7c7;border-radius:12px;background:var(--mem-paper);color:var(--mem-ink);box-shadow:0 12px 36px #00000018;container-type:inline-size}
 #memory-essay .mem-plate [data-lang]{color:inherit;opacity:1}
@@ -79,14 +77,14 @@
 @container (max-width:580px){#memory-essay .mem-figure-columns{grid-template-columns:1fr;gap:22px}#memory-essay .mem-figure-panel+.mem-figure-panel{border-top:1px solid var(--mem-rule);padding-top:24px}#memory-essay .mem-figure-panel+.mem-figure-panel::before{display:none}#memory-essay .mem-figure-svg{max-width:340px}#memory-essay .mem-figure-heading{font-size:21px}}
 @media(max-width:600px){#memory-essay .mem-plate{padding:16px;margin:28px 0 32px}#memory-essay .mem-figure-heading{gap:12px}#memory-essay .mem-figure-key{gap:12px}}
 
-#memory-essay .brain-model{margin:36px 0 42px;background:#f0eee4;color:#2c4540;border:1px solid #d0d2c2;border-radius:12px;overflow:hidden;container-type:inline-size}
+#memory-essay .brain-model{margin:36px 0 42px;background:#f7f8f5;color:#1c2833;border:1px solid #d0d2c2;border-radius:12px;overflow:hidden;container-type:inline-size}
 #memory-essay .brain-model [data-lang]{color:inherit;opacity:1}
 #memory-essay .brain-model [hidden]{display:none!important}
 #memory-essay .brain-heading{padding:26px 28px 0;position:relative;z-index:1}
-#memory-essay .brain-overline{font:12px/1.5 var(--mono);letter-spacing:.16em;color:#455842}
+
 #memory-essay .brain-title{font:600 clamp(22px,3vw,29px)/1.45 var(--display);margin:10px 0 0;color:#304a43}
 #memory-essay .brain-title [data-lang]{display:block}
-#memory-essay .brain-stage{position:relative;width:100%;height:460px;background:radial-gradient(ellipse at 50% 45%,#fbf8ef 0%,#f0eee4 65%);isolation:isolate}
+#memory-essay .brain-stage{position:relative;width:100%;height:clamp(300px,46vh,420px);background:#f7f8f5;isolation:isolate}
 #memory-essay .brain-stage canvas,#memory-essay .brain-poster{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:contain;border:0;border-radius:0;margin:0;box-shadow:none}
 #memory-essay .brain-stage canvas{touch-action:pan-y pinch-zoom;cursor:grab}
 #memory-essay .brain-stage canvas:active{cursor:grabbing}
@@ -95,9 +93,9 @@
 #memory-essay .brain-views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;flex:1;max-width:410px}
 #memory-essay .brain-model button{font:500 16px/1.4 var(--font);min-height:44px;border:1px solid transparent;color:#4a6054;background:transparent;border-radius:6px;padding:9px 12px;cursor:pointer;box-shadow:none;margin:0;text-transform:none;letter-spacing:0;transition:background .15s}
 #memory-essay .brain-model button [data-lang]{display:block}
-#memory-essay .brain-model button[aria-pressed=true]{background:#294f43;color:#f7f1df;border-color:#294f43}
+#memory-essay .brain-model button[aria-pressed=true]{background:#17698b;color:#fff;border-color:#17698b}
 #memory-essay .brain-model button:hover:not(:disabled){background:#e0e5d7}
-#memory-essay .brain-model button[aria-pressed=true]:hover{background:#365f50}
+#memory-essay .brain-model button[aria-pressed=true]:hover{background:#145472}
 #memory-essay .brain-model button:focus-visible{outline:2px solid #497b68;outline-offset:3px}
 #memory-essay .brain-model button:disabled{cursor:default;opacity:.55}
 #memory-essay .brain-tools{display:flex;align-items:center;gap:4px}
@@ -108,25 +106,36 @@
 #memory-essay .brain-explanation strong{color:#334c40}
 #memory-essay .brain-caption{padding:18px 28px 24px;margin:0;color:#455842;font:400 15px/1.75 var(--font);opacity:1}
 #memory-essay .brain-caption .parallel-text{font:inherit;color:inherit;margin:0}
-#memory-essay .brain-caption a{color:#326b56}
-#memory-essay .brain-hint{position:absolute;left:28px;bottom:14px;font:13px/1.5 var(--font);color:#4e604a;pointer-events:none;display:none}
-#memory-essay .brain-hint [data-lang]{display:block}
-#memory-essay [data-brain-state=ready] .brain-hint{display:block}
+#memory-essay .brain-model .brain-caption a[href]{color:#155e75;text-decoration-color:currentColor}
+#memory-essay .brain-side,#memory-essay .brain-ruler{position:absolute;pointer-events:none;color:#253c50;font:600 14px/1.5 var(--mono);text-align:center;white-space:nowrap}
+#memory-essay .brain-side{transform:translate(-50%,-100%);height:56px;width:24px;color:#872c19}
+#memory-essay [data-view=hippocampus] .brain-side{height:85px}
+#memory-essay [data-view=hippocampus] .brain-side::after{height:64px}
+#memory-essay .brain-side::after{content:"";display:block;width:1px;height:35px;background:currentColor;margin-inline:auto}
+#memory-essay .brain-side::before{content:"";position:absolute;left:0;right:0;top:0;height:21px;background:#fff;border-radius:3px;z-index:-1}
+#memory-essay .brain-ruler{left:28px;bottom:18px;border-bottom:2px solid currentColor;display:flex;justify-content:center;padding-bottom:2px}
+#memory-essay .brain-ruler::before,#memory-essay .brain-ruler::after{content:"";position:absolute;bottom:0;height:5px;border-left:2px solid currentColor}
+#memory-essay .brain-ruler::before{left:0}#memory-essay .brain-ruler::after{right:0}
+#memory-essay .brain-opacity{display:flex;align-items:center;gap:16px;margin:16px 28px 0;font:500 16px/1.4 var(--font)}
+#memory-essay .brain-opacity input{min-width:0;flex:1;height:28px;margin:0;accent-color:#17698b;cursor:pointer}
+#memory-essay .brain-opacity [data-lang]{display:block}
+#memory-essay [data-brain-percent]{font:500 16px var(--mono);width:4ch;text-align:right}
+#memory-essay .brain-model:not([data-view=location]) .brain-opacity,#memory-essay .brain-model:not([data-brain-state=ready]) :is(.brain-side,.brain-ruler,.brain-controls,.brain-opacity){display:none}
 #memory-essay .brain-fallback{display:none;font:15px/1.7 var(--font);padding:12px 28px 0;color:#66705f}
 #memory-essay [data-brain-state=fallback] .brain-fallback{display:block}
-#memory-essay .brain-key{position:absolute;right:28px;bottom:14px;display:grid;grid-template-columns:8px auto;column-gap:8px;align-items:center;color:#6b512e;font:14px/1.5 var(--font)}
-#memory-essay .brain-key::before{content:"";width:8px;height:8px;border-radius:50%;background:#b67c37;grid-column:1;grid-row:1/3}
+#memory-essay .brain-key{position:absolute;right:28px;bottom:14px;display:grid;grid-template-columns:8px auto;column-gap:8px;align-items:center;color:#823224;font:14px/1.5 var(--font)}
+#memory-essay .brain-key::before{content:"";width:8px;height:8px;border-radius:50%;background:#bb5039;grid-column:1;grid-row:1/3}
 #memory-essay .brain-key [data-lang]{display:block;grid-column:2}
 #memory-essay [data-view=surface] .brain-key{visibility:hidden}
-@container(max-width:560px){#memory-essay .brain-stage{height:350px}#memory-essay .brain-controls{display:block}#memory-essay .brain-views{max-width:none}#memory-essay .brain-tools{justify-content:flex-end;margin-top:12px}#memory-essay .brain-heading{padding:22px 18px 0}#memory-essay .brain-controls{margin:0 18px}#memory-essay .brain-explanation{margin:18px 18px 0}#memory-essay .brain-caption{padding:16px 18px 22px}#memory-essay .brain-key{right:18px}#memory-essay .brain-hint{left:18px}}
-@container(max-width:340px){#memory-essay .brain-stage{height:300px}#memory-essay .brain-model button{padding:8px 6px}#memory-essay .brain-hint{font-size:12px}#memory-essay .brain-key{font-size:12px}}
+@container(max-width:560px){#memory-essay .brain-stage{height:350px}#memory-essay .brain-controls{display:block}#memory-essay .brain-views{max-width:none}#memory-essay .brain-tools{justify-content:flex-end;margin-top:12px}#memory-essay .brain-heading{padding:22px 18px 0}#memory-essay .brain-controls{margin:0 18px}#memory-essay .brain-explanation{margin:18px 18px 0}#memory-essay .brain-caption{padding:16px 18px 22px}#memory-essay .brain-key{right:18px}#memory-essay .brain-ruler{left:18px}#memory-essay .brain-opacity{margin-inline:18px;gap:8px}}
+@container(max-width:340px){#memory-essay .brain-stage{height:300px}#memory-essay .brain-model button{padding:8px 6px}#memory-essay .brain-key{font-size:12px}}
 </style>
 </head>
 <body>
 <article id="memory-essay" class="lesson">
 <p class="parallel-text"><span data-lang="en">You remember the window, the table and the conversation. What was the name of the person you met at the café yesterday? A voice message arrives. Three words in, you have it. <strong>None of those words was the name.</strong></span><span data-lang="zh">昨天在咖啡馆认识的那个人，叫什么来着？窗子、桌子，连那场谈话都记得，偏偏叫不出名字。手机上来了一条语音，对方刚说了几个字，你就想起来了。<strong>那几个字里，根本没有名字。</strong></span></p>
-<p class="parallel-text"><span data-lang="en">A voice gave you a cue. Earlier, as you carried your drink, you kept repeating “table 12”. You later rode home without once thinking through how to balance. You can forget the number by tomorrow and still know how to ride. What did each task ask you to keep?</span><span data-lang="zh">声音给了你一条线索。再把时间往前拨一点。你端着饮料，嘴里念着“12 号桌”。散场后骑车回家，一路上没想过怎样保持平衡。过一天，桌号可能忘了，车还会骑。这几件事，各自要你记住什么？</span></p>
-<div class="mem-lead"><p class="parallel-text"><span data-lang="en"><strong>Memory is a lasting influence of experience on the nervous system.</strong> Some of that influence supports conscious recollection; some changes what we can do without recollection. Momentary neural activity, changes in synaptic connections and the coordination of distributed brain networks contribute on different timescales.</span><span data-lang="zh"><strong>记忆是经历在神经系统中留下的、能够影响后续反应的变化。</strong>其中一部分使我们能够有意识地回想，另一部分让我们不必回想也能做得更好。短时的神经活动、突触连接的变化，以及分布式脑网络的协作，在不同时间尺度上参与其中。</span></p></div>
+<p class="parallel-text"><span data-lang="en" lang="en">Suppose you had recorded only the first attempt. You might have concluded that the name was gone. The second attempt changes that judgment. Hearing this person’s voice gave you a cue you could use to recover the name.</span><span data-lang="zh" lang="zh-CN">假如只记下第一次回答，结论很可能是“名字忘了”。第二次回答让人得改口。隔了一天，听到声音，你还能顺着这条线索找到名字。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">Now think back to the café. While carrying your drink, you repeated “table 12” until you found your seat. Later you rode home without having to recall a single cycling lesson. By tomorrow the number might be gone. You can still ride. What was each task asking you to remember?</span><span data-lang="zh" lang="zh-CN">再回到咖啡馆。端着饮料找座位，你一路念着“12 号桌”。散场后骑车回家，一次也没想过当初怎么学的车。过一天，桌号可能忘了，车还会骑。这几件事，各自要你记住什么？</span></p>
 
 <h2 class="parallel-text" id="memory-systems"><span data-lang="en">One encounter, several ways of remembering</span><span data-lang="zh">一次见面，几种不同的记忆方式</span></h2>
 <p class="parallel-text"><span data-lang="en">“How long?” separates short-term from long-term memory. “What can you recall or do?” separates episodes, facts and skills. Working memory is what lets you hold the number in mind <em>and use it</em> to find the table. Encoding makes information available for later use. Retrieval brings it back into play.</span><span data-lang="zh">问“能记多久”，才有短时和长时之分。问“记得什么、会做什么”，就要区分情景、语义和程序性记忆。一边记住桌号，一边拿它找座位，需要工作记忆。让一件事留下可供日后利用的信息，叫编码。把学过的内容重新用起来，叫提取。</span></p>
@@ -140,14 +149,16 @@
 <p class="parallel-text"><span data-lang="en">The distinction matters when a name disappears from mind seconds after an introduction. Attention may have shifted before a useful association formed. Frontoparietal control networks can prioritize an item while content-related systems represent it. Maintenance can involve sustained activity, but information can also remain in a latent state. In a human experiment, <a data-citation href="https://doi.org/10.1126/science.aah7011">Rose and colleagues (2016)</a> applied brain stimulation after attention had shifted away from an item; information about it could again be decoded from EEG activity. The result argues against requiring continuously measurable activity for every retained item; it does not make working memory unlimited or identify a single universal storage mechanism.</span><span data-lang="zh">这一区分能解释为什么刚听到名字，几秒后就忘了：注意可能已经转向别处，还没来得及建立有效的关联。额顶控制网络参与确定当前应优先处理的内容，相关表征系统参与表示这些信息。维持信息可以伴随持续活动，也可能存在暂时不显露的状态。<a data-citation href="https://doi.org/10.1126/science.aah7011">Rose 等人的人体实验（2016）</a>在注意已经转向别处后施加脑刺激，使原先项目的相关信息又能够从脑电活动中被解码出来。这说明保留一项信息不一定要求始终测得到持续活动；它不意味着工作记忆没有容量限制，也没有确定一种适用于所有任务的存储机制。</span></p>
 
 <h2 class="parallel-text" id="hippocampal-binding"><span data-lang="en">How separate details become one episode</span><span data-lang="zh">海马怎样把分散细节关联成一次经历</span></h2>
-<p class="parallel-text"><span data-lang="en">A face, a voice and a location are represented by activity across partly different neural populations. A representation is a pattern of activity that carries information about something; it is not a tiny image stored inside one neuron. Remembering the encounter requires linking these components so that a later cue can help reinstate aspects of their relationship.</span><span data-lang="zh">面孔、声音和位置的信息，由部分不同的神经元群体共同表示。所谓“表征”，是携带某种信息的活动模式，并不是某个神经元里装着一张微型照片。要记住这次见面，还需要把这些成分联系起来，使日后的一个线索能够帮助重新唤起它们之间的关系。</span></p>
-<p class="parallel-text"><span data-lang="en">The hippocampus, deep within the medial temporal lobe, receives already-processed information through surrounding cortical regions and participates in rapidly forming these relational representations. In the <a data-citation href="https://pubmed.ncbi.nlm.nih.gov/3008780/">hippocampal indexing theory (Teyler and DiScenna, 1986)</a>, hippocampal activity helps connect distributed cortical patterns. The useful part of the “index” analogy is cue-based reinstatement. The hippocampus is itself plastic and represents information; it is not a passive address table, and the cortex participates from the beginning.</span><span data-lang="zh">海马位于内侧颞叶深部，通过周围皮层区域接收已经加工过的信息，参与快速形成这些关系表征。<a data-citation href="https://pubmed.ncbi.nlm.nih.gov/3008780/">海马索引理论（Teyler 与 DiScenna，1986）</a>认为，海马活动能够帮助联系分布于皮层的模式。“索引”这个比喻有用的地方，是说明线索怎样帮助重新唤起关联内容。海马自身也会发生可塑性变化、表示信息，并非一张被动的地址表；皮层从最初编码时就已经参与。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">Imagine two people introduced themselves at the café. A day later you can recognize both voices and recall both names. Can you still match each name to the right voice? You can get all four details right and pair them incorrectly.</span><span data-lang="zh" lang="zh-CN">假设在咖啡馆里有两个人先后做了自我介绍。第二天，两段语音你都听着耳熟，两个名字你也都记得。到底哪段语音是谁发的？四个细节都记对了，仍然可能把两个人的名字叫反。</span></p>
+<p class="parallel-text"><span data-lang="en" lang="en">The pairing is itself something to learn. A voice and a face each evoke patterns of activity across partly different groups of neurons. Information from these patterns reaches the hippocampus through surrounding cortex. The <a data-citation href="https://pubmed.ncbi.nlm.nih.gov/3008780/">hippocampal indexing theory</a> proposes that hippocampal activity links the patterns. Later, hearing one voice can help reinstate parts of the same episode, including the name.</span><span data-lang="zh" lang="zh-CN">声音和面孔分别引起一群神经元的活动，参与的神经元有一部分不同。有关信息经周围皮层传到海马。还要学会的，恰恰是哪一个声音配哪一张脸。按<a data-citation href="https://pubmed.ncbi.nlm.nih.gov/3008780/">海马索引理论</a>的解释，海马参与把这些活动模式联系起来。后来只听到声音，就有可能重新唤起同一次见面的其他细节，包括对方的名字。</span></p>
 <figure class="brain-model" id="memory-brain-3d" data-brain-viewer data-brain-state="idle" data-view="location" aria-labelledby="brain-title">
-  <div class="brain-heading"><div class="brain-overline" aria-hidden="true">ANATOMY / 3D</div><div class="brain-title" id="brain-title"><span data-lang="en">The hippocampus lies deep inside</span><span data-lang="zh">海马，藏在大脑深处</span></div></div>
+  <div class="brain-heading"><div class="brain-title" id="brain-title"><span data-lang="en">Where are the two hippocampi?</span><span data-lang="zh">两侧海马藏在哪里？</span></div></div>
   <div class="brain-stage">
-    <img class="brain-poster" src="/assets/content/memory/brain-poster.webp" alt="Cerebral hemispheres with both hippocampi highlighted in gold / 大脑半球与金色标示的两侧海马" width="1200" height="1200" loading="lazy" data-label-en="Cerebral hemispheres with the hippocampi in gold; the left hemisphere is outlined to reveal their location." data-label-zh="大脑半球与金色海马。左半球仅保留轮廓，以呈现海马在内侧颞叶深部的位置。">
+    <img class="brain-poster" src="/assets/content/memory/brain-poster.webp" alt="Both hippocampi in red beneath faded cortical surfaces / 淡化的皮层下方，两侧海马标为红色" width="1200" height="1200" loading="lazy" data-label-en="Two red hippocampi projected over the faded cortex of both hemispheres." data-label-zh="淡化左右半球的皮层，叠加显示深处的两侧红色海马。">
     <canvas hidden tabindex="0" role="img" aria-label="Interactive cerebral hemispheres and hippocampi / 可交互的大脑半球与海马" aria-describedby="brain-keyboard" data-label-en="Interactive cerebral hemispheres and hippocampi. Use arrow keys to rotate, plus or minus to zoom, Home to reset." data-label-zh="可交互的大脑半球与海马。方向键旋转，加减键缩放，Home 键复位。"></canvas>
-    <span class="brain-hint"><span data-lang="en">Drag to rotate</span><span data-lang="zh">拖动旋转</span></span>
+    <span class="brain-side" data-brain-side="left-hippocampus" aria-hidden="true" hidden>L</span>
+    <span class="brain-side" data-brain-side="right-hippocampus" aria-hidden="true" hidden>R</span>
+    <span class="brain-ruler" aria-hidden="true"></span>
     <span class="brain-key"><span data-lang="en">Hippocampus</span><span data-lang="zh">海马</span></span>
   </div>
   <div class="brain-fallback"><span data-lang="en">The interactive view is unavailable; the anatomical still image remains visible.</span><span data-lang="zh">交互视图暂不可用，当前显示解剖静态图。</span></div>
@@ -161,14 +172,19 @@
       <button type="button" data-brain-out aria-label="Zoom out / 缩小" disabled>−</button><button type="button" data-brain-in aria-label="Zoom in / 放大" disabled>+</button><button type="button" data-brain-reset disabled><span data-lang="en">Reset</span><span data-lang="zh">复位</span></button>
     </div>
   </div>
+  <label class="brain-opacity"><span><span data-lang="en" lang="en">Cortex opacity</span><span data-lang="zh" lang="zh-CN">皮层不透明度</span></span>
+    <input type="range" min="0" max="100" value="32" step="1" data-brain-opacity disabled>
+    <span data-brain-percent aria-hidden="true">32%</span>
+  </label>
   <div class="brain-explanation" aria-live="polite">
-    <p class="parallel-text" data-brain-explanation="surface" hidden><span data-lang="en"><strong>The folded surface is the cerebral cortex.</strong> Different cortical networks help represent sensory features, concepts and the context of an experience. The hippocampi are hidden beneath this surface.</span><span data-lang="zh"><strong>有沟回的表面是大脑皮层。</strong>不同皮层网络参与表示感觉特征、概念与经历的情境。海马位于这层表面的深处。</span></p>
-    <p class="parallel-text" data-brain-explanation="location"><span data-lang="en"><strong>Gold marks the hippocampi on both sides.</strong> The left hemisphere’s surface is hidden, leaving its outline so the hippocampi can be seen in the medial temporal lobes. The structures remain in their anatomical positions.</span><span data-lang="zh"><strong>金色部分是两侧的海马。</strong>隐去左半球表面、保留外形轮廓，就能看清它们位于内侧颞叶深部。各结构保留原来的相对位置。</span></p>
-    <p class="parallel-text" data-brain-explanation="hippocampus" hidden><span data-lang="en"><strong>Each hemisphere has a hippocampus.</strong> Here the surrounding surface is hidden and the camera moves closer. These curved structures participate in binding an event's details; they are not containers holding an entire memory.</span><span data-lang="zh"><strong>左右半球各有一个海马。</strong>这里隐去周围表面、拉近视角，便于观察它们弯曲的形态。海马参与关联一次经历的细节，并非装着完整记忆的容器。</span></p>
+    <p class="parallel-text" data-brain-explanation="surface" hidden><span data-lang="en" lang="en">Only the folded cortex is visible here. Switch to <strong>Inside</strong> and watch the same folds. Both views start from the same angle.</span><span data-lang="zh" lang="zh-CN">这里看得见的是皮层的沟回。切到<strong>内部</strong>，留意同一处沟回。初始视角相同，多出来的红色结构藏在皮层深处。</span></p>
+    <p class="parallel-text" data-brain-explanation="location"><span data-lang="en" lang="en"><strong>The red curves are the hippocampi.</strong> Each lies deep in a medial temporal lobe. Fade the cortex and rotate the model. The left and right hippocampi stay in place even when their outlines overlap in projection.</span><span data-lang="zh" lang="zh-CN"><strong>两道红色的弯曲结构就是海马。</strong>左右各一个，位于内侧颞叶深部。淡化皮层，再转动模型。某些角度下，两侧海马的投影会重叠，但它们在脑中的相对位置始终没变。</span></p>
+    <p class="parallel-text" data-brain-explanation="hippocampus" hidden><span data-lang="en" lang="en">The cortex is hidden. Compare the scale bar with the one in <strong>Inside</strong>. The view magnifies both hippocampi by the same factor, preserving their spacing relative to their size.</span><span data-lang="zh" lang="zh-CN">隐去皮层，再对照<strong>内部</strong>视图的比例尺。两侧海马一起放大，间距和各自大小的比例保持不变。</span></p>
   </div>
-  <figcaption class="brain-caption"><p class="parallel-text"><span data-lang="en">FreeSurfer fsaverage reference surfaces and hippocampal segmentation share one coordinate frame. Colour distinguishes structures; the cerebellum, brainstem and other deep structures are omitted. This is reference anatomy, not a map of memory activity.</span><span data-lang="zh">基于 FreeSurfer fsaverage 参考脑表面与同坐标海马分割。配色用于区分结构，省略小脑、脑干及其他深部结构；这是参考解剖，不表示记忆活动或某个人的精确形态。</span></p><div><a href="https://surfer.nmr.mgh.harvard.edu/fswiki/FsAverage">FreeSurfer fsaverage</a> · <a href="/assets/content/memory/BRAIN-LICENSE.txt"><span data-lang="en">Data license</span><span data-lang="zh">数据许可</span></a> · <a href="/assets/content/memory/README.md"><span data-lang="en">Sources and adaptation</span><span data-lang="zh">来源与转换</span></a></div></figcaption>
+  <figcaption class="brain-caption"><p class="parallel-text"><span data-lang="en" lang="en">The surfaces share one coordinate system in the FreeSurfer fsaverage template. L and R refer to anatomical sides. The overlay shows position only. The cerebellum, brainstem and other deep structures are omitted.</span><span data-lang="zh" lang="zh-CN">皮层与海马来自 FreeSurfer fsaverage 参考脑，共用同一套坐标。L、R 分别指脑的左侧和右侧。叠加的颜色只标位置。图中省略了小脑、脑干及其他深部结构。</span></p><div><a href="https://surfer.nmr.mgh.harvard.edu/fswiki/FsAverage">FreeSurfer fsaverage</a> · <a href="/assets/content/memory/BRAIN-LICENSE.txt"><span data-lang="en">Data license</span><span data-lang="zh">数据许可</span></a> · <a href="/assets/content/memory/README.md"><span data-lang="en">Sources and adaptation</span><span data-lang="zh">来源与转换</span></a></div></figcaption>
   <span id="brain-keyboard" class="sr-only"><span data-lang="en">Arrow keys rotate. Plus and minus zoom. Home restores the initial view.</span><span data-lang="zh">方向键旋转，加减键缩放，Home 键恢复初始视角。</span></span>
 </figure>
+<p class="parallel-text"><span data-lang="en" lang="en">An anatomical view answers <em>where</em>. It cannot tell us which voice went with which name. To ask that question, draw the details as separate nodes and follow their links. What could hearing the voice alone bring back?</span><span data-lang="zh" lang="zh-CN">解剖图能回答海马在哪儿。至于哪个声音配哪个名字，看遍沟回也找不到答案。把这次见面的细节各画成一个点，再顺着它们之间的连线看。只听到声音，可能想起什么？</span></p>
 <figure class="mem-plate" id="mem-event-binding" aria-labelledby="mem-binding-title">
   <div class="mem-figure-heading"><span class="mem-figure-number" aria-hidden="true">01</span><div class="parallel-text" id="mem-binding-title"><span lang="en" data-lang="en">An event is a relation among its parts</span><span lang="zh-CN" data-lang="zh">一次经历，联系着许多种信息</span></div></div>
   <div class="mem-figure-columns">
@@ -185,7 +201,7 @@
       <g fill="#2b7064"><circle cx="48" cy="112" r="3"/><circle cx="53" cy="133" r="2"/><circle cx="291" cy="172" r="3"/><circle cx="285" cy="192" r="2"/><circle cx="155" cy="37" r="2"/><circle cx="183" cy="274" r="3"/></g>
     </svg>
     <ul class="mem-figure-key">
-      <li><b>1</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Face</strong> · visual features and identity.</span><span lang="zh-CN" data-lang="zh"><strong>面孔</strong> · 视觉特征与身份。</span></div></li>
+      <li><b>1</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Voice</strong> · the sound of the speaker.</span><span lang="zh-CN" data-lang="zh"><strong>声音</strong> · 说话人的音色。</span></div></li>
       <li data-trace="name"><b>2</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Name</strong> · sounds and learned meaning.</span><span lang="zh-CN" data-lang="zh"><strong>名字</strong> · 语音与已知含义。</span></div></li>
       <li><b>3</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Place</strong> · the café and its spatial context.</span><span lang="zh-CN" data-lang="zh"><strong>地点</strong> · 咖啡馆及其空间背景。</span></div></li>
       <li><b>4</b><div class="parallel-text"><span lang="en" data-lang="en"><strong>Time</strong> · the event's temporal context.</span><span lang="zh-CN" data-lang="zh"><strong>时间</strong> · 事情发生的时间背景。</span></div></li>
@@ -323,7 +339,7 @@
 <li class="parallel-text"><span data-lang="en">Sketch how a cue can reactivate related information. Mark what the hippocampus contributes, and why the cortex is already involved at encoding.</span><span data-lang="zh">画出一个线索怎样唤起关联内容，标明海马参与什么，以及为什么编码时皮层就已经在场。</span></li>
 <li class="parallel-text"><span data-lang="en">Check the explanation, correct it, and try again after a delay—for example the next day, then several days later. Adjust the interval to the difficulty; those dates are a starting example, not a biological law.</span><span data-lang="zh">对照原文纠正，再隔一段时间尝试，例如第二天、几天后各做一次。根据难度调整间隔；这只是起步示例，不是生物学定律。</span></li>
 </ol></aside>
-<div class="mem-recap"><p class="parallel-text"><span data-lang="en">The café encounter is remembered because experience changes a distributed system, and later conditions allow some of that information to influence present activity again. Working memory makes information usable now; hippocampal interactions help relate details of new episodes; plasticity and consolidation change their longer-term support. Retrieval draws on those changes while remaining selective and reconstructive. That explains both the reach of memory and why remembering is never a guarantee of exact reproduction.</span><span data-lang="zh">那次咖啡馆见面能够被记住，是因为经历改变了一个分布式系统，后来的条件又使其中一部分信息能够重新影响当前活动。工作记忆让信息在眼前可用，海马与相关区域的协作帮助关联新经历的细节，可塑性与巩固改变它们长期维持的条件。提取借助这些变化，同时仍有选择和重建。因此，记忆能够让过去影响现在，却不保证把过去原样重现。</span></p></div>
+<div class="mem-recap"><p class="parallel-text"><span data-lang="en" lang="en">Go back to the two attempts to remember the name. The first tells us what you could retrieve on your own. The second tells us what you could retrieve with the voice as a cue. If you want to know what you learned today, leave room in your notes for both answers.</span><span data-lang="zh" lang="zh-CN">再看那两次回答。第一次记录的是自己能想起什么，第二次记录的是听到声音后又想起什么。下次检验自己学会了多少，笔记里不妨给这两个答案各留一行。</span></p></div>
 </article>
 <script type="module" src="/assets/content/memory/brain-viewer.js"></script>
 </body>

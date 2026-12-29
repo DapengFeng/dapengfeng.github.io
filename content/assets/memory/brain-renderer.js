@@ -39,7 +39,7 @@ async function loadAnatomy() {
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
     const hip = part.id.includes('hippocampus');
-    const material = new T.MeshStandardMaterial({color: hip ? '#bc803c' : '#c6b3a2', roughness: hip ? .5 : .61, metalness: 0});
+    const material = new T.MeshStandardMaterial({color: hip ? '#cd4e30' : '#96abb7', roughness: hip ? .5 : .61, metalness: 0});
     if (occlusion) {
       geometry.setAttribute('brainVisibility', new T.Uint8BufferAttribute(occlusion.subarray(vertexOffset, vertexOffset + part.vertexCount), 1, true));
       material.onBeforeCompile = shader => {
@@ -62,7 +62,9 @@ async function loadAnatomy() {
 
 export async function mountBrain(root) {
   const stage = root.querySelector('.brain-stage'), canvas = stage.querySelector('canvas'), poster = root.querySelector('.brain-poster');
-  const controls = [...root.querySelectorAll('button')];
+  const controls = [...root.querySelectorAll('button,input')];
+  const opacity = root.querySelector('[data-brain-opacity]');
+  const ruler = stage.querySelector('.brain-ruler');
   const setEnabled = enabled => controls.forEach(button => { button.disabled = !enabled; });
   const fallback = () => {
     root.dataset.brainState = 'fallback';
@@ -86,11 +88,11 @@ export async function mountBrain(root) {
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .96;
-  renderer.setClearColor('#eeeade', 0);
+  renderer.setClearColor('#f7f8f5', 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
-  const scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, .01, 40);
+  const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, .01, 40);
   scene.add(anatomy.group);
   scene.add(new T.HemisphereLight('#fff8ec', '#69746d', .85));
   const key = new T.DirectionalLight('#fff3e0', 3);
@@ -108,58 +110,77 @@ export async function mountBrain(root) {
   rim.position.set(1, 3, -4);
   scene.add(rim);
 
-  // Draw just the projected silhouette of the hidden hemisphere. A separate
-  // opaque mask avoids the accumulation of dozens of translucent cortical pieces.
-  const maskScene = new T.Scene(), maskMaterial = new T.MeshBasicMaterial({color: 0xffffff});
-  const leftCortex = anatomy.meshes.find(mesh => mesh.name === 'left-cortex');
-  maskScene.add(new T.Mesh(leftCortex.geometry, maskMaterial));
-  const maskTarget = new T.WebGLRenderTarget(1, 1, {minFilter: T.LinearFilter, magFilter: T.LinearFilter});
-  const contourMaterial = new T.ShaderMaterial({
-    uniforms: {mask: {value: maskTarget.texture}, texel: {value: new T.Vector2(1, 1)}, tint: {value: new T.Color('#7c8b7b')}},
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform sampler2D mask; uniform vec2 texel; uniform vec3 tint; varying vec2 vUv;
-      void main(){
-        float a = texture2D(mask, vUv).a;
-        float nearby = (texture2D(mask, vUv + vec2(texel.x, 0.0)).a + texture2D(mask, vUv - vec2(texel.x, 0.0)).a + texture2D(mask, vUv + vec2(0.0, texel.y)).a + texture2D(mask, vUv - vec2(0.0, texel.y)).a) * 0.25;
-        gl_FragColor = vec4(tint, abs(a - nearby) * 0.5 + a * 0.012);
-        #include <colorspace_fragment>
-      }`,
-    transparent: true, depthWrite: false, depthTest: false, toneMapped: false
-  });
-  const overlay = new T.Scene(), overlayGeometry = new T.PlaneGeometry(2, 2);
-  overlay.add(new T.Mesh(overlayGeometry, contourMaterial));
-  const overlayCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const clearColor = new T.Color(), bufferSize = new T.Vector2();
-
+  // A single fade over the opaque cortex preserves the depth of the folds.
+  // Drawing translucent triangles individually would darken overlapping sulci.
+  const veil = new T.Scene(), veilCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const paper = new T.MeshBasicMaterial({color: '#f7f8f5', transparent: true, toneMapped: false, depthWrite: false, depthTest: false});
+  const sheet = new T.Mesh(new T.PlaneGeometry(2, 2), paper);
+  veil.add(sheet);
+  const detail = new T.Scene();
+  detail.add(new T.HemisphereLight('#fff8ea', '#aad1e7', 1.35));
+  const detailLight = new T.DirectionalLight('#fff3eb', 2.9);
+  detailLight.position.set(-2, 4, 3);
+  detail.add(detailLight);
   const hipMeshes = anatomy.meshes.filter(mesh => mesh.userData.hippocampus);
+  detail.add(...hipMeshes);
   const hipBox = new T.Box3();
-  hipMeshes.forEach(mesh => hipBox.union(mesh.geometry.boundingBox));
+  const labels = hipMeshes.map(mesh => {
+    const {boundingBox, attributes: {position}} = mesh.geometry;
+    hipBox.union(boundingBox);
+    // Use the centroid of actual mesh vertices, in the common atlas coordinates.
+    const center = new T.Vector3(), vertex = new T.Vector3();
+    for (let i = 0; i < position.count; i++) center.add(vertex.fromBufferAttribute(position, i));
+    center.divideScalar(position.count);
+    return {center, node: stage.querySelector(`[data-brain-side="${mesh.name}"]`)};
+  });
   const hipCenter = hipBox.getCenter(new T.Vector3());
-  const hipSize = hipBox.getSize(new T.Vector3()).length();
   const target = new T.Vector3();
-  let view = 'location', yaw = -.88, pitch = .28, distance = 4, baseDistance = 4;
+  let view, yaw, pitch, distance, baseDistance;
   let raf = 0, visible = true, lost = false, disposed = false, initializing = true, width = 0, height = 0;
   const clamp = T.MathUtils.clamp;
   const listeners = new AbortController();
   const listen = (node, type, callback, options = {}) => node.addEventListener(type, callback, {...options, signal: listeners.signal});
 
   function renderFrame() {
+    if (view === 'hippocampus') return renderer.render(detail, camera);
+    renderer.render(scene, camera);
     if (view === 'location') {
-      renderer.getDrawingBufferSize(bufferSize);
-      if (maskTarget.width !== bufferSize.x || maskTarget.height !== bufferSize.y) maskTarget.setSize(bufferSize.x, bufferSize.y);
-      contourMaterial.uniforms.texel.value.set(1.4 / bufferSize.x, 1.4 / bufferSize.y);
-      renderer.getClearColor(clearColor);
-      const clearAlpha = renderer.getClearAlpha();
-      renderer.setRenderTarget(maskTarget);
-      renderer.setClearColor(0x000000, 0);
-      renderer.render(maskScene, camera);
-      renderer.setRenderTarget(null);
-      renderer.setClearColor(clearColor, clearAlpha);
-      renderer.render(scene, camera);
       renderer.autoClear = false;
-      renderer.render(overlay, overlayCamera);
+      renderer.render(veil, veilCamera);
+      renderer.clearDepth();
+      renderer.render(detail, camera);
       renderer.autoClear = true;
-    } else renderer.render(scene, camera);
+    }
+  }
+
+  function frame(aspect) {
+    // The orthographic scale applies at every depth, even when orbiting.
+    const span = distance * Math.max(1, 1.16 / aspect);
+    camera.aspect = aspect;
+    camera.top = span / 2;
+    camera.bottom = -camera.top;
+    camera.right = aspect * camera.top;
+    camera.left = -camera.right;
+    camera.updateProjectionMatrix();
+    camera.position.setFromSphericalCoords(4, Math.PI / 2 - pitch, yaw).add(target);
+    camera.lookAt(target);
+    camera.updateMatrixWorld();
+    return span;
+  }
+
+  function annotate(span) {
+    const pixelsPerMm = height * anatomy.manifest.transform.scale / span;
+    const mm = pixelsPerMm * 20 > width * .25 ? 10 : 20;
+    ruler.style.width = mm * pixelsPerMm + 'px';
+    ruler.textContent = mm + ' mm';
+    const points = labels.map(({center}) => center.clone().project(camera));
+    const overlap = Math.abs(points[0].x - points[1].x) * width / 2 < 36;
+    labels.forEach(({node}, i) => {
+      const x = (1 + points[i].x) * width / 2, y = (1 - points[i].y) * height / 2;
+      node.hidden = view === 'surface' || overlap || x < 16 || x > width - 16 || y < (view === 'hippocampus' ? 87 : 58) || y > height - 12;
+      node.style.left = x + 'px';
+      node.style.top = y + 'px';
+    });
   }
 
   function draw() {
@@ -171,13 +192,8 @@ export async function mountBrain(root) {
       width = rect.width;
       height = rect.height;
       renderer.setSize(width, height, false);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
     }
-    const framing = camera.aspect < 1.15 ? 1.15 / camera.aspect : 1;
-    camera.position.set(target.x + distance * framing * Math.sin(yaw) * Math.cos(pitch), target.y + distance * framing * Math.sin(pitch), target.z + distance * framing * Math.cos(yaw) * Math.cos(pitch));
-    camera.lookAt(target);
-    camera.updateMatrixWorld();
+    annotate(frame(width / height));
     renderFrame();
     root.dataset.frames = String(Number(root.dataset.frames || 0) + 1);
     root.dataset.yaw = yaw.toFixed(4);
@@ -190,22 +206,24 @@ export async function mountBrain(root) {
     if (!['surface', 'location', 'hippocampus'].includes(next)) return;
     view = next;
     root.dataset.view = view;
-    for (const mesh of anatomy.meshes) {
-      const hip = mesh.userData.hippocampus;
-      // Hide the near hemisphere's surface; the silhouette pass preserves its
-      // outline in the correct position while keeping the hippocampi unobscured.
-      mesh.visible = (view !== 'hippocampus' || hip) && !(view === 'location' && mesh.name === 'left-cortex');
-    }
     target.copy(view === 'hippocampus' ? hipCenter : new T.Vector3());
-    baseDistance = view === 'hippocampus' ? Math.max(1.7, hipSize * 1.8) : 4;
+    baseDistance = view === 'hippocampus' ? 1.03 : 2.22;
     distance = baseDistance;
-    yaw = view === 'surface' ? -.94 : view === 'location' ? -1.16 : -.04;
-    pitch = view === 'hippocampus' ? 1.05 : .25;
+    yaw = view === 'hippocampus' ? 0 : -.48;
+    pitch = view === 'hippocampus' ? 1.02 : .68;
+    opacity.value = '32';
+    updateOpacity();
     root.querySelectorAll('[data-brain-view]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.brainView === view)));
     root.querySelectorAll('[data-brain-explanation]').forEach(node => { node.hidden = node.dataset.brainExplanation !== view; });
     renderer.shadowMap.needsUpdate = true;
     request();
   }
+  function updateOpacity() {
+    paper.opacity = 1 - opacity.valueAsNumber / 100;
+    root.querySelector('[data-brain-percent]').textContent = opacity.value + '%';
+    request();
+  }
+  listen(opacity, 'input', updateOpacity);
   function zoom(factor) { distance = clamp(distance * factor, baseDistance * .45, baseDistance * 1.9); request(); }
   const reset = () => setView('location');
   root.querySelectorAll('[data-brain-view]').forEach(button => listen(button, 'click', () => setView(button.dataset.brainView)));
@@ -280,12 +298,12 @@ export async function mountBrain(root) {
   poster.hidden = true;
   root.dataset.brainState = 'ready';
   setEnabled(true);
-  return {renderer, camera, scene, setView, renderFrame, draw: () => { visible = true; draw(); }, dispose() {
+  return {renderer, camera, scene, setView, renderFrame, frame, draw: () => { visible = true; draw(); }, dispose() {
     disposed = true;
     cancelAnimationFrame(raf);
     listeners.abort(); resize.disconnect(); observer.disconnect();
     for (const mesh of anatomy.meshes) { mesh.geometry.dispose(); mesh.material.dispose(); }
-    maskTarget.dispose(); maskMaterial.dispose(); contourMaterial.dispose(); overlayGeometry.dispose();
+    paper.dispose(); sheet.geometry.dispose();
     key.shadow.map?.dispose(); renderer.dispose(); fallback();
   }};
 }

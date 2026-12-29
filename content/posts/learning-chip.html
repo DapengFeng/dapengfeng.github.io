@@ -228,6 +228,28 @@
 <div class="lesson nc-article">
 <section>
 <h2 id="workflow" class="parallel-text"><span lang="en" data-lang="en">Did the circuit write 127 twice?</span><span lang="zh-CN" data-lang="zh">电路真的写了两次 127 吗？</span></h2>
+<p class="parallel-text"><span lang="en" data-lang="en">Before I signed off on a chip that updates its own weights, I’d give it a little arithmetic. Start a signed eight-bit weight at 126 and issue two increments. Clamp the value at 127 and require one write per instruction. The reference returns 127. So does the chip. Would you pass the test?</span><span lang="zh-CN" data-lang="zh">假如要验收一颗能自己更新权重的芯片，我会先给它一道加法题。取一个 8 位有符号整数，初值 126，连续发出两次加一的指令。约定超过 127 就停在 127，每条指令都得写回一次。参考程序算出 127，芯片也读回 127。能在测试报告里打勾了吗？</span></p>
+<figure class="write-pair" id="write-pair">
+  <svg viewBox="0 0 360 133" aria-hidden="true">
+    <g stroke="currentColor" opacity=".24" stroke-dasharray="3 4"><path d="M155 6v119M265 6v119"/></g>
+    <g fill="currentColor" text-anchor="middle">
+      <text x="100" y="19" data-weight="initial">126</text><text x="210" y="19">+1</text><text x="320" y="19">+1</text>
+      <text x="28" y="60">A</text><text x="28" y="113">B</text>
+    </g>
+    <g fill="none" stroke-width="2.4" stroke-linejoin="round">
+      <path stroke="#84d8c3" d="M56 64H136V41H174V64H246V41H284V64H301"/>
+      <path stroke="#efb66c" d="M56 117H136V94H174V117H301"/>
+      <path stroke="currentColor" stroke-dasharray="2 4" opacity=".6" d="M246 117V94H284V117"/>
+    </g>
+    <g text-anchor="middle"><text x="326" y="59" fill="#84d8c3" data-weight="a">127</text><text x="326" y="112" fill="#efb66c" data-weight="b">127</text></g>
+  </svg>
+  <label hidden><input type="checkbox"> <span lang="en" data-lang="en">Start at 125 instead</span><span lang="zh-CN" data-lang="zh">把初值改成 125</span></label>
+  <output aria-live="polite">A = 127 · B = 127</output>
+  <figcaption class="parallel-text"><span lang="en" data-lang="en">Write enable at two clock edges. A writes twice. B misses the second write. The dashed outline marks the missing pulse.</span><span lang="zh-CN" data-lang="zh">两次更新时的写使能。A 写了两次，B 只写一次。虚线框标出缺失的脉冲。</span></figcaption>
+</figure>
+<script type="module" src="/assets/content/learning-chip/writeback.js"></script>
+<p class="parallel-text"><span lang="en" data-lang="en">I’d lower the initial value by one and replay the same instructions. A now writes 126 and 127. B stops at 126. Saturation hid the fault on the first run. There’s a catch. If the interface permits skipping unchanged writes, a missing pulse alone proves nothing. <strong>Value and write protocol need separate tests.</strong></span><span lang="zh-CN" data-lang="zh">我会把初值减一，原样再跑一遍。这次 A 写入 126、127，B 停在 126。上一次恰好撞到了饱和上限，替 B 遮住了错误。再想一步，如果设计允许省掉数值不变的写入，那根少掉的脉冲本身就不能定罪了。<strong>先把“算对”和“按约定写回”分开，才知道测什么。</strong></span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">That distinction sets the tool budget. Comparing Python’s answer with a final board read would let B through. I want a simulator to run the register-transfer level design (RTL) and a testbench to check the time and data of each write. After that, the paths split. Connect a camera to an FPGA prototype for live throughput. Map the same design to the target process and lay out an ASIC for silicon area.</span><span lang="zh-CN" data-lang="zh">这也决定了我怎么选工具。只拿 Python 的答案和板上最后一个数比，第一轮肯定放过 B。我要先让仿真器跑寄存器传输级设计（RTL），把每次写入的时刻和数据交给测试程序核对。等这件事做对了，再分两路走。接相机测实时吞吐量，用 FPGA 原型。估算硅片面积，用目标工艺的标准单元做 ASIC 布局。</span></p>
 <div class="nc-atlas">
   <div class="nc-bar">
     <b id="nc-stack-label"><span lang="en" data-lang="en">Simulation and ASIC tools</span><span lang="zh-CN" data-lang="zh">仿真与 ASIC 工具组合</span></b>
@@ -290,8 +312,6 @@
   </div>
   <div class="nc-related"><span lang="en" data-lang="en">Across stages</span><span lang="zh-CN" data-lang="zh">贯穿各阶段</span><a href="#environment"><span lang="en" data-lang="en">Environment</span><span lang="zh-CN" data-lang="zh">运行环境</span></a><a href="#computers"><span lang="en" data-lang="en">Workstation</span><span lang="zh-CN" data-lang="zh">开发主机</span></a><a href="#tracking"><span lang="en" data-lang="en">Experiments</span><span lang="zh-CN" data-lang="zh">实验记录</span></a><a class="nc-other" href="#analog"><span lang="en" data-lang="en">Analog design</span><span lang="zh-CN" data-lang="zh">模拟电路分支</span></a></div>
 </div>
-<p class="parallel-text"><span lang="en" data-lang="en">Start an eight-bit signed weight at 126. Add one twice. The saturation rule gives <strong>126 → 127 → 127</strong>. A final −128 signals overflow. A final 127 is ambiguous. The circuit could have skipped the second write. Check the write enable on that clock edge.</span><span lang="zh-CN" data-lang="zh">8 位有符号权重从 126 开始，连加两次 1。按饱和规则，应该看到 <strong>126 → 127 → 127</strong>。末尾出现 −128，说明溢出了。停在 127 呢？电路也可能漏掉了第二次写入。得看那一拍的写使能。</span></p>
-<p class="parallel-text"><span lang="en" data-lang="en">Carry that test through both implementations of the same register-transfer level (RTL) design. Connect a camera to an FPGA prototype to check live throughput. Map the RTL to a process’s cells and inspect the ASIC layout to estimate silicon area. Each path needs its own memories, interfaces and clocks.</span><span lang="zh-CN" data-lang="zh">同一份寄存器传输级（RTL）设计走两条实现路线，都带上这组测试。想验证实时吞吐量，给 FPGA 原型接上相机。想估算芯片面积，把 RTL 映射到指定工艺的标准单元，再看 ASIC 版图。两条路线各自配置存储器、接口和时钟。</span></p>
 <p class="parallel-text"><span lang="en" data-lang="en">The three tool combinations are examples. Keep the reference vectors, the interface contract and the portable RTL. Recheck simulation scripts, libraries and process support when switching tools. On this board the FPGA step still uses Vivado.</span><span lang="zh-CN" data-lang="zh">图中的三套组合是选型示例。更换工具时，可以保留参考数据、接口约定和可移植的 RTL。仿真脚本、器件库和工艺支持要重新核对。只要目标板还是 PYNQ-Z2，图中的 FPGA 实现就仍用 Vivado。</span></p>
 </section>
 <section>
@@ -476,7 +496,7 @@
 </section>
 <section>
 <h2 id="verification" class="parallel-text"><span lang="en" data-lang="en">Simulation, tests and debugging</span><span lang="zh-CN" data-lang="zh">仿真、验证与调试</span></h2>
-<p class="parallel-text"><span lang="en" data-lang="en">Run the RTL in a simulator. Have the testbench drive two updates and check both writes against the reference. Open the waveform at the first mismatch.</span><span lang="zh-CN" data-lang="zh">让仿真器运行 RTL，测试平台送入两次更新，逐次对照参考结果。打开波形，定位第一处不一致。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Back to the two increments. Circuit B escaped detection when we started at 126. Consider a circuit with the opposite symptom. It passes every check starting at 125, but starting at 126 it writes −128 on the second edge. Why do two inputs just one apart catch different faults?</span><span lang="zh-CN" data-lang="zh">回到那道加法题。漏写的电路 B 在初值 126 时蒙混过关，还有一种电路恰好相反。初值 125 时它次次都对，换成 126，第二拍却写出了 −128。两组测试只差一个数，为什么能抓到不同的错误？</span></p>
 <div class="nc-detail" id="trace">
 <div class="nc-bar"><b><span lang="en" data-lang="en">The first wrong write</span><span lang="zh-CN" data-lang="zh">第一次写错发生在哪一拍？</span></b><span><span lang="en" data-lang="en">Worked example · signed 8-bit register</span><span lang="zh-CN" data-lang="zh">推演示例 · 8 位有符号寄存器</span></span></div>
 <div class="nc-scope" role="table" aria-labelledby="trace-label">

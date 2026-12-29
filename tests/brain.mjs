@@ -58,6 +58,15 @@ try{
  assert.ok((await sharp(location).stats()).channels.some(channel=>channel.stdev>10),'WebGL must draw visible geometry, not a blank canvas');
  await root.screenshot({path:'test-results/brain/location-desktop.png',style:screenshotStyle});
 
+ const opacity=root.locator('[data-brain-opacity]');
+ assert.equal(await root.locator('[data-brain-side]:visible').count(),2);
+ const initialScale=await root.locator('.brain-ruler').evaluate(e=>e.getBoundingClientRect().width);
+ await opacity.press('Home');await settled(page);
+ assert.equal(await root.locator('[data-brain-percent]').textContent(),'0%');
+ assert.notDeepEqual(await canvas.screenshot(),location,'fading the cortex should reveal isolated hippocampi');
+ await opacity.press('End');await settled(page);
+ assert.equal(await root.locator('[data-brain-percent]').textContent(),'100%');
+ assert.equal(await root.locator('.brain-ruler').evaluate(e=>e.getBoundingClientRect().width),initialScale);
  for(const view of ['surface','hippocampus']){
   await root.locator(`[data-brain-view=${view}]`).click();
   await page.waitForFunction(view=>document.querySelector('[data-brain-viewer]').dataset.view===view,view);
@@ -69,11 +78,15 @@ try{
 
  await canvas.focus();await canvas.press('Home');await settled(page);
  assert.equal(await root.getAttribute('data-view'),'location');
+ assert.equal(await opacity.inputValue(),'32');
  const initialYaw=Number(await root.getAttribute('data-yaw'));
  await canvas.press('ArrowRight');
  await page.waitForFunction(yaw=>Number(document.querySelector('[data-brain-viewer]').dataset.yaw)!==yaw,initialYaw);
  await canvas.press('+');
  await page.waitForFunction(()=>Number(document.querySelector('[data-brain-viewer]').dataset.zoom)>1);
+ await settled(page);
+ const zoomedScale=await root.locator('.brain-ruler').evaluate(e=>e.getBoundingClientRect().width);
+ assert.ok(Math.abs(zoomedScale/initialScale-1.18)<.01,'the ruler must track magnification');
  await root.locator('[data-brain-out]').click();await settled(page);
  assert.ok(Math.abs(Number(await root.getAttribute('data-zoom'))-1)<.02,'zoom-out reverses one zoom-in step');
  await root.locator('[data-brain-in]').click();await settled(page);

@@ -27,6 +27,10 @@ Catalog checks derive category membership from the published search index and co
 
 文章清单检查从已构建的搜索索引获取分类成员，并核对文章链接，新增文章无需修改写死的总数。搜索检查针对已知相关与无关文章，不假定结果恰好只有一条。异步搜索应等待当前关键词对应的预期状态，上一轮仍显示的结果不能证明更新已完成。仅对明确的界面数量限制或特定文章的固定结构保留数量断言。
 
+Run `npm run test:reading` for the two write traces, the gradient spike and the price chart. The tests compare the optimizer curves with a direct replay of both histories. Use `npm run test:vision` for the eye cutaway. After building, `node scripts/render-eye-poster.mjs` renders its fallback image from the viewer. Rebuild to preview the new poster.
+
+运行 `npm run test:reading` 检查两条写入波形、梯度突增和价格图。测试会独立重放两组梯度，核对曲线读数。眼球剖面用 `npm run test:vision` 验证。构建后运行 `node scripts/render-eye-poster.mjs` 从模型渲染回退图，再构建一次预览新图。
+
 ## Brain anatomy viewer / 大脑解剖模型
 
 After building, run `npm run test:brain` for the memory article's lazy-loaded 3D model. The Chromium suite checks real WebGL rendering, surface/location/hippocampus views, keyboard and zoom controls, horizontal touch rotation with native vertical scrolling, four widths from 320px to desktop, and all three language modes. It also checks gzip delivery with a raw-mesh fallback, optional shading-data failure, no-JavaScript reading, unavailable WebGL, missing mesh assets, context loss/restoration, offscreen rendering and a single batch of viewport exit and re-entry notifications. Inspect the screenshots under `test-results/brain/`; automated checks do not establish anatomical accuracy. Check mesh provenance, coordinates and scientific labels separately against the source data.
@@ -135,9 +139,9 @@ Look for orphaned title characters, long English strings, oversized decorative m
 
 注意标题孤字、英文长词撑宽、过大的装饰图形、图片变形或裁掉主体、图注与图片脱节、公式裁切、浮动控件遮挡。原因可能来自 CSS 继承：例如游记目录改成横向布局时，要明确重置共用的多栏规则。不使用无作用域的选择器或破坏其他语言的硬换行，只修好一个尺寸。
 
-The cross-browser suite freezes a known published date and advances a controlled clock for stable screenshots. Motion behavior is tested separately by `npm run test:daily-math`, including visible progression, the 30 fps limit, ignored legacy static settings, offscreen/hidden-tab pause and resume, midnight changes and fixed dated entries. Stabilize tests with test tools; never reintroduce a production display setting for screenshots.
+The cross-browser suite fixes the publication date. Run `npm run test:daily-math` to check the animated homepage background, equation, reading hint, rollover and links, then the dated entry’s initial frame, scrubbing, playback, visibility changes and script-free fallback. See [Daily mathematics](../authoring/daily-mathematics.md).
 
-跨浏览器套件固定一个已发布日期，以受控时钟推进画面，保证截图稳定。播放行为单独由 `npm run test:daily-math` 验证，包括可见时变化、30 fps 上限、忽略旧静态设置、离屏与隐藏标签页的暂停恢复、跨日切换及固定日期条目。用测试工具稳定画面，不为截图重新引入线上显示设置。
+跨浏览器套件固定发布日期。`npm run test:daily-math` 检查首页动画背景、公式、读图提示、跨日切换、链接，以及日期页的初始画面、拖动、播放、可见性变化和关闭脚本时的回退。详见[每日数学](../authoring/daily-mathematics.md)。
 
 The recent mathematics archive includes only the build's latest 30 published entries and a prepared queue. Moving the browser clock backwards cannot restore entries omitted by that build. Archive date tests use a fixed cross-year catalogue through the real renderer and browser module to check future-date hiding, midnight updates, the 30-entry limit and complete year archives. The actual built recent page is also checked against its available dates. The daily mathematics model tests check geometric identities, calculus and numerical errors, and probability relationships independently of rendered screenshots; review every new drawing and both formula layouts before scheduling it.
 

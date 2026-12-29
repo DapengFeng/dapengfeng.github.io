@@ -47,7 +47,7 @@ See [testing and validation](testing.md) for browser installation, test coverage
   作者介绍、首页快捷链接与公开主页入口。取文规则见[发布指南](../authoring/publishing.md)。
 
   <details>
-  <summary>Selected work illustration / 代表作插图</summary>
+  <summary>Archived triptych, superseded by the generated covers / 旧版三联画，现已改用程序绘制的题图</summary>
 
   [works.webp](../../content/assets/profile/works.webp) · Built-in imagegen / 内置 imagegen
 
@@ -103,9 +103,9 @@ See [testing and validation](testing.md) for browser installation, test coverage
 
 - `src/scripts/surface.js`, `src/scripts/daily-math*.js`, `src/styles/daily-math.css`
 
-  Mathematical backgrounds and responsive annotations. Date selection, playback, caching and archive behavior are maintained in [Daily mathematics](../authoring/daily-mathematics.md).
+  Animated homepage background and interactive dated entries. Date selection, playback, caching and archive behavior are maintained in [Daily mathematics](../authoring/daily-mathematics.md).
 
-  数学背景与响应式原理注释。日期选择、播放、缓存与归档行为统一在[每日数学](../authoring/daily-mathematics.md)维护。
+  首页动画背景与日期页交互。日期选择、播放、缓存与归档行为统一在[每日数学](../authoring/daily-mathematics.md)维护。
 
 - `src/scripts/site.js`, `src/styles/site.css`
 

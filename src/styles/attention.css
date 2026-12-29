@@ -105,3 +105,62 @@
     .article-action-dock:focus-within { transition: none; }
   }
 }
+
+/* A pulse pair and a step response. Keep the values readable without hovering. */
+#article-content .lesson :is(.write-pair, .spike-history) {
+  margin: 1.6em auto 2em;
+  max-width: 36rem;
+  font-variant-numeric: tabular-nums;
+}
+#article-content :is(.write-pair, .spike-history) svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: .6rem;
+  font: 12px ui-monospace, monospace;
+}
+#article-content .write-pair svg { font-size: 15px; }
+#article-content :is(.write-pair, .spike-history) label:not([hidden]),
+#article-content :is(.write-pair, .spike-history) output {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+#article-content :is(.write-pair, .spike-history) input {
+  cursor: pointer;
+  accent-color: #84d8c3;
+  min-height: 36px;
+  margin: 0;
+}
+#article-content .write-pair input { width: 1.1rem; }
+#article-content .write-pair label { cursor: pointer; }
+#article-content .spike-history input { width: 100%; display: block; }
+#article-content .spike-history output { justify-content: space-between; }
+@media screen {
+  #article-content .spike-history output span:first-child { color: #efb66c; }
+  #article-content .spike-history output span:last-child { color: #84d8c3; }
+}
+@media print {
+  #article-content :is(.write-pair, .spike-history) :is(label,input) { display: none; }
+}
+
+#article-content .smc-cut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  cursor: pointer;
+  min-height: 44px;
+  margin: .5rem auto;
+}
+#article-content .smc-cut input { accent-color: #84d8c3; width: 1.1rem; height: 1.1rem; }
+@media screen {
+  #smc-impact:has(.smc-cut input:checked) .smc-endings { visibility: hidden; }
+}
+@media print {
+  #article-content .smc-cut { display:none; }
+}

@@ -29,9 +29,27 @@ export async function mountEye(root){
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;
  const ctx=shadowCanvas.getContext('2d'),grad=ctx.createRadialGradient(64,64,5,64,64,64);grad.addColorStop(0,'rgba(56,62,56,.24)');grad.addColorStop(.35,'rgba(56,62,56,.12)');grad.addColorStop(1,'rgba(56,62,56,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
  const shadowTexture=new T.CanvasTexture(shadowCanvas),shadow=new T.Mesh(new T.PlaneGeometry(3.5,3.5),new T.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-1.19;scene.add(shadow);
- let yaw=.77,pitch=.28,distance=4.5,mode='cut',selected='wall',visible=true,initializing=true,raf=0,lost=false,disposed=false,drag=null,moved=false;
- const target=new T.Vector3(0,-.02,-.10),pin=root.querySelector('.eye-pin'),detail=root.querySelector('.eye-detail'),title=root.querySelector('.eye-part-title');
+ let yaw=1.28,pitch=.135,distance=4.5,mode='cut',selected='wall',visible=true,initializing=true,raf=0,lost=false,disposed=false,drag=null,moved=false;
+ const target=new T.Vector3(0,0,.53),pin=root.querySelector('.eye-pin'),detail=root.querySelector('.eye-detail'),title=root.querySelector('.eye-part-title');
  const clamp=T.MathUtils.clamp;
+ const pathControls=[...root.querySelectorAll('[data-eye-ray]')];
+ function showPaths(rim,base){
+  eye.setPaths(rim,base);
+  const active=eye.paths.visible;
+  pathControls[0].setAttribute('aria-pressed',String(active&&rim));
+  pathControls[1].setAttribute('aria-pressed',String(active&&base));
+  root.dataset.paths=active?(rim&&base?'both':rim?'rim':'base'):'off';
+  target.z=active ? .53 : mode==='layers' ? .08 : -.10;
+  root.querySelectorAll('[data-eye-result]').forEach(note=>{note.hidden=note.dataset.eyeResult!==root.dataset.paths;});
+  renderer.shadowMap.needsUpdate=true;
+  request();
+ }
+ pathControls.forEach((button,i)=>button.addEventListener('click',()=>{
+  const next=pathControls.map(b=>b.getAttribute('aria-pressed')==='true');
+  next[i]=!next[i];
+  if(next.some(Boolean)){yaw=1.28;pitch=.135;distance=4.5;select('wall');}
+  showPaths(...next);
+ }));
  let stageWidth=0,stageHeight=0;
  function resize(){request();}
  function draw(){
@@ -39,22 +57,22 @@ export async function mountEye(root){
   const box=stage.getBoundingClientRect();if(!box.width||!box.height)return;
   // Defer buffer resizing until a visible draw, so offscreen resizing never erases the last frame.
   if(box.width!==stageWidth||box.height!==stageHeight){stageWidth=box.width;stageHeight=box.height;renderer.setSize(stageWidth,stageHeight,false);camera.aspect=stageWidth/stageHeight;camera.updateProjectionMatrix();}
-  const aspect=camera.aspect,framing=aspect<1?1/Math.sqrt(aspect):1;
+  const aspect=camera.aspect,framing=Math.max(1,(eye.paths.visible?1.53:mode==='layers'?1.37:1.06)/aspect);
   camera.position.set(target.x+distance*framing*Math.sin(yaw)*Math.cos(pitch),target.y+distance*framing*Math.sin(pitch),target.z+distance*framing*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(target);camera.updateMatrixWorld();
   renderer.render(scene,camera);
   root.dataset.yaw=yaw.toFixed(3);root.dataset.zoom=(4.5/distance).toFixed(2);root.dataset.mode=mode;
   const point=eye.anchor(selected),projected=point.clone().project(camera),x=(projected.x*.5+.5)*box.width,y=(-projected.y*.5+.5)*box.height;
   // Never label an occluded interior landmark through the opaque globe.
   const ray=new T.Raycaster(camera.position,point.clone().sub(camera.position).normalize());
-  const hit=ray.intersectObjects(eye.root.children.filter(g=>g.visible),true).find(h=>h.object.visible&&h.object.parent.visible&&!h.object.material.transparent&&h.object.material.transmission<.5);
+  const hit=ray.intersectObjects(Object.values(eye.groups).filter(g=>g.visible),true).find(h=>h.object.visible&&h.object.parent.visible&&!h.object.material.transparent&&h.object.material.transmission<.5);
   const blocked=hit&&hit.distance<camera.position.distanceTo(point)-.07;
-  pin.hidden=blocked||projected.z>1||x<18||x>box.width-18||y<18||y>box.height-18;
+  pin.hidden=eye.paths.visible||blocked||projected.z>1||x<18||x>box.width-18||y<18||y>box.height-18;
   pin.style.left=`${x}px`;pin.style.top=`${y}px`;
   root.dataset.frames=String(Number(root.dataset.frames||0)+1);
  }
  function request(){if(!initializing&&!raf&&!lost&&!disposed&&visible)raf=requestAnimationFrame(draw);}
  function select(id,focus=false){
-  if(focus){if(id==='nerve'){yaw=-2.45;pitch=.18;}else if(mode==='whole'){yaw=.08;pitch=.04;}else{yaw=mode==='layers'?1.05:.77;pitch=.28;}}
+  if(focus){showPaths(false,false);if(id==='nerve'){yaw=-2.45;pitch=.18;}else if(mode==='whole'){yaw=.08;pitch=.04;}else{yaw=mode==='layers'?1.25:1.05;pitch=.21;}}
   selected=id;const i=eyeParts.findIndex(p=>p.id===id),part=eyeParts[i];
   root.querySelectorAll('[data-eye-part]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eyePart===id)));
   title.innerHTML=`<b>${String(i+1).padStart(2,'0')}</b><span>${pair(part.en,part.zh)}</span>`;
@@ -62,8 +80,8 @@ export async function mountEye(root){
   root.dataset.part=id;request();
  }
  function setMode(next){
-  mode=next;eye.setMode(mode);renderer.shadowMap.needsUpdate=true;root.querySelectorAll('[data-eye-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eyeMode===mode)));
-  if(mode==='whole'){yaw=.08;pitch=.04;select('iris');}else{yaw=.77;pitch=.28;selected='wall';if(mode==='layers'){yaw=1.05;pitch=.24;}}
+  mode=next;eye.setMode(mode);showPaths(mode==='cut',mode==='cut');renderer.shadowMap.needsUpdate=true;root.querySelectorAll('[data-eye-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eyeMode===mode)));
+  if(mode==='whole'){yaw=.08;pitch=.04;select('iris');}else{yaw=1.28;pitch=.135;selected='wall';if(mode==='layers'){yaw=1.25;pitch=.22;}}
   distance=mode==='layers'?5.2:4.5;select(selected);request();
  }
  function reset(){setMode('cut');select('wall');}
@@ -77,7 +95,7 @@ export async function mountEye(root){
   if(event.button!==0)return;drag={x:event.clientX,y:event.clientY,yaw,pitch};moved=false;canvas.setPointerCapture(event.pointerId);canvas.focus({preventScroll:true});
  });
  canvas.addEventListener('pointermove',event=>{if(!drag)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;moved ||= Math.hypot(dx,dy)>4;yaw=drag.yaw-dx*.006;pitch=clamp(drag.pitch+dy*.005,-1.1,1.1);request();});
- canvas.addEventListener('pointerup',event=>{if(drag&&!moved){const box=canvas.getBoundingClientRect(),xy=new T.Vector2((event.clientX-box.left)/box.width*2-1,-(event.clientY-box.top)/box.height*2+1),ray=new T.Raycaster();ray.setFromCamera(xy,camera);const hit=ray.intersectObjects(eye.root.children.filter(g=>g.visible),true).find(h=>h.object.visible&&h.object.parent.visible);if(hit?.object.userData.part)select(hit.object.userData.part);}drag=null;});
+ canvas.addEventListener('pointerup',event=>{if(drag&&!moved){const box=canvas.getBoundingClientRect(),xy=new T.Vector2((event.clientX-box.left)/box.width*2-1,-(event.clientY-box.top)/box.height*2+1),ray=new T.Raycaster();ray.setFromCamera(xy,camera);const hit=ray.intersectObjects(Object.values(eye.groups).filter(g=>g.visible),true).find(h=>h.object.visible&&h.object.parent.visible);if(hit?.object.userData.part){showPaths(false,false);select(hit.object.userData.part);}}drag=null;});
  canvas.addEventListener('pointercancel',()=>{drag=null;});
  // One-finger vertical scrolling remains browser-native; horizontal swipes orbit.
  let touch=null;
@@ -89,11 +107,11 @@ export async function mountEye(root){
   if(actions[event.key]){event.preventDefault();actions[event.key]();request();}
  });
  const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);
- const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting&&!document.hidden;if(visible)request();else{cancelAnimationFrame(raf);raf=0;}});visibility.observe(stage);
+ const visibility=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting&&!document.hidden;if(visible)request();else{cancelAnimationFrame(raf);raf=0;}});visibility.observe(stage);
  const onVisibility=()=>{visible=!document.hidden&&stage.getBoundingClientRect().bottom>0&&stage.getBoundingClientRect().top<innerHeight;if(visible)request();};document.addEventListener('visibilitychange',onVisibility);
- canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0;root.dataset.eyeState='fallback';canvas.hidden=true;poster.hidden=false;pin.hidden=true;});
+ canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0;reset();raf=0;root.dataset.eyeState='fallback';canvas.hidden=true;poster.hidden=false;pin.hidden=true;});
  canvas.addEventListener('webglcontextrestored',()=>{lost=false;renderer.shadowMap.needsUpdate=true;root.dataset.eyeState='ready';canvas.hidden=false;poster.hidden=true;resize();request();});
- select('wall');resize();if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);initializing=false;visible=true;draw();
+ reset();resize();if(renderer.extensions.has('KHR_parallel_shader_compile'))await renderer.compileAsync(scene,camera);else renderer.compile(scene,camera);initializing=false;visible=true;draw();
  canvas.hidden=false;poster.hidden=true;root.dataset.eyeState='ready';
  return {renderer,eye,camera,scene,draw:()=>{visible=true;draw();},setMode,select,dispose(){disposed=true;cancelAnimationFrame(raf);resizeObserver.disconnect();visibility.disconnect();document.removeEventListener('visibilitychange',onVisibility);eye.dispose();environment.dispose();shadowTexture.dispose();shadow.geometry.dispose();shadow.material.dispose();key.shadow.map?.dispose();renderer.dispose();}};
 }

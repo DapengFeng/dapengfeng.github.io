@@ -6,11 +6,11 @@ Start with the [mission](README.md) and use the [documentation index](docs/READM
 
 | Task / 任务 | Guide / 规范归属 |
 | --- | --- |
-| Mission, content structure, prose and evidence / 使命、内容组织、文笔与依据 | [Writing / 内容与写作](docs/authoring/writing.md) |
+| Mission, content structure, prose and evidence / 使命、内容组织、文笔与依据 | [Writing / 内容与写作](docs/authoring/writing.md) · [n+e narrative approach / 叙事方法](docs/authoring/writing.md#write-the-investigation-into-the-essay--把判断的来龙去脉写出来) |
 | Page layout, diagrams, controls, equations and code / 页面、图示、控件、公式与代码 | [Presentation / 设计与排版](docs/authoring/presentation.md) |
 | Article metadata, dates, series and recommendation selection / 文章元信息、日期、专题与推荐取文 | [Publishing / 发布与推荐](docs/authoring/publishing.md) |
 | Language behavior and paired markup / 语言行为与双语标记 | [Language / 双语规范](docs/authoring/language.md) |
-| Daily topics, scheduling and background playback / 每日主题、排期与背景播放 | [Daily mathematics / 每日数学](docs/authoring/daily-mathematics.md) |
+| Daily topics, homepage animation and dated interactions / 每日主题、首页动画与日期页交互 | [Daily mathematics / 每日数学](docs/authoring/daily-mathematics.md) |
 | Sources, preview, loading and checks / 源码、预览、加载与检查 | [Local workflow / 本地工作流](docs/development/local-workflow.md), [testing / 测试](docs/development/testing.md) |
 | Deployment, search, analytics, discussions, sharing and support / 部署、搜索、统计、讨论、分享与赞赏 | [Service guides / 服务文档](docs/README.md#3-deployment-and-services--部署与服务) |
 

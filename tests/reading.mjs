@@ -153,11 +153,53 @@ try{
  assert.equal(await cursor.getAttribute('aria-valuetext'),'After the light increase');
  assert.deepEqual(await page.locator('#vision-cell svg line').evaluateAll(lines=>lines.map(l=>l.getAttribute('x1'))),Array(4).fill('470'));
 
+ // One different input must actually distinguish the two simulated circuits.
+ await page.goto(note('learning-chip'));
+ const pair=page.locator('#write-pair');
+ assert.equal(await pair.locator('output').textContent(),'A = 127 · B = 127');
+ await pair.locator('input').press('Space');
+ assert.equal(await pair.locator('output').textContent(),'A = 127 · B = 126');
+ assert.equal(await pair.locator('[data-weight=b]').textContent(),'126');
+ await pair.locator('input').uncheck();
+ assert.equal(await pair.locator('[data-weight=initial]').textContent(),'126');
+
+ // Replay the two histories directly, independently of the graph’s closed form.
+ await page.goto(note('optimizers-02-adaptive-steps'));
+ const steps=page.locator('#spike-age');
+ await steps.press('Home');
+ const sums=[0,0],means=[0,0];
+ for(let n=1;n<=110;n++){
+   const squares=[1,n===10?100:1];
+   for(let j=0;j<2;j++){
+     sums[j]+=squares[j];
+     means[j]=.9*means[j]+.1*squares[j];
+   }
+   if(n<=10)continue;
+   if(n>11)await steps.press('ArrowRight');
+   if([11,13,30,60,110].includes(n)){
+     const expected=[sums,means].map(([base,spiked])=>(100*Math.sqrt(base/spiked)).toFixed(1)+'%');
+     assert.deepEqual(await page.locator('#spike-history output b').allTextContents(),expected);
+   }
+ }
+ await page.goto(note('smart-money-concepts'));
+ const endings=page.locator('.smc-endings');
+ assert.ok(await endings.isVisible());
+ await page.locator('.smc-cut input').check();
+ assert.ok(await endings.isHidden());
+ await page.locator('.smc-cut input').press('Space');
+ assert.ok(await endings.isVisible());
+
  const plain=await browser.newPage({javaScriptEnabled:false});
  await plain.goto(article);
  assert.equal(await plain.locator('.loss-study').isVisible(),false);
  assert.ok(await plain.locator('.loss-static img').first().isVisible());
  assert.ok(await plain.locator('tr[data-trace="step53"]').isVisible());
+ await plain.goto(note('learning-chip'));
+ assert.ok(await plain.locator('#write-pair svg').isVisible());
+ assert.ok(await plain.locator('#write-pair label').isHidden());
+ await plain.goto(note('optimizers-02-adaptive-steps'));
+ assert.ok(await plain.locator('#spike-history figcaption').isVisible());
+ assert.ok(await plain.locator('#spike-age').isHidden());
  await plain.close();
  console.log('Reading checks passed for navigation, languages, paired evidence, optimizer charts, mobile tools, photo details, recall and vision traces.');
 }finally{await browser.close();server.close();}

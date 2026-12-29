@@ -9,6 +9,28 @@ import {collectSeries} from '../scripts/series.mjs';
 
 const html=async url=>load(await readFile('dist'+url+(url.endsWith('/')?'index.html':''),'utf8'));
 
+test('technical drawings are distinct local 3:2 plates and travel keeps its photographs',async()=>{
+  const posts=await loadContent();
+  const files=new Set();
+  const keys=['daily-math','cartgs',...collectSeries(posts).map(group=>'series-'+group.id)];
+  for(const post of posts){
+    if(post.category==='travel'){
+      assert.ok(post.cover,post.slug);
+      assert.equal(articleImage(post),post.cover);
+    } else if(artwork(post.slug)) keys.push(post.slug);
+  }
+  for(const key of keys){
+    const src=artwork(key);
+    assert.ok(src,key);
+    const file=await readFile('dist'+src);
+    const {format,width,height}=await sharp(file).metadata();
+    assert.deepEqual([format,width,height],['webp',960,640],key);
+    const content=file.toString('base64');
+    assert.ok(!files.has(content),'Duplicate artwork at '+src);
+    files.add(content);
+  }
+});
+
 test('article and series covers lead to the matching work in both languages',async()=>{
   const posts=await loadContent();
   const shortcuts=JSON.parse(await readFile('content/reading-links.json','utf8'));

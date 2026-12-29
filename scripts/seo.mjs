@@ -1,6 +1,5 @@
 import {applyResponsiveImages} from './responsive-images.mjs';
 import * as cheerio from 'cheerio';
-import sharp from 'sharp';
 import {artwork} from './illustrations.mjs';
 import {linkPreview,postArt,localArt,sectionName} from './sharing-assets.mjs';
 import {collectSeries} from './series.mjs';
@@ -103,21 +102,13 @@ const titles=(en,zh)=>[{text:en,size:52,bold:true},{text:zh,size:35,gap:23}];
 
 export async function writeSharingImages(posts,write) {
   const save=async (url,post,card)=>write(sharingImage(post,url).slice(1),await linkPreview(card));
-  const featured=new Set(editorial.works.map(w=>w.url));
-  const art=sharp('content/assets/profile/works.webp');
-  const {width,height}=await art.metadata();
-  if(width!==3*height||editorial.works.length!==3)throw Error('Expected three square panels for the profile artwork');
   await save('/',null,{
-    visual:{input:await art.toBuffer()},
+    visual:localArt(artwork('cartgs')),
     kicker:editorial.about.role.en,
+    lines:titles(site.author,site.authorZh),
     footer:bilingual(editorial.mission.title.en,editorial.mission.title.zh)
   });
-  for(const [i,work] of editorial.works.entries()){
-    const panel=await art.clone().extract({left:i*height,top:0,width:height,height}).png().toBuffer();
-    await save(work.url,posts.find(p=>p.url===work.url),profileCard(work,panel));
-  }
   for(const post of posts){
-    if(featured.has(post.url))continue;
     await save(post.url,post,{
       visual:postArt(post),
       kicker:post.date.replaceAll('-','.'),
@@ -149,7 +140,6 @@ export async function writeSharingImages(posts,write) {
   const questions=new Map(publicationSearch().map(item=>[item.url,item]));
   for(const paper of papers){
     const url=`/publications/${paper.id}/`;
-    if(featured.has(url))continue;
     const question=questions.get(url);
     const svg=cheerio.load(drawPaper(paper.id),{xml:true})('svg').attr('xmlns','http://www.w3.org/2000/svg');
     await save(url,null,{
@@ -159,13 +149,4 @@ export async function writeSharingImages(posts,write) {
       footer:'Research   /   研究论文'
     });
   }
-}
-
-function profileCard(work,panel){
-  return {
-    visual:{input:panel},
-    kicker:bilingual(work.type.en,work.type.zh),
-    lines:[...titles(work.title.en,work.title.zh),{text:work.text.en,size:29,gap:24},{text:work.text.zh,size:26,gap:12}],
-    footer:bilingual(work.action.en,work.action.zh)
-  };
 }

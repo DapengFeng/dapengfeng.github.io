@@ -62,6 +62,7 @@
   <span lang="en" data-lang="en">Use the exact gradient for m and the exact diagonal for h to isolate the update rule. These values bypass both running averages for this one-step calculation. Set γ = 0.5, η = 0.1 and λ = 0, with ε below 0.5. The first proposed coordinate hits the unit cap. The second uses its full curvature correction.</span>
   <span lang="zh-CN" data-lang="zh">为了单独观察更新规则，这一步直接把真实梯度代入 m，把真实 Hessian 对角线代入 h，暂时略过两次移动平均。取 γ = 0.5、η = 0.1、λ = 0，并令 ε 小于 0.5。第一个坐标会碰到位移上限，第二个坐标则完整保留曲率修正。</span>
 </p>
+<p class="parallel-text"><span lang="en" data-lang="en">Here is what would convince me the curvature estimate earns its keep. It should rescue the overshoot along y while leaving the useful step along x alone. I could slow down both axes for free by turning down the learning rate.</span><span lang="zh-CN" data-lang="zh">可以先猜一猜结果。要是曲率修正有用，它应该只救回那条走过头的纵轴。若两条轴都走得更慢，直接调低学习率也能做到，何必再估一次曲率？</span></p>
 
 <div data-trace="short-step" class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ m&amp;=(1,1),\qquad h=(1,100),\\ m/(\gamma h)&amp;=(2,0.02),\\ \eta u^\star&amp;=(-0.1,-0.002).\end{aligned}"></div>
 

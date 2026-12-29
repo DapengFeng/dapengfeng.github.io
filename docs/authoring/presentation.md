@@ -26,9 +26,9 @@ The first screen should establish the page's subject and where reading or select
 
 首屏应说明页面主题，以及从哪里开始阅读或选择。避免过大的身份展示或空旷引导区把实质内容全部推到屏外，也不强求一屏讲完整个论证。用标题、间距与对齐，让主题优先、辅助证据与局部导航其次、元信息与可选操作靠后。确实并列的内容才使用卡片，推荐空位不必用牵强内容补满。
 
-Keep text, keyboard focus and controls legible over images or mathematical backgrounds. A subject-carrying figure may be the focal point; the daily-mathematics background stays behind the reading surface. Its principle explanation appears beside the homepage animation at a quieter, slightly smaller typographic level than the main foreground copy, while formulas and prose remain readable.
+Keep text, keyboard focus and controls legible over images. On the homepage, leave enough room for the [daily mathematics](daily-mathematics.md#daily-operation--每日运行) equation and explanation to remain legible over the animation. Place them beside the author on desktop and below the name on narrow screens.
 
-文字、键盘焦点与控件在图片或数学背景上仍须清晰。承载主题的图示可以成为视觉中心，每日数学背景则处于阅读内容之后。首页原理说明与动画相邻，字号比主要前景文案稍小、层级更安静，公式与文字仍须可读。
+图片上的文字、键盘焦点与控件须清晰可辨。首页为[每日数学](daily-mathematics.md#daily-operation--每日运行)的公式与说明留出足够空间，确保文字在动画背景上清晰可读。桌面端放在作者介绍右侧，窄屏上移到姓名下方。
 
 ## Typography and links / 字号与链接
 
@@ -61,6 +61,16 @@ Keep every claim legible at rest. Moving the pointer, focusing the phrase with t
 Use an interaction only where it changes what the reader can see or test. The eye essay aligns four traces at one instant, the memory essay lets the reader try recalling a detail before revealing a cue, and photographs with `data-detail` offer a reversible close-up. On small screens the shared article directory starts collapsed when scripts run. Tags follow the body. On narrow touchscreens the action dock recedes with the header and returns on upward scroll or keyboard focus.
 
 交互只用在能帮助读者观察或验证的地方。视觉篇同步标出四条曲线的同一时刻，记忆篇让读者先回想、再看线索，带 `data-detail` 的照片可放大至指定细节并复原。启用脚本时，小屏文章目录默认收起。标签移至文末。在窄屏触控设备上，文章操作栏随页眉收起，向上滚动或用键盘聚焦时恢复。
+
+### Give a figure a job / 让图回答一个问题
+
+Follow the [writing guide](writing.md#write-the-investigation-into-the-essay--把判断的来龙去脉写出来) when choosing what to draw. A title illustration can isolate a single relationship. The figure in the text should let a reader check it. Draw the actual inputs in the worked example. In a comparison, hold the axes and units fixed. Keep assumptions, exceptions and the observation together.
+
+按[写作指南](writing.md#write-the-investigation-into-the-essay--把判断的来龙去脉写出来)选择值得画的内容。题图可以只点出一个关系，正文图要让读者有办法核对。用算例的实际输入作图，同组对照共用坐标与单位，假设、例外和读图结论放在近旁。
+
+Choose the smallest useful action. In the chip essay, changing the initial value exposes a missing write. In the optimizer essay, dragging through time distinguishes the first response from recovery. In the price chart, hiding later observations removes hindsight. For a 3D view, start at an informative cross-section, show what can be measured, and identify any compressed scale. Test each state and the static fallback.
+
+交互只需改变一个有用的条件。芯片篇换初值暴露漏写，优化器篇拖动时间区分初始反应与恢复速度，价格图遮住后半段消除事后信息。三维视图从能回答问题的剖面或方位开始，说明哪些量能读数，哪里压缩了比例。检查各个状态以及静态回退。
 
 ## Visual cues and compact layout / 视觉提示与紧凑布局
 
