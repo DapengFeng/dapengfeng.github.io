@@ -114,6 +114,20 @@ test('optional root agent instructions receive link, fence, and UTF-8 validation
  }finally{await fs.rm(root,{recursive:true,force:true});}
 });
 
+test('Pages deploys the browser-tested archive, including when only deployment is retried',async()=>{
+ const workflow=name=>fs.readFile(new URL('../.github/workflows/'+name+'.yml',import.meta.url),'utf8');
+ const [checks,deploy]=await Promise.all([workflow('checks'),workflow('deploy')]);
+ const [build,browsers]=checks.split('\n  browsers:');
+ assert.match(build,/id: bundle\s+run: echo "name=github-pages-\$\{GITHUB_RUN_ATTEMPT\}" >> "\$GITHUB_OUTPUT"/);
+ assert.match(build,/upload-pages-artifact@\S+\s+with:\s+name: \$\{\{ steps\.bundle\.outputs\.name \}\}\s+path: dist\s/);
+ assert.ok(build.includes('site_artifact: ${{ steps.bundle.outputs.name }}'));
+ assert.ok(build.includes('value: ${{ jobs.build.outputs.site_artifact }}'));
+ assert.ok(browsers.includes('name: ${{ needs.build.outputs.site_artifact }}'));
+ assert.match(browsers,/tar -xf artifact\.tar -C dist\s+test -f dist\/\.nojekyll/);
+ assert.ok(deploy.includes('artifact_name: ${{ needs.checks.outputs.site_artifact }}'));
+ assert.doesNotMatch(deploy,/upload-pages-artifact|upload-artifact|run_attempt|GITHUB_RUN_ATTEMPT/);
+});
+
 test('the actual workflow gate rejects failed, cancelled, or unexpectedly skipped site checks',async()=>{
  const workflow=await fs.readFile(new URL('../.github/workflows/checks.yml',import.meta.url),'utf8');
  const gate=/node <<'JS'\n([\s\S]+?)\n\s+JS/.exec(workflow)?.[1];

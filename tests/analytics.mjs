@@ -25,7 +25,9 @@ function render(url, beacon, worker) {
   }
   try {
     configure({[tokenKey]:beacon, [workerKey]:worker});
-    const html = shell({url, title:'Analytics', body:'<main id="main">Article<input id="draft"></main>'});
+    // Keep the typing target in view. Focusing an offscreen input queues a
+    // real scroll that can arrive after the virtual clock advances 50 seconds.
+    const html = shell({url, title:'Analytics', body:'<main id="main">Article<input id="draft" style="position:fixed;top:0;left:0"></main>'});
     return optimizePage(localizePage(html, []), url, null, ['Analytics','统计','Reading','阅读']);
   } finally {
     configure(previous);
@@ -180,6 +182,7 @@ try {
     await page.clock.runFor(10000);
     await page.focus('#draft');
     await page.keyboard.type('private input');
+    assert.equal(await page.evaluate(() => window.scrollY), 0, 'typing must not trigger scroll activity');
     await page.clock.runFor(50000);
     await expect.poll(() => durations.at(-1)?.foreground).toBe(60);
     const {id, page:code} = durations[0];

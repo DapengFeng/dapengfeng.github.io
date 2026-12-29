@@ -12,6 +12,9 @@ on:
       site:
         description: Whether this run produced a checked site artifact
         value: ${{ jobs.plan.outputs.site }}
+      site_artifact:
+        description: Name of the Pages archive used by the browser jobs
+        value: ${{ jobs.build.outputs.site_artifact }}
 permissions:
   contents: read
 jobs:
@@ -43,6 +46,8 @@ jobs:
     if: ${{ needs.plan.outputs.site == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      site_artifact: ${{ steps.bundle.outputs.name }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,10 +87,16 @@ jobs:
         with:
           path: content/assets/llm-economics/model-prices.json
           key: models-dev-prices-v2-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
-      # The tar preserves .nojekyll and is reused by every browser job and deployment.
-      - name: Pack site
-        run: tar -cf site.tar -C dist .
-      # Keep the share links outside dist. Only the deployment job displays them.
+      # A deploy-only retry must reuse the original build's name. A full
+      # rerun uploads a new archive alongside any previous attempts.
+      - name: Name the site archive
+        id: bundle
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: dist
+      # Keep optional share links outside the Pages archive.
       - name: Prepare X drafts against the current live site
         if: ${{ inputs.prepare_x_drafts }}
         continue-on-error: true
@@ -93,12 +104,11 @@ jobs:
           X_POST_DAILY_MATH: ${{ vars.X_POST_DAILY_MATH }}
         run: node scripts/x-publish.mjs --prepare > x-drafts.md
       - uses: actions/upload-artifact@v4
+        if: ${{ inputs.prepare_x_drafts }}
+        continue-on-error: true
         with:
-          name: checked-site
-          path: |
-            site.tar
-            x-drafts.md
-          if-no-files-found: error
+          name: ${{ steps.bundle.outputs.name }}-x-drafts
+          path: x-drafts.md
           retention-days: 1
 
   browsers:
@@ -121,11 +131,12 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v4
         with:
-          name: checked-site
+          name: ${{ needs.build.outputs.site_artifact }}
       - name: Unpack built site
         run: |
           mkdir -p dist
-          tar -xf site.tar -C dist
+          tar -xf artifact.tar -C dist
+          test -f dist/.nojekyll
       - name: Install browser and system dependencies
         run: |
           npx playwright install --with-deps chromium

@@ -22,9 +22,9 @@ The default branch's Pages workflow prepares editable links. It never posts for 
 
 ## Which entries appear / 哪些内容会出现
 
-The build compares the public search index with the version about to go live. It passes the Markdown file alongside the site archive, outside the Pages directory. Only a successful deployment displays it in the job summary. Pull requests and regression-only runs skip draft preparation.
+The build compares the public search index with the version about to go live. It uploads the Markdown file as a separate optional artifact. Only after Pages succeeds does the deployment job fetch the matching draft for the job summary. Pull requests and regression-only runs skip draft preparation.
 
-构建时将线上公开的搜索索引与待部署的索引比较。草稿文件与站点压缩包并列存放，不进入网站目录。仅部署成功后才写入运行摘要。拉取请求和单独的回归测试跳过草稿生成。
+构建时将线上公开的搜索索引与待部署的索引比较。草稿作为可选附件单独上传，不进入站点包。Pages 部署成功后才下载该次构建的草稿并写入运行摘要。拉取请求和单独的回归测试跳过草稿生成。
 
 - Each new article and paper gets a link. Drafts, archive-only articles and series indexes are excluded. A matching URL or matching content type, date and title suppresses ordinary edits and moves.
 

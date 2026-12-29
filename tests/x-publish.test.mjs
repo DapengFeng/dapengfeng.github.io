@@ -13,15 +13,16 @@ const math={kind:'math',date:'2026-12-20',url:'/math/2026-12-20/',title:'今日�
 const initial=[old,previousPaper,math];
 const intents=md=>Array.from(md.matchAll(/\]\((https:\/\/x\.com\/intent\/tweet\?[^)\n]+)\)/g),m=>new URL(m[1]));
 
-test('draft file travels alongside the site, displayed only after a successful Pages deploy',async()=>{
+test('drafts stay outside the Pages archive and are fetched only after deployment succeeds',async()=>{
   const checks=await readFile('.github/workflows/checks.yml','utf8');
   const workflow=await readFile('.github/workflows/deploy.yml','utf8');
   assert.match(checks,/prepare_x_drafts:\s+type: boolean\s+default: false/);
   assert.match(checks,/if: .*inputs\.prepare_x_drafts.*\s+continue-on-error: true/);
   assert.match(checks,/node scripts\/x-publish\.mjs --prepare > x-drafts\.md/);
-  assert.match(checks,/name: checked-site\s+path: \|\s+site\.tar\s+x-drafts\.md/);
+  assert.match(checks,/name: \$\{\{ steps\.bundle\.outputs\.name \}\}-x-drafts\s+path: x-drafts\.md/);
   assert.match(workflow,/prepare_x_drafts: .*github\.event_name != 'pull_request'.*default_branch/);
-  const after=workflow.split('uses: actions/deploy-pages@v4')[1];
+  const after=workflow.split(/uses: actions\/deploy-pages@\S+/)[1];
+  assert.ok(after.includes('name: ${{ needs.checks.outputs.site_artifact }}-x-drafts'));
   assert.match(after,/steps\.deployment\.outcome == 'success'.*default_branch/);
   assert.match(after,/cat x-drafts\.md >> "\$GITHUB_STEP_SUMMARY"/);
   assert.doesNotMatch(checks+workflow,/secrets\.X_|X_AUTO_POST|x-publishing|--publish\b/);

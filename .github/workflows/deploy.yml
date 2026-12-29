@@ -31,20 +31,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: checked-site
-      - name: Unpack tested site
-        run: |
-          mkdir -p dist
-          tar -xf site.tar -C dist
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - uses: actions/configure-pages@v5
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.checks.outputs.site_artifact }}
+      - name: Download optional X drafts
+        if: ${{ steps.deployment.outcome == 'success' && github.ref_name == github.event.repository.default_branch }}
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ${{ needs.checks.outputs.site_artifact }}-x-drafts
       - name: Review and share new publications on X
         if: ${{ steps.deployment.outcome == 'success' && github.ref_name == github.event.repository.default_branch }}
         run: |
