@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristic systems and continual learning</title>
+<script type="application/json" id="article-metadata">{
+  "titleEn": "Heuristic systems and continual learning",
+  "title": "启发式系统与持续学习",
+  "descriptionEn": "A systems view of heuristic learning. Separate state estimation, decision procedures, program synthesis and verification, then specify how experience changes future decisions and future updates.",
+  "description": "从有限信息与计算预算出发，分析启发式系统的运行机制、知识表示、程序搜索、归因与验收，以及持续学习的成立条件。",
+  "cardDescriptionEn": "A better policy and a better learning mechanism are different engineering achievements. Each requires its own state, feedback and evidence.",
+  "cardDescription": "策略质量和学习效率是两个独立指标。一个衡量决策效果，另一个衡量获得新能力的成本。",
+  "date": "2026-12-29",
+  "category": "systems",
+  "tags": ["Heuristic System", "Heuristic Learning", "Continual Learning", "Program Synthesis", "启发式系统", "启发式学习", "持续学习"],
+  "art": "systems"
+}</script>
+<style>
+.hs-essay .hs-map { margin:1.6em auto 1.8em; padding:0; border:0; background:transparent; }
+.hs-essay .hs-map svg { width:100%; height:auto; max-width:650px; display:block; margin:auto; }
+.hs-essay .hs-map figcaption { font-size:16px; line-height:1.75; text-align:left; color:#bfcdc5; margin:12px 0; }
+.hs-essay .hs-map figcaption [data-lang] { display:block; }
+.hs-essay .hs-map text { fill:#f0ece0; font:500 13px system-ui,sans-serif; text-anchor:middle; }
+.hs-essay .hs-map text.hs-t { fill:#81dac5; font-size:12px; }
+.hs-essay .hs-map text.hs-k { fill:#efbe7f; font-size:12px; }
+.hs-essay .hs-map text.hs-channel { fill:#d3ddd5; font-size:11.5px; }
+.hs-essay .hs-map text.hs-title { text-anchor:start; font-size:13px; font-weight:600; }
+.hs-essay .hs-map text.hs-small { font-size:11.5px; }
+.hs-essay .hs-map [data-lang] { margin:0; }
+.hs-essay .hs-map [data-lang]+[data-lang] svg { margin-top:12px; }
+.hs-essay .hs-diagnostic { margin:1.5em 0; border-top:1px solid #466053; }
+.hs-essay .hs-diagnostic >div { display:grid; grid-template-columns:minmax(120px,22%) 1fr; gap:1.25em; border-bottom:1px solid #35483d; padding:.9em 0; align-items:baseline; }
+.hs-essay .hs-diagnostic [data-lang] { display:block; }
+.hs-essay .hs-diagnostic strong { color:#98dcc9; }
+@media (max-width:620px) {
+  .hs-essay .hs-diagnostic >div { grid-template-columns:1fr; gap:.2em; }
+}
+</style>
+</head>
+<body>
+<div class="lesson hs-essay">
+
+<p class="parallel-text"><span lang="en" data-lang="en">A heuristic uses task structure to estimate which action or computation is worth taking before its full consequences are known. A <strong>heuristic system</strong> encodes such estimates in a decision procedure. Its state representation determines which observations the procedure can distinguish. Its operators determine which actions it can construct. Its priorities and stopping rules determine where it spends computation. <strong>Heuristic learning</strong> uses feedback from execution to revise that procedure.</span><span lang="zh-CN" data-lang="zh">启发式方法利用任务本身的结构，在完整求解之前，估计哪些动作值得执行、哪些计算值得继续。<strong>启发式系统（Heuristic System，HS）</strong>把这些判断编码为决策程序。 状态表示决定系统能区分哪些情形，操作集合决定它能构造哪些行动，优先级和停止条件决定计算资源用在哪里。<strong>启发式学习（Heuristic Learning，HL）</strong> 则利用执行反馈修订这套决策程序。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A fixed heuristic can operate without any learning mechanism. Continual learning adds a second design objective. A policy can improve while the cost of making each subsequent change keeps rising. A long-lived system has to retain useful behavior <strong>and preserve the ability to revise it</strong> as its environment changes.</span><span lang="zh-CN" data-lang="zh">固定的启发式策略可以独立运行。要让它持续学习，必须把策略的能力和系统的可修改性分开。策略可以连续变好，同时每次修改所需的验证成本越来越高。长期运行的系统既要保留已经获得的能力，也要<strong>保留在环境变化后修订这些能力的条件</strong>。</span></p>
+
+<h2 id="decision" class="parallel-text"><span lang="en" data-lang="en">The computational role of a heuristic</span><span lang="zh-CN" data-lang="zh">启发式知识在计算中起什么作用</span></h2>
+
+<p class="parallel-text"><span lang="en" data-lang="en">An agent choosing an action has a history <span data-display="inline" data-math="h_t"></span>, a set of feasible actions and a finite budget <span data-display="inline" data-math="B"></span>. It cannot generally recover the complete environment state or evaluate every possible continuation. A heuristic imposes a preference over which distinctions to preserve and which computations to perform.</span><span lang="zh-CN" data-lang="zh">决策时，系统拥有观测历史 <span data-display="inline" data-math="h_t"></span>、可行动作集合和有限预算 <span data-display="inline" data-math="B"></span>。它通常无法恢复环境的完整状态，也无法计算每个动作的全部后果。启发式知识决定保留哪些信息，以及优先执行哪些计算。</span></p>
+
+<div class="shared-equation" data-math="s_t=\phi(h_t),\qquad a_t=\pi(s_t,B)"></div>
+
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Representation</strong> compresses history. Two histories mapped to the same state must receive the same action distribution from a policy that sees only that state and the same budget. If those histories require incompatible actions, optimizing the scorer on that representation cannot recover the missing distinction.</span><span lang="zh-CN" data-lang="zh"><strong>表示决定信息损失。</strong> 两段历史被映射到同一个状态后，在相同预算下，只读这个状态的策略对两者只能给出相同的动作分布。如果丢掉的差异不影响最优决策，压缩就省下了计算。如果两种情形要求互不相容的动作，继续优化同一表示上的评分函数，也无法恢复已经丢失的区别。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Search control</strong> allocates computation. Pruning removes candidates. Ordering changes when they are considered. A stopping rule decides whether the expected gain from another computation justifies its cost. Under a finite budget, a low-ranked branch may effectively disappear. Evaluate the resulting quality across budgets, including the cost of scoring.</span><span lang="zh-CN" data-lang="zh"><strong>搜索控制决定计算分配。</strong> 剪枝改变可达解的集合，排序改变考察候选的顺序，停止条件决定再算一步的预期收益是否值得付出相应成本。预算有限时，排在末尾的分支可能永远得不到计算机会。评价搜索策略时，应把评分本身的开销计入预算，比较不同预算下的解质量。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A heuristic can coexist with an exact solver. If a ranking error only delays exploration, it can increase cost without changing the eventual answer. If the same score is used to discard branches permanently, an error can remove the optimum. An exactness guarantee then requires an independent justification for the pruning rule.</span><span lang="zh-CN" data-lang="zh">启发式方法也可以用于精确求解。若评分只影响搜索顺序，排错顺序可能增加计算量，但在完整搜索结束后仍可得到最优解。若依据同一分数永久剪枝，误差就可能使最优解不可达。此时要保留最优性保证，就必须另外证明剪枝条件成立。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">The distinction I draw from n+e’s <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> and <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> is between three limits. A program can exist in the language, be hard for an updater to discover and be even harder to validate. Failure to find such a program under one budget says little about the expressive power of the language.</span><span lang="zh-CN" data-lang="zh">从 n+e 的 <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 和 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 中，我认为最值得提炼的是三个边界。某个策略能否用程序表达，更新器能否在有限预算内找到它，评测能否可靠地识别它，分别受不同条件限制。一次搜索失败，不能直接用来断言表示能力不足。</span></p>
+
+<h2 id="architecture" class="parallel-text"><span lang="en" data-lang="en">Two loops with different state</span><span lang="zh-CN" data-lang="zh">运行与学习的双闭环</span></h2>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A continually learning system has two clocks. At step <span data-display="inline" data-math="t"></span> the running program chooses an action. At revision <span data-display="inline" data-math="k"></span> the updater decides which parts of the program and its accumulated knowledge should persist. The two loops may run concurrently, but they have different write permissions.</span><span lang="zh-CN" data-lang="zh">持续学习系统有两个时间尺度。决策步 <span data-display="inline" data-math="t"></span> 上，运行中的程序选择动作。版本步 <span data-display="inline" data-math="k"></span> 上，更新器决定保留或修改哪些程序结构和累积知识。两者可以并发运行，但拥有不同的写入权限。</span></p>
+
+<figure id="hs-map" class="hs-map">
+<div lang="en" data-lang="en">
+<svg viewBox="0 0 374 286" role="img" aria-label="At runtime observations inform actions. Across versions archived evidence guides proposals and independent evaluation controls release.">
+<text x="6" y="16" class="hs-t hs-title">Execution · step t</text>
+<text x="187" y="40" class="hs-t">Action</text>
+<g fill="none" stroke="#81dac5" stroke-width="1.3"><path d="M314 57V37H218 M156 37H60V55m-3.5 -5 3.5 5 3.5 -5 M114 74H131m-5-3.5 5 3.5-5 3.5 M241 74H258m-5-3.5 5 3.5-5 3.5"/></g>
+<rect x="6" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="60" y="78" class="hs-small">Environment</text>
+<rect x="133" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="187" y="78" class="hs-small">State estimate</text>
+<rect x="260" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="314" y="78" class="hs-small">Policy</text>
+<path d="M60 91V189m-4-6 4 6 4-6 M314 191V93m-4 6 4-6 4 6" fill="none" stroke="#c1cec6" stroke-width="1.15"/>
+<path d="M7 141H49M71 141H303M325 141H367" stroke="#58736a" stroke-width=".85" stroke-dasharray="3 4"/>
+<text x="118" y="130" class="hs-channel">Traces, outcomes</text>
+<text x="252" y="159" class="hs-channel">Accepted version</text>
+<rect x="6" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="60" y="212" class="hs-small">Evidence</text>
+<rect x="133" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="187" y="212" class="hs-small">Proposals</text>
+<rect x="260" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="314" y="212" class="hs-small">Evaluation</text>
+<g fill="none" stroke="#efbe7f" stroke-width="1.3"><path d="M114 208H131m-5-3.5 5 3.5-5 3.5 M241 208H258m-5-3.5 5 3.5-5 3.5 M314 225V246H244 M130 246H60V227m-3.5 5 3.5-5 3.5 5"/></g>
+<text x="187" y="250" class="hs-k">Results, failures</text>
+<text x="6" y="278" class="hs-k hs-title">Learning · version k</text>
+</svg>
+</div>
+<div lang="zh-CN" data-lang="zh">
+<svg viewBox="0 0 374 286" role="img" aria-label="运行时，系统从环境获得观测，根据状态选择动作。跨版本，系统归档执行证据，生成候选，经独立验收后更新运行版本。">
+<text x="6" y="16" class="hs-t hs-title">运行闭环 · 决策步 t</text>
+<text x="187" y="40" class="hs-t">动作</text>
+<g fill="none" stroke="#81dac5" stroke-width="1.3"><path d="M314 57V37H218 M156 37H60V55m-3.5 -5 3.5 5 3.5 -5 M114 74H131m-5-3.5 5 3.5-5 3.5 M241 74H258m-5-3.5 5 3.5-5 3.5"/></g>
+<rect x="6" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="60" y="78">环境</text>
+<rect x="133" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="187" y="78">状态估计</text>
+<rect x="260" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="314" y="78">策略执行</text>
+<path d="M60 91V189m-4-6 4 6 4-6 M314 191V93m-4 6 4-6 4 6" fill="none" stroke="#c1cec6" stroke-width="1.15"/>
+<path d="M7 141H49M71 141H303M325 141H367" stroke="#58736a" stroke-width=".85" stroke-dasharray="3 4"/>
+<text x="118" y="130" class="hs-channel">轨迹与结果</text>
+<text x="252" y="159" class="hs-channel">已验收版本</text>
+<rect x="6" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="60" y="212">经验库</text>
+<rect x="133" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="187" y="212">候选生成</text>
+<rect x="260" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="314" y="212">独立验收</text>
+<g fill="none" stroke="#efbe7f" stroke-width="1.3"><path d="M114 208H131m-5-3.5 5 3.5-5 3.5 M241 208H258m-5-3.5 5 3.5-5 3.5 M314 225V246H244 M130 246H60V227m-3.5 5 3.5-5 3.5 5"/></g>
+<text x="187" y="250" class="hs-k">验收记录与反例</text>
+<text x="6" y="278" class="hs-k hs-title">学习闭环 · 版本 k</text>
+</svg>
+</div>
+<figcaption><span lang="en" data-lang="en">Two distinct feedback paths. Actions change the observations available to the current policy. Evaluation changes the program or evidence available to its successor.</span><span lang="zh-CN" data-lang="zh">两条反馈路径的作用不同。动作影响当前策略接下来能获得的观测，验收结果影响下一版本能使用的程序和证据。</span></figcaption>
+</figure>
+
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Execution</strong> reads a consistent snapshot <span data-display="inline" data-math="P_k"></span> containing a state estimator, operators, a decision rule and any fitted parameters. Its working state may change at every step. A search tree, recurrent state or running estimate can improve decisions within an episode. If all of it is discarded at reset, that improvement ends with the episode.</span><span lang="zh-CN" data-lang="zh"><strong>运行闭环</strong>读取一致的版本快照 <span data-display="inline" data-math="P_k"></span>，其中包括状态估计器、操作集合、决策规则和已拟合的参数。工作状态可以逐步更新。搜索树、循环网络的隐状态、在线估计量都能改善单次运行中的决策。如果重置时全部清空，这部分收益也会随之消失。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Learning</strong> consumes an evidence batch <span data-display="inline" data-math="E_k"></span> and persistent memory <span data-display="inline" data-math="M_k"></span>. The updater <span data-display="inline" data-math="U"></span> can change the running program, the evidence available to future searches, or both. Its budget <span data-display="inline" data-math="B_k"></span> includes proposal generation, execution, verification and migration.</span><span lang="zh-CN" data-lang="zh"><strong>学习闭环</strong>读取本轮证据 <span data-display="inline" data-math="E_k"></span> 和持久记忆 <span data-display="inline" data-math="M_k"></span>。更新器 <span data-display="inline" data-math="U"></span> 可以修改运行程序，也可以修改下一轮搜索能使用的证据。预算 <span data-display="inline" data-math="B_k"></span> 要覆盖生成提案、运行候选、验证和迁移的全部成本。</span></p>
+
+<div class="shared-equation" data-math="(P_{k+1},M_{k+1})=U(P_k,M_k,E_k,B_k)"></div>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A rejection can leave <span data-display="inline" data-math="P_{k+1}=P_k"></span> while changing the next search through memory. For instance, a counterexample can exclude a family of edits under a specified interface version. A text log that never participates in retrieval, search or evaluation has no effect on this update.</span><span lang="zh-CN" data-lang="zh">候选被拒绝时，<span data-display="inline" data-math="P_{k+1}=P_k"></span>，记忆仍然可以更新。关键在于反例能否在相同接口版本和适用条件下排除一类无效修改。如果日志从不参与检索、搜索或验收，记录再多也不会改变系统的行为。</span></p>
+
+<h2 id="knowledge" class="parallel-text"><span lang="en" data-lang="en">Where knowledge belongs</span><span lang="zh-CN" data-lang="zh">知识应该存在哪里</span></h2>
+
+<p class="parallel-text"><span lang="en" data-lang="en">The form of knowledge determines how it generalizes, what it costs to invoke and how widely an edit propagates. I use three questions to assign it to a component. Who reads it? Under which conditions is it valid? What evidence would make us revoke it?</span><span lang="zh-CN" data-lang="zh">知识的存放位置决定它如何泛化、调用一次有多贵、修改一次会影响多大范围。划分模块时，我会先确定三个问题。谁在决策时读取它？它在什么条件下有效？什么证据足以让系统撤销它？</span></p>
+
+<div class="hs-diagnostic" role="list">
+<div role="listitem"><strong><span lang="en" data-lang="en">Working state</span><span lang="zh-CN" data-lang="zh">工作状态</span></strong><div><span lang="en" data-lang="en">Carries information across decisions within a run. Reset scope and update frequency determine its useful lifetime.</span><span lang="zh-CN" data-lang="zh">在相邻决策间传递信息。重置边界和更新频率决定有效期，适合保存当前信念和搜索进度。</span></div></div>
+<div role="listitem"><strong><span lang="en" data-lang="en">Parameters</span><span lang="zh-CN" data-lang="zh">参数与统计量</span></strong><div><span lang="en" data-lang="en">Share regularities across observations. A change can affect many inputs at once. Validate calibration and coverage over the affected distribution.</span><span lang="zh-CN" data-lang="zh">在多组观测之间共享统计规律。一次更新可能同时改变大量输入的输出，需要检查覆盖范围和校准误差。</span></div></div>
+<div role="listitem"><strong><span lang="en" data-lang="en">Program</span><span lang="zh-CN" data-lang="zh">程序结构</span></strong><div><span lang="en" data-lang="en">Encodes operators, priorities, constraints and fallback conditions. Test their preconditions and the invariants expected by downstream callers.</span><span lang="zh-CN" data-lang="zh">表达操作、优先级、约束和回退条件。需要验证规则的适用前提，以及下游依赖的不变量。</span></div></div>
+<div role="listitem"><strong><span lang="en" data-lang="en">Evidence</span><span lang="zh-CN" data-lang="zh">经验证据</span></strong><div><span lang="en" data-lang="en">Preserves trajectories, counterexamples and failed hypotheses. Version their provenance and expiry conditions so that a past failure can be reconsidered.</span><span lang="zh-CN" data-lang="zh">保留轨迹、反例和失败假设。记录证据来源、依赖版本和失效条件，避免过去的失败永久排除后来可行的方案。</span></div></div>
+<div role="listitem"><strong><span lang="en" data-lang="en">Evaluator</span><span lang="zh-CN" data-lang="zh">评测规范</span></strong><div><span lang="en" data-lang="en">Encodes which outcomes count as improvement. A change to the metric requires rescoring the reference versions on a common basis.</span><span lang="zh-CN" data-lang="zh">规定哪些结果算作改进。指标变化时，需要按新口径重测基准版本，保证跨版本结论可比。</span></div></div>
+</div>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A hybrid system can fit continuous scores inside a fixed program and revise the program that produces and consumes those scores on a slower schedule. The boundary is the interface between the two optimizations. If calibration drifts, every threshold downstream may change behavior even when the signatures and source code stay identical.</span><span lang="zh-CN" data-lang="zh">混合系统可以在固定程序内拟合连续评分，再以较低频率修订产生和使用这些评分的程序。两种优化在模块接口处相互影响。即使函数签名和调用代码完全不变，评分的校准关系一旦漂移，下游所有依赖阈值的决策都可能改变。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">This is why I version the meaning of a signal along with its type. A score used only for ranking tolerates any strictly increasing transformation. The same score compared with a fixed threshold does not. An interface contract that just says “float” cannot protect both callers.</span><span lang="zh-CN" data-lang="zh">因此，接口契约需要记录信号的语义。只用于排序的分数经过严格单调递增变换后，排序仍然不变。同一个分数若要与固定阈值比较，变换后原有决策就可能失效。只声明返回值是浮点数，无法保护这两类调用方。</span></p>
+
+<h2 id="updates" class="parallel-text"><span lang="en" data-lang="en">How feedback constrains program search</span><span lang="zh-CN" data-lang="zh">反馈怎样约束程序搜索</span></h2>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A return measures a trajectory. A patch changes a mechanism. Connecting the two is a credit assignment problem. An observed error is compatible with several causes, including missing observations, an absent operator, premature pruning and an inaccurate evaluator. Passing only the final score to a coding agent leaves these causes unresolved.</span><span lang="zh-CN" data-lang="zh">回报衡量的是整条轨迹，补丁修改的是某个机制。把两者联系起来，需要解决<strong>信用分配</strong>问题。同一个低回报可能来自观测缺失、动作集合不完整、过早剪枝或评估偏差。只把最终分数交给编程智能体，这些原因仍然混在一起。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">I separate the updater into a proposal distribution <span data-display="inline" data-math="q"></span> and an acceptance procedure <span data-display="inline" data-math="V"></span>. Each edit <span data-display="inline" data-math="\delta"></span> is conditional on a version, evidence and memory. Proposal quality controls which programs get evaluated at a fixed budget. Acceptance quality controls which apparent gains persist.</span><span lang="zh-CN" data-lang="zh">我把更新器分成候选生成机制 <span data-display="inline" data-math="q"></span> 和验收机制 <span data-display="inline" data-math="V"></span>。每个改动 <span data-display="inline" data-math="\delta"></span> 都以当前版本、证据和记忆为条件。固定预算下，生成机制决定哪些程序有机会接受评测，验收机制决定哪些收益会被保留下来。</span></p>
+
+<div class="shared-equation" data-math="\delta\sim q(\cdot\mid P_k,E_k,M_k)"></div>
+
+<p class="parallel-text"><span lang="en" data-lang="en">In n+e’s formulation a coding agent supplies the proposal mechanism. It can revise the state representation, add an operator or change search control. That flexibility changes the hypothesis space itself. A fitted parameter update inside a fixed representation explores a smaller, predefined set of changes. Both can coexist in the same system.</span><span lang="zh-CN" data-lang="zh">在 n+e 的设定中，编程智能体承担候选生成工作。它能修改状态表示、引入新操作、改变搜索控制，因而可以改变策略的假设空间。固定表示内的参数拟合则在预先指定的空间里优化。两者可以在同一个系统内协同工作。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">For attribution, record the observations available at the decision, candidates generated, reasons for rejection, computation consumed and the eventual outcome. Change one component and pair evaluations at the same initial conditions and budget. When an action changes later observations, rerun the environment from the intervention point. A recorded continuation describes the original policy.</span><span lang="zh-CN" data-lang="zh">要定位原因，执行记录至少要保留决策时可用的观测、生成过的候选、淘汰理由、计算开销和最终结果。每次干预一个模块，在相同初态和预算下做配对评测。如果动作会改变后续观测，就从干预点重新运行环境。沿用旧轨迹的后半段，只能看到旧策略造成的未来。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A deployable update is a transaction. The proposal declares the changed modules, affected state and expected behavior. The evaluator checks invariants, compares the candidate with protected versions and records both successes and failures. The release switches the program and its compatible state together. The previous pair remains available for rollback. A proposer may add a counterexample, but it cannot quietly redefine the criterion that approves its own change.</span><span lang="zh-CN" data-lang="zh">落到实现上，一次更新应作为一个事务处理。提案声明改动范围、受影响的状态和预期行为。评测器检查不变量，与受保护的版本对照，归档成功和失败的证据。发布时，程序和兼容的状态快照一起切换，上一组快照留作回滚。提案方可以补充反例，但无权自行修改批准这次更新的标准。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">The distinction also limits what can be inferred from the Go results in <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>. The deployed player combines generated code, a search procedure and statistics learned from self-play. Removing the coding agent at inference establishes execution independence. Isolating the code contribution requires crossing old and new programs with compatible learned state while holding the search budget fixed.</span><span lang="zh-CN" data-lang="zh">这个区分也限定了 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 中围棋结果的解释范围。最终棋手同时包含生成的代码、搜索过程和自弈学到的统计量。推理时可以移除编程智能体，说明执行端能独立工作。要估计代码修改的独立贡献，还需固定搜索预算，把新旧程序与兼容的学习状态交叉组合评测。</span></p>
+
+<h2 id="retention" class="parallel-text"><span lang="en" data-lang="en">Continual learning under constraints</span><span lang="zh-CN" data-lang="zh">持续学习的约束条件</span></h2>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A useful update must transfer to fresh observations, respect existing commitments and leave future changes affordable. I treat these as separate constraints. A weighted mean can trade away a rare capability without revealing which commitment was broken.</span><span lang="zh-CN" data-lang="zh">一次有价值的更新需要在新样本上产生收益，保留仍然有效的旧能力，并让后续修改的成本保持可控。这三项需要分别衡量。单一加权均值允许高频任务的收益抵消低频任务的损失，可能掩盖关键能力的退化。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">Let <span data-display="inline" data-math="L_j"></span> denote expected loss under task distribution <span data-display="inline" data-math="j"></span>, <span data-display="inline" data-math="R_j"></span> its approved reference version and <span data-display="inline" data-math="\epsilon_j"></span> the tolerated regression. For candidate <span data-display="inline" data-math="P'"></span> I would require a lower loss on the current target and an upper bound on drift for every protected task <span data-display="inline" data-math="j\in\mathcal A"></span>.</span><span lang="zh-CN" data-lang="zh">令 <span data-display="inline" data-math="L_j"></span> 表示任务分布 <span data-display="inline" data-math="j"></span> 下的期望损失，<span data-display="inline" data-math="R_j"></span> 表示该任务认可的基准版本，<span data-display="inline" data-math="\epsilon_j"></span> 表示可容忍的退化幅度。验收候选 <span data-display="inline" data-math="P'"></span> 时，既要求当前目标有改善，也要求每项受保护任务 <span data-display="inline" data-math="j\in\mathcal A"></span> 的累计退化不超过限额。</span></p>
+
+<div class="shared-equation" data-math="L_j(P')-L_j(R_j)\leq\epsilon_j,\quad j\in\mathcal A"></div>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A fixed reference catches drift that adjacent comparisons miss. If a task’s contract changes, the reference needs an explicit revision. Otherwise preservation can force the learner to retain obsolete behavior. With finite samples, check uncertainty in the paired differences and reserve fresh data for auditing. Repeated selection on the same acceptance set turns it into part of training.</span><span lang="zh-CN" data-lang="zh">固定基准能发现逐版比较遗漏的累计退化。任务定义变化时，必须显式修订基准，否则防遗忘机制反而会固化过时行为。实际只有有限样本，还要估计配对差值的不确定性，并保留未参与选版的新数据做审计。反复依据同一套验收结果挑选版本，这套数据就参与了训练。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Memory compression depends on the next class of updates.</strong> If two traces always induce the same action for every candidate under consideration, their costs can be aggregated by action when the objective is additive and those costs are available. Introduce a new observation that separates the traces and the old aggregate may no longer suffice. Keep the raw evidence or a means to regenerate it wherever the representation is still evolving.</span><span lang="zh-CN" data-lang="zh"><strong>经验能压缩到什么程度，取决于下一轮允许哪些修改。</strong> 如果每个候选策略对两条轨迹都会作出相同选择，各动作成本已知且目标可加，就能把两条轨迹的成本按动作合并。新增一个能区分两者的观测量后，旧汇总就可能不再够用。表示仍在变化的模块，需要保留可复核的原始证据或重建方法。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en"><strong>Maintenance cost depends on coupling.</strong> In <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a>, n+e emphasizes how many interdependent conditions an edit must satisfy. I would measure that burden through the modules that require revalidation, the cost of rebuilding their state and the frequency of regressions outside the intended change. A useful refactor reduces that burden at equal capability.</span><span lang="zh-CN" data-lang="zh"><strong>维护成本取决于耦合。</strong> <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 强调一次修改必须同时满足多少相互依赖的条件。工程上可以跟踪每次修改需要重验的模块数、重建关联状态的成本，以及目标范围之外发生回归的频率。在能力相当时，能持续降低这些成本的重构，才真正扩大了系统未来可承受的修改范围。</span></p>
+
+<h2 id="evaluation" class="parallel-text"><span lang="en" data-lang="en">How to evaluate the learner itself</span><span lang="zh-CN" data-lang="zh">如何判断系统具有持续学习能力</span></h2>
+
+<p class="parallel-text"><span lang="en" data-lang="en">A single final score measures one version on one distribution. To evaluate continual learning, retain a matrix <span data-display="inline" data-math="D_{k,j}=L_j(P_k)"></span> across versions and tasks. Read down a column for retention. Compare the loss on a new task before and after adaptation. Track the evaluation cost of reaching a fixed target at the same time.</span><span lang="zh-CN" data-lang="zh">最终得分衡量一个版本在某个分布上的表现。评估持续学习，需要保留版本与任务的交叉矩阵 <span data-display="inline" data-math="D_{k,j}=L_j(P_k)"></span>。沿同一列观察旧能力是否衰退，比较新任务在适应前后的损失，同时记录达到相同目标所需的评测成本。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">To attribute improvement to memory, start two updaters from the same program. Give one the historical evidence and withhold it from the other. Use the same new tasks, proposal model and total budget. Vary task order and repeat across independent seeds. Include retrieval, failed proposals and verification in the cost. This separates the value of past evidence from the advantage of extra computation.</span><span lang="zh-CN" data-lang="zh">要识别历史记忆的贡献，让两组更新器从同一版程序出发，一组继承经验证据，另一组清空这部分记忆。固定新任务、提案模型和总预算，变换任务顺序，用多个独立随机种子重复评测。成本中计入检索、失败提案和验证，才能分离历史经验与额外算力各自带来的收益。</span></p>
+
+<p class="parallel-text"><span lang="en" data-lang="en">My design criterion is that <strong>past experience must change the cost or quality of a future decision</strong>. The execution loop can use it to choose better actions. The learning loop can use it to eliminate unproductive edits or test a hypothesis more cheaply. The first effect establishes a stronger policy. The second, measured on new tasks under matched budgets, is evidence that the system is getting better at learning.</span><span lang="zh-CN" data-lang="zh">我判断一份经验是否有价值，依据是<strong>它能否改变未来决策的质量或成本</strong>。运行闭环用它选出更好的动作，学习闭环用它排除无效修改，或用更低的成本验证一个假设。前者说明策略能力提高。后者若能在预算相同、任务未见的条件下稳定复现，才有证据说明系统的学习效率也在提高。</span></p>
+</div>
+</body>
+</html>

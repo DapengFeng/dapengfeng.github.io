@@ -140,6 +140,16 @@ function workingSet() {
     cells(53,232,12,1,32,(x,y,i)=>slot(x,y,27,i<7?jade:i<10?ochre:hatch,i<7?jade:i<10?gold:rule));
 }
 
+function policyVersions() {
+  const rejected=path('M0 0C48 -26 22 -96 90 -96',gold,5)+
+    at(90,-96,dot(0,0,22,ochre,gold,4)+path('M-8 -8L8 8M-8 8L8 -8',gold,5));
+  return many(2,i=>at(60+180*i,160,rejected))+
+    path('M60 160C116 186 90 256 158 256H322C390 256 364 186 420 160',jade,6)+
+    dot(240,256,24,pine,jade,4)+path('M229 256l8 8 15 -17',jade,5)+
+    line(60,160,420,160,jade,7)+
+    many(3,i=>at(60+180*i,160,dot(0,0,19,base,jade,5)+dot(0,0,8,jade,'none')));
+}
+
 function tensorStack() {
   return many(3,i=>at(240,224-i*63,group('matrix(1 .34 -1 .34 0 -55)',
     box(0,0,162,162,base,ink,5)+cells(6,6,5,5,30,(x,y,c,r)=>
@@ -162,5 +172,6 @@ export const systems={
   'parallel-libraries-dense-sparse':processor,
   'benchmark-with-evidence':stopwatch,
   'dgx-spark-vs-mac-studio-local-llm':workingSet,
+  'heuristic-learning':policyVersions,
   'series-pytorch-internals':tensorStack,
 };
