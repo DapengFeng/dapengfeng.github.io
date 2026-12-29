@@ -31,7 +31,7 @@
 </head>
 <body>
 <div class="lesson">
-<p class="parallel-text"><span lang="en" data-lang="en">Let me defend the step that made the loss worse. Suppose I give you only the slopes here and let you move each coordinate by at most 0.1. Would you leave any of that allowance unused? In the linear approximation, a slope of 1 buys a reduction of 0.1 and a slope of 100 buys 10. Spending one allowance costs nothing on the other axis.</span><span lang="zh-CN" data-lang="zh">我想替这次走坏的更新辩护一下。假如只给你当前位置的斜率，还规定每个坐标至多走 0.1，你会把位移留一些给明天吗？在线性近似里，斜率是 1 就能省 0.1，斜率是 100 就能省 10。两边的额度各算各的，当然应该全用完。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">On the quadratic bowl from Part 2, move the starting point from (1, 1) to (1, 0.01). Both slopes now read 1. Give each coordinate up to 0.1 to spend. As far as the slopes tell us, moving the full 0.1 along x saves 0.1 in loss, and we can save another 0.1 along y at no cost to x. I’d take both offers if all I had were the slopes.</span><span lang="zh-CN" data-lang="zh">沿用上一期的碗形曲面，把起点从 (1, 1) 挪到 (1, 0.01)。现在两个斜率都等于 1。假设每个坐标最多能走 0.1。照眼前的斜率算，横向走满 0.1，损失能少 0.1。纵向再走满，还能少 0.1，丝毫不占横向的额度。要是手里只有斜率，我也会两边都走满。</span></p>
 
 <h2 class="parallel-text" id="box-step">
   <span lang="en" data-lang="en">The geometry of a sign step</span>
@@ -46,8 +46,8 @@
 <div class="shared-equation" data-math="\begin{aligned} \min_{\lVert d\rVert_\infty\leq\eta} c^\mathsf{T}d &amp;= -\eta\sum_i |c_i|,\\ d_i^\star &amp;= -\eta\,\operatorname{sign}(c_i).\end{aligned}"></div>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">For a positive slope, the left endpoint gives the lowest value. For a negative slope, the right endpoint does. At zero slope all feasible displacements tie on that coordinate and Lion chooses zero. This geometry depends on the chosen axes. Rotating them rotates the box and can change the physical direction of a step.</span>
-  <span lang="zh-CN" data-lang="zh">斜率为正时，沿这一坐标走到左端最划算；斜率为负时则应走到右端。斜率恰好为零时，任意可行位移对线性目标的贡献都相同，Lion 取零位移。这个结论依赖坐标系。旋转坐标轴，也就旋转了允许位移的盒子，原空间里的更新方向可能随之变化。</span>
+  <span lang="en" data-lang="en">For a positive slope, the left endpoint gives the lowest value. For a negative slope, the right endpoint does. At zero slope all feasible displacements tie on that coordinate and Lion chooses zero. This geometry depends on the chosen axes. Rotating them rotates the box and can change the physical direction of a step. Even with fixed axes, a noisy batch leaves us a choice of which slope to trust.</span>
+  <span lang="zh-CN" data-lang="zh">斜率为正时，沿这一坐标走到左端最划算；斜率为负时则应走到右端。斜率恰好为零时，任意可行位移对线性目标的贡献都相同，Lion 取零位移。这个结论依赖坐标系。旋转坐标轴，也就旋转了允许位移的盒子，原空间里的更新方向可能随之变化。即便坐标轴固定了，碰上有噪声的批次，该信哪一次的斜率也得想想。</span>
 </p>
 
 <h2 class="parallel-text" id="momentum">
@@ -66,7 +66,7 @@
   <span lang="en" data-lang="en">With old momentum +1, the <span data-trace="two-averages">two mixtures</span> are 0.9 + 0.1g and 0.99 + 0.01g. They cross zero at −9 and −99. Try g = −12. The first gives −0.3, so the gradient step increases the parameter. The second stores +0.87. <strong>The step has reversed while the memory still points the old way.</strong></span>
   <span lang="zh-CN" data-lang="zh">旧动量为 +1 时，<span data-trace="two-averages">两次加权</span>分别得到 0.9 + 0.1g 和 0.99 + 0.01g，过零点分别是 −9 和 −99。代入 g = −12。第一项为 −0.3，这一步的梯度项让参数增大。第二项存下 +0.87。<strong>这一步已经掉头，动量还指着原来的方向。</strong></span>
 </p>
-<p class="parallel-text"><span lang="en" data-lang="en">Only the second mixture persists. Lion stores one tensor per parameter tensor, ordinary AdamW two. Count activations, gradients and parameter copies separately.</span><span lang="zh-CN" data-lang="zh">只有第二项留给下一步。每组参数，Lion 存一组同形状的状态，常规 AdamW 存两组。激活值、梯度和参数副本另计。</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Give the next batch a zero gradient. The stored +0.87 makes the sign positive again. Only this second mixture survives between updates. Lion stores one tensor per parameter tensor, ordinary AdamW two. Activations, gradients and parameter copies cost extra in either case.</span><span lang="zh-CN" data-lang="zh">假如下一批梯度恰好为零，存下的 +0.87 又会让符号转正。两次加权，只有第二项留给下一步。每组参数，Lion 存一组同形状的状态，常规 AdamW 存两组。两种方法的激活值、梯度和参数副本都要另计。</span></p>
 
 <h2 class="parallel-text" id="overshoot">
   <span lang="en" data-lang="en">When a downhill direction sends the loss uphill</span>
@@ -74,8 +74,8 @@
 </h2>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">Now start at (1, 0.01) with zero momentum, η = 0.1 and λ = 0. Both slopes are 1. The sign step takes y from 0.01 to −0.09. The exact quadratic expansion separates the initial slope from the cost of overshooting. H is diagonal with entries 1 and 100.</span>
-  <span lang="zh-CN" data-lang="zh">再从 (1, 0.01) 出发，动量初值为零，η = 0.1，λ = 0。两边斜率都是 1，符号步却让 y 从 0.01 跨到了 −0.09。这个二次函数的 Hessian 矩阵 H 为对角阵，对角元是 1 和 100。精确展开损失，就能把初始斜率和跨过头的代价分开。</span>
+  <span lang="en" data-lang="en">Return to (1, 0.01) and take away two possible sources of error. Use the exact gradient and start with zero momentum. Set η = 0.1 and λ = 0. Both slopes are 1, so both signs are right. Yet y goes from 0.01 to −0.09. The exact quadratic expansion lets us price that crossing. H is diagonal with entries 1 and 100.</span>
+  <span lang="zh-CN" data-lang="zh">回到 (1, 0.01)，先排除两个可能的干扰。用精确梯度，旧动量置零，取 η = 0.1、λ = 0。两边斜率都是 1，两个符号都选对了。可 y 从 0.01 一步就跨到了 −0.09。这里的 Hessian 矩阵 H 是对角阵，对角元为 1 和 100，精确展开就能算出跨过去的代价。</span>
 </p>
 
 <div data-trace="overshoot-cost" class="shared-equation" data-math="\begin{aligned} f(x,y)&amp;=(x^2+100y^2)/2,\\ g^\mathsf{T}d&amp;=-0.2,\\ \tfrac12 d^\mathsf{T}H d&amp;=\tfrac12(0.1^2+100\cdot0.1^2)=0.505,\\ f(0.9,-0.09)-f(1,0.01)&amp;=+0.305.\end{aligned}"></div>
@@ -84,7 +84,7 @@
   <span lang="en" data-lang="en">The slope promised a saving of 0.2. <span data-trace="overshoot-cost">Curvature added back 0.505</span>, so the loss rose from 0.505 to 0.81. The initial slope is downhill, but the high-curvature coordinate crosses the bottom and climbs the opposite side. At this particular starting point the change is <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>. Any positive step smaller than <span data-math="4/101" data-display="inline"></span> therefore lowers the loss on this iteration. The bound changes with the starting point. Near a smooth minimum a fixed sign step can keep crossing the minimum.</span>
   <span lang="zh-CN" data-lang="zh">顺着初始斜率算，原以为能省下 0.2，<span data-trace="overshoot-cost">曲率这一项却又加回 0.505</span>。两笔合起来，损失净增 0.305，从 0.505 升到了 0.81。出发时确实是下坡，但曲率大的那个坐标越过谷底，又爬上了对面。从这个起点计算，损失变化为 <span data-math="-2\eta+50.5\eta^2" data-display="inline"></span>，所以这一步取小于 <span data-math="4/101" data-display="inline"></span> 的正步长，损失就会下降。换一个起点，这个界限也会变。接近光滑极小点时，固定长度的符号步可能反复跨过极小点。</span>
 </p>
-<p class="parallel-text"><span lang="en" data-lang="en">There is a cheaper fix. Cut both displacements to 0.01 and land at (0.99, 0) with loss about 0.4901. The price is easy to see. Along x we could safely have moved ten times as far. Can we shorten just the step along y?</span><span lang="zh-CN" data-lang="zh">有个更便宜的补救办法。把两步都缩到 0.01，正好落在 (0.99, 0)，损失约 0.4901。代价也摆在这里，原本可以放心走 0.1 的横坐标，现在也只走了十分之一。能不能单独把纵向那一步缩回来？</span></p>
+<p class="parallel-text"><span lang="en" data-lang="en">Cut both displacements to 0.01 and we land at (0.99, 0) with loss about 0.4901. I’d still like to keep the full 0.1 along x. The next article tries shortening y alone. A larger batch might make the signs more reliable, but accuracy of the signs was never the problem in this example.</span><span lang="zh-CN" data-lang="zh">把两边的位移都缩到 0.01，落点是 (0.99, 0)，损失约为 0.4901。我还是舍不得放弃横向那一步能走的 0.1。下一期再试只缩短纵向位移。这一次两个符号都没算错，单靠扩大批量、把方向估得更准，救不回这一步。</span></p>
 
 <h2 class="parallel-text" id="batch-evidence">
   <span lang="en" data-lang="en">What changes with batch size?</span>
@@ -97,8 +97,8 @@
 </p>
 
 <p class="parallel-text">
-  <span lang="en" data-lang="en">In the authors’ ImageNet batch-size sweep, ViT-B/16 trained for 300 epochs at batch size 32K reached 77.9% accuracy with Lion and 75.4% with AdamW. For a new task, match the example budget and tune each learning rate. With k active coordinates the Euclidean length of Lion’s gradient-driven step is <span data-math="\eta\sqrt{k}" data-display="inline"></span>. Copying AdamW’s rate does not control this length. Changing the rate also changes the per-step weight shrinkage ηλ. <a data-citation href="https://github.com/google/automl/tree/master/lion">Batch-size sweep and tuning settings</a> · <a data-citation href="https://arxiv.org/html/2302.06675v4">Chen et al., experiments and limitations</a>.</span>
-  <span lang="zh-CN" data-lang="zh">在作者的 ImageNet 批量扫描实验中，ViT-B/16 训练 300 个 epoch，批量取 32K 时，Lion 和 AdamW 的准确率分别为 77.9% 和 75.4%。换到新任务，应固定处理的样本总数，分别调学习率，再比较验证集表现。若有 k 个坐标的更新方向非零，Lion 的梯度项产生的位移长度就是 <span data-math="\eta\sqrt{k}" data-display="inline"></span>。沿用 AdamW 的学习率，并不能保证位移长度相当；学习率一变，每步权重按比例缩小的幅度 ηλ 也会改变。<a data-citation href="https://github.com/google/automl/tree/master/lion">批量扫描与调参设置</a> · <a data-citation href="https://arxiv.org/html/2302.06675v4">Chen 等人的原论文与实验局限</a>。</span>
+  <span lang="en" data-lang="en">In the authors’ ImageNet batch-size sweep, ViT-B/16 trained for 300 epochs at batch size 32K reached 77.9% accuracy with Lion and 75.4% with AdamW. Those accuracies leave the sign-error probability unmeasured. To test the explanation I’d freeze the weights and momentum, then compare signs from repeated batches of each size against a full-data gradient. For the training comparison, match example budgets and tune rates separately. With k active coordinates the Euclidean length of Lion’s gradient-driven step is <span data-math="\eta\sqrt{k}" data-display="inline"></span>. Copying AdamW’s rate does not control this length. Changing the rate also changes the per-step weight shrinkage ηλ. <a data-citation href="https://github.com/google/automl/tree/master/lion">Batch-size sweep and tuning settings</a> · <a data-citation href="https://arxiv.org/html/2302.06675v4">Chen et al., experiments and limitations</a>.</span>
+  <span lang="zh-CN" data-lang="zh">在作者的 ImageNet 批量扫描实验中，ViT-B/16 训练 300 个 epoch，批量取 32K 时，Lion 和 AdamW 的准确率分别为 77.9% 和 75.4%。这两个准确率还看不出符号判错了几次。要验证上面的解释，我会固定权重和旧动量，按不同批量反复抽样，把每次得到的符号和全量数据的梯度符号相对照。比较实际训练时，再固定样本总数，分别调学习率。若有 k 个坐标的更新方向非零，Lion 的梯度项产生的位移长度就是 <span data-math="\eta\sqrt{k}" data-display="inline"></span>。沿用 AdamW 的学习率，并不能保证位移长度相当；学习率一变，每步权重按比例缩小的幅度 ηλ 也会改变。<a data-citation href="https://github.com/google/automl/tree/master/lion">批量扫描与调参设置</a> · <a data-citation href="https://arxiv.org/html/2302.06675v4">Chen 等人的原论文与实验局限</a>。</span>
 </p>
 </div>
 </body>

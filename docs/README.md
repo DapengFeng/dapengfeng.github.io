@@ -14,7 +14,7 @@ Agent 从根目录 [AGENTS.md](../AGENTS.md)开始，再阅读下列归属文档
 
 | Guide / 文档 | Scope / 内容 |
 | --- | --- |
-| [Content and writing / 内容与写作](authoring/writing.md) | Mission, content structure, titles, summaries, mechanisms, literary observation, examples and revision.<br>使命、内容组织、标题摘要、机制讲解、文学观察、修改示例与审稿。 |
+| [Content and writing / 内容与写作](authoring/writing.md) | Mission, seven editorial questions, reasoning, evidence, literary observation and revision.<br>使命、七个审稿问题、推理与证据、文学观察和修改示例。 |
 | [Articles, series and recommendations / 文章、专题与推荐](authoring/publishing.md) | HTML workflow, metadata, dates, categories, series navigation, and actual recommendation rules.<br>HTML 工作流、元信息、日期、分类、专题导航与实际推荐规则。 |
 | [Bilingual content and reading / 双语内容与阅读](authoring/language.md) | English–Chinese pairing, shared figures, language selection, and translation maintenance.<br>中英对应、图示共用、语言选择与译文维护。 |
 | [Page design and presentation / 页面设计与排版](authoring/presentation.md) | Page roles, hierarchy, responsive layout, figures, controls, formulas, code and compiler examples.<br>页面职责、层级、响应式布局、图示、控件、公式、代码与编译示例。 |
