@@ -7,17 +7,73 @@ import {join, resolve} from 'node:path';
 import {memory} from '../scripts/heuristics/memory.mjs';
 import {readManuscript} from '../scripts/heuristics/manuscript.mjs';
 import {reviewCases} from '../scripts/heuristics/review-cases.mjs';
-import {forManuscript, principles, stateOf} from '../scripts/heuristics/principles.mjs';
+import {forManuscript, principles, stateOf, writingRules} from '../scripts/heuristics/principles.mjs';
 
 function workspace(t) {
   const root = mkdtempSync(join(tmpdir(), 'hs-author-'));
   t.after(() => rmSync(root,{recursive:true,force:true}));
   return root;
 }
+
+function runIn(cwd) {
+  const cli = resolve('scripts/heuristics/cli.mjs');
+  return (args,input) => {
+    const result = spawnSync(process.execPath,[cli,...args],{cwd,input,encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    return result.stdout;
+  };
+}
 const direct = (scope,key='opening') => ({
   mode:'direct', scope, key, rule:'Name the controlling assumption.', check:'Where is the assumption tested?',
 });
 const choose = (store, post) => forManuscript(store.list(),post).map(r => [r.scope,r.key]);
+
+test('genre defaults separate literary revision from explanations without changing local memory', t => {
+  const store = principles(workspace(t));
+  const selected = category => forManuscript(writingRules(store.list()),{category});
+  const travel = selected('travel');
+  assert.deepEqual(travel.map(r => r.key),['attention','visual-evidence']);
+  assert.ok(travel.every(r => r.scope === 'travel' && stateOf(r) === '文体默认'));
+  for (const category of ['math','physics','systems','benchmark','biology']) {
+    assert.deepEqual(selected(category).map(r => r.scope),['technical']);
+  }
+  assert.deepEqual(selected('finance'),[]);
+  assert.deepEqual(store.list(),[]);
+
+  const broad = [direct('all','attention'),direct('all','visual-evidence'),direct('all','accuracy')];
+  store.learn(broad);
+  assert.deepEqual(selected('travel'),[...travel,broad[2]]);
+  assert.deepEqual(selected('finance'),broad);
+  const custom = direct('travel','attention');
+  store.learn([custom,{mode:'mute',scope:'travel',key:'visual-evidence'}]);
+  assert.deepEqual(selected('travel'),[custom,broad[2]]);
+  store.forget('travel','attention');
+  assert.deepEqual(selected('travel'),[travel[0],broad[2]]);
+  assert.ok(store.list().every(r => r.mode !== 'default'));
+});
+
+test('the CLI uses travel defaults in drafting, review and feedback even with a broad style rule', t => {
+  const cwd = workspace(t);
+  const run = runIn(cwd);
+  const file = 'content/posts/trip.html';
+  mkdirSync(join(cwd,'content/posts'),{recursive:true});
+  writeFileSync(join(cwd,file),'<script id="article-metadata">{"draft":true,"title":"Trip","category":"travel"}</script><p data-lang="zh">海边</p>');
+  assert.match(run(['principles']),/travel 文体默认 attention/);
+  run(['learn'],JSON.stringify([direct('all','attention'),direct('all','visual-evidence')]));
+  const brief = run(['writing','travel']);
+  const review = run(['review','trip']);
+  for (const output of [brief,review]) {
+    assert.match(output,/travel · attention/);
+    assert.match(output,/travel · visual-evidence/);
+    assert.doesNotMatch(output,/controlling assumption|assumption tested|technical ·/);
+  }
+  assert.match(brief,/散文/);
+  assert.match(review,/作者的声音/);
+  assert.match(run(['writing','systems']),/technical · reasoning/);
+  run(['feedback','trip','attention','failure']);
+  assert.match(run(['review','trip']),/本篇有未解决反馈/);
+  assert.doesNotMatch(run(['writing','systems']),/待复核/);
+});
 
 test('the narrowest active scope wins and an explicit exception can be undone', t => {
   const root = workspace(t);
@@ -121,15 +177,10 @@ test('compacting independent patches preserves their meaning, source counts, pre
 
 test('the CLI uses previously distilled feedback for a new brief and a bilingual draft, then forgets it', t => {
   const cwd = workspace(t);
-  const cli = resolve('scripts/heuristics/cli.mjs');
+  const run = runIn(cwd);
   const dir = join(cwd,'content/posts');
   mkdirSync(dir,{recursive:true});
   writeFileSync(join(dir,'test-draft.html'),'<script id="article-metadata">{"draft":true,"title":"Draft","category":"physics","series":{"id":"motion"}}</script><body><p data-lang="zh">加速度</p><p data-lang="en">Acceleration</p>');
-  const run = (args,input) => {
-    const result = spawnSync(process.execPath,[cli,...args],{cwd,input,encoding:'utf8'});
-    assert.equal(result.status,0,result.stderr);
-    return result.stdout;
-  };
   run(['learn'],JSON.stringify([direct('series/motion')]));
   assert.match(run(['writing','physics','--series','motion']),/controlling assumption/);
   const brief = run(['writing','physics']);

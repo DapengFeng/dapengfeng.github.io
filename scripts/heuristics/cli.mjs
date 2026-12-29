@@ -12,7 +12,7 @@ import {policy, policyFile, orderForReader, readingOrder, readingOrderFile} from
 import {readingCommand, readingHints} from './reading-workflow.mjs';
 import {changedPaths, projectDecision, projectExamples} from './project.mjs';
 import {writingBrief, writingDecisions} from './writing.mjs';
-import {definitions, principles, forManuscript, stateOf} from './principles.mjs';
+import {definitions, principles, forManuscript, stateOf, writingRules} from './principles.mjs';
 import {draftingView, semantic, semanticReplay} from './semantic.mjs';
 import {readManuscript, reviewPassages} from './manuscript.mjs';
 import {reviewCases} from './review-cases.mjs';
@@ -21,6 +21,7 @@ import {searchDecision} from './search.mjs';
 
 const local = memory('.heuristics');
 const author = principles('.heuristics');
+const currentRules = () => writingRules(author.list());
 const journal = feedback('.heuristics');
 const summaries = semantic('.heuristics');
 const help = `npm run hs -- plan [files...]           根据工作区或指定文件排定检查
@@ -28,7 +29,7 @@ const help = `npm run hs -- plan [files...]           根据工作区或指定�
              writing <slug|category>   查看写作原则，新稿可加 --series <id> 和 --tag <tag>
              review <slug>             对照中英文稿件检查写作原则
              cases [category]          查看审稿中反复遇到的问题和原文实例
-             principles                查看本机写作原则及适用范围
+             principles                查看文体默认原则、本机偏好及适用范围
              learn                     从标准输入接收 Agent 提炼的原则数组
              unlearn <scope> <key>     移除指定范围的一条写作原则
              feedback <slug> <key> <failure|reward>  记录作者对本稿某条原则的反馈
@@ -89,7 +90,7 @@ function show(decision, preferred, origin = decision?.id, limit = Infinity) {
 }
 
 async function writing(post, preferred, {review = false, limit} = {}) {
-  const applicable = forManuscript(author.list(), post);
+  const applicable = forManuscript(currentRules(), post);
   const decision = post.slug ? writingDecisions([post])[0] : writingBrief(post.category);
   show(decision, preferred, decision.id, limit);
   if (applicable.length) {
@@ -139,7 +140,7 @@ async function readJSON() {
 async function learn() {
   const items = await readJSON();
   const rows = author.learn(items,readManuscript);
-  summaries.prune(rows);
+  summaries.prune(writingRules(rows));
   for (const row of rows) {
     if (items.some(item => item.scope === row.scope && item.key === row.key)) {
       console.log(row.scope, row.key, stateOf(row));
@@ -152,7 +153,7 @@ const label = r => '[' + r.scope + ' · ' + r.key + ']';
 async function reportSummaries(candidates) {
   const groups = summaries.list();
   if (!candidates && !groups.length) return;
-  const result = semanticReplay(author.list(),await loadContent(),journal.list(),groups);
+  const result = semanticReplay(currentRules(),await loadContent(),journal.list(),groups);
   console.log('已回放',result.total,'篇，简写覆盖',result.affected,'篇。写作提示正文合计',
     result.after,'字，节省',result.before-result.after,'字。');
   for (const [id,hit] of result.hits) {
@@ -178,7 +179,7 @@ async function semanticCommand(args) {
   }
   if (!(action === 'preview' && args.length === 1 || action === 'apply' && args.length === 2)) throw Error(help);
   const spec = await readJSON();
-  const input = [spec,author.list(),await loadContent(),journal.list()];
+  const input = [spec,currentRules(),await loadContent(),journal.list()];
   if (action === 'apply') return console.log('已启用本机简写组',summaries.apply(id,...input));
   const {core,group,examples,token} = summaries.preview(...input);
   const compare = (r,s) => console.log(label(r),r.rule,'\n  简写',s,'\n  原检查',r.check);
@@ -295,7 +296,7 @@ async function main([command = 'plan', ...args]) {
   if (command === 'feedback' && args.length === 3) {
     const [slug,key,outcome] = args;
     const post = readManuscript(slug);
-    const rule = forManuscript(author.list(),post).find(r => r.key === key);
+    const rule = forManuscript(currentRules(),post).find(r => r.key === key);
     if (!rule) throw Error('本稿没有启用这条原则。');
     const id = journal.writing(post,rule,outcome);
     console.log('已记录本机写作反馈',id);
@@ -313,17 +314,16 @@ async function main([command = 'plan', ...args]) {
     const {before,after} = journal.compact();
     console.log('运行记录 ' + before + ' 条，合并后 ' + after + ' 条。');
     console.log('写作原则共 ' + bindings + ' 条范围记录，保留 ' + count + ' 个独立定义。');
-    summaries.prune(author.list());
+    summaries.prune(currentRules());
     return reportSummaries(false);
   }
   if (command === 'unlearn' && args.length === 2) {
     author.forget(...args);
-    summaries.prune(author.list());
+    summaries.prune(currentRules());
     return console.log('已移除本机写作原则。');
   }
   if (command === 'principles' && !args.length) {
-    const rows = author.list();
-    if (!rows.length) console.log('本机尚无写作原则。');
+    const rows = currentRules();
     for (const group of definitions(rows)) {
       const [row] = group;
       console.log(group.map(r => r.scope + ' ' + stateOf(r)).join('、'),row.key,row.rule || '');

@@ -8,7 +8,7 @@ const reviews = {
   ],
   travel: [
     ['photos', '核对照片、图注与相邻段落中的地点和先后次序'],
-    ['observation', '找出支撑感受的现场细节，检查转场是否符合实际行程'],
+    ['observation', '连读相邻两段，留意视线、脚步或心绪在哪里转了弯'],
   ],
   math: [
     ['derivation', '重新推导最难的一步，指出用到的前提'],
@@ -51,9 +51,11 @@ export function writingDecisions(posts) {
     const {actions} = brief;
     const first = post.headings?.find(h => h.level === 2)?.titleZh;
     if (first) actions[0].label = `对照首节「${first}」，${actions[0].label}`;
+    const decision = {...brief, id: `writing/${post.slug}`, title: post.title};
+    if (post.category === 'travel') return decision;
     if (post.hasCode) actions.push(review('code', '文中含代码块，选一组输入对照正文，区分预期输出与实测结果'));
     if (post.hasReadingDemos) actions.push(review('demo', '文中有交互演示，检查初始画面能否直接看出所讲的关系'));
     if (post.series?.part > 1) actions.push(review('continuity', `这是专题第 ${post.series.part} 期，检查沿用的前提与本期新增的判断`));
-    return {...brief, id: `writing/${post.slug}`, title: post.title};
+    return decision;
   });
 }

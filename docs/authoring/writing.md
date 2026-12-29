@@ -12,9 +12,9 @@ These standards guide new work and revision; they do not claim every existing pa
 
 ## Attention is all you need
 
-Give each passage one thing worth noticing. Ask what the reader would predict, put the decisive detail within sight and explain how it changes that prediction. A turn in a story can do the work of a number in a proof. Cut a repetition or a competing aside before adding emphasis. The [presentation guide](presentation.md) describes how to connect evidence to text.
+Start with the kind of attention the piece needs. In a technical explanation, let readers predict an outcome and see what changes that prediction. In a [travel essay](#write-observation-before-declaring-emotion--先写观察再让情绪发生), give readers time to notice what the writer noticed. A pause or a return to an earlier image can carry meaning. The [presentation guide](presentation.md) covers how to connect text and images.
 
-每一段都要知道，读者此刻最该看哪里。先引出一个值得判断的问题，让关键证据出现在读者眼前，再写清这个细节怎样改变判断。它可以是两条曲线交换位置的那一步，也可以是照片里一个容易错过的眼神。若两处内容同时争夺注意力，先删去重复与岔题的文字。图文联动见[设计与排版](presentation.md)。
+先分清读者在读什么。技术文章让读者试着预判结果，再看哪条证据改变了判断。[游记](#write-observation-before-declaring-emotion--先写观察再让情绪发生)给读者时间，顺着作者的目光看一看。多停一会儿，或隔几段再写同一件东西，都可能有用意。图文联动见[设计与排版](presentation.md)。
 
 ## Write the investigation into the essay / 把判断的来龙去脉写出来
 
@@ -22,19 +22,19 @@ Read n+e’s two essays together. In [Learning Beyond Gradients](https://trinkle
 
 把 n+e 的两篇文章连起来读。[Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout) 里，挡板接得住球，分数却停在 387。回放让人看出，继续提高接球精度会错过真正的问题。到了 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/)，作者重读自己对 ImageNet 的判断。上一次试验究竟测到了方法的极限，还是当时写代码的智能体的极限？一次有证据的改口，就成了下一篇的起点。
 
-Use these seven questions to edit the reasoning. Keep the author’s voice and the existing layout. Choose the questions that serve the piece and leave the checklist out of the published text.
+Use these seven questions to edit explanatory writing. Keep the author’s voice and the existing layout. Choose the questions that serve the piece and leave the checklist out of the published text.
 
-用以下七个问题审稿，保留作者的声音与现有布局。按题材取舍，正文不必出现这份清单，也不必分成七节。
+以下七个问题用于讲解类文章的审稿。保留作者的声音与现有布局，按题材取舍，正文不必出现这份清单，也不必分成七节。
 
 | Principle / 原则 | What to look for / 审稿时看什么 |
 | --- | --- |
 | Curiosity / 好奇心 | Find the detail a plausible explanation leaves unexplained. If the summary gives the answer, open with the decision it changes. Resolve the question without withholding essential facts.<br>找出一个现有解释说不通的细节。摘要已经给出结果时，正文从它改变的决定写起。前文提出的问题要有着落，别靠隐去关键条件制造悬念。 |
 | Participation / 参与感 | Give readers enough information to make a prediction before naming the method. An unchanged input and two possible outcomes often suffice. A question mark or a widget alone does little.<br>先给读者足够的条件，让他能自己猜一次，再引出方法。固定一个输入，摆出两种可能的结果，往往就够了。问号和按钮本身不能代替思考。 |
-| Specificity / 具体性 | Follow one object through the hard parts. Keep the same element, unit and notation when moving from a diagram to an equation or code. In a travel essay a detail can change meaning when seen again.<br>带着同一个具体对象走过难点。图、公式、代码中的元素、单位和记号要能对上。游记中，同一处景物再看一眼，也许就有了另一层意思。 |
+| Specificity / 具体性 | Follow one object through the hard parts. Keep the same element, unit and notation when moving from a diagram to an equation or code.<br>带着同一个具体对象走过难点。图、公式、代码中的元素、单位和记号要能对上。 |
 | Causality / 因果性 | Show where the intuitive solution fails and what observation would distinguish competing explanations. Introduce a tool when that gap calls for it. If two conditions changed, say what the comparison cannot isolate.<br>写清直觉在哪一步失效，怎样观察才能区分两种解释。读者知道缺了什么，再引出工具。如果同时改了两个条件，指出这次比较还无法分辨哪一个在起作用。 |
 | Evidence / 证据 | Attribute reported results, label constructed examples and separate measurements from explanations and forecasts. Include a counterexample or an unsuccessful attempt when it changes the claim. Keep enough detail to check it.<br>说清谁测到了什么，标明构造算例，分清实测、解释与预测。会改变结论的反例或失败尝试值得保留，也要给读者留下核查的条件。 |
 | Personal judgment / 个人性 | State which explanation or trade-off matters and why. Name evidence that could change the choice. Never invent a trial, a memory, a past belief or a conversion to give the author a voice.<br>写清作者看重哪条证据、愿意作何取舍、什么会让判断改变。不要为了显得有个性，虚构一次实验、一段回忆、一个原先的信念或一次顿悟。 |
-| Continuity / 延续性 | Close the opening question. Where a genuine uncertainty remains, name the next discriminating test. A sequel can revisit the earlier claim and show what changed. A scene can end on an image.<br>先回应开头。确有疑问未决时，说明下一次怎样验证才能分出高下。续篇可以带着新证据重审旧判断，不预告尚无着落的内容。游记可以停在一个画面上。 |
+| Continuity / 延续性 | Close the opening question. Where a genuine uncertainty remains, name the next discriminating test. A sequel can revisit the earlier claim and show what changed.<br>先回应开头。确有疑问未决时，说明下一次怎样验证才能分出高下。续篇可以带着新证据重审旧判断，不预告尚无着落的内容。 |
 
 Read across each section break. Does the last observation make the next step useful? Then cover the conclusion. Can readers reconstruct it from the evidence on the page, and tell where your judgment begins? Check both language editions independently.
 
@@ -72,9 +72,9 @@ Keep a readable main path, with optional derivations, full programs or secondary
 
 保留清楚的主阅读线，必要时在近旁提供可选推导、完整程序或次要对比；理解结论必需的前提不能藏在折叠区，也不应要求读者操作控件或跳到外站才能获得主要解释。每篇文章在所需基础范围内应能独立读懂，专题可链接已有基础，避免整段重复。
 
-Make navigation describe the published content it leads to. Categories group subjects, series establish a learning sequence, and related reading connects questions. Do not add a category for a single keyword or label unrelated articles as a course. Give each article a concrete starting question. Retain evidence, stable references and meaningful further reading so readers can check a result or return later.
+Make navigation describe the published content it leads to. Categories group subjects, series establish a learning sequence, and related reading connects questions. Do not add a category for a single keyword or label unrelated articles as a course. Give each explanation a concrete starting question. Retain evidence, stable references and meaningful further reading so readers can check a result or return later.
 
-导航应准确描述它指向的已发布内容：分类组织主题，专题建立学习顺序，相关阅读连接问题。不为一个关键词就新增分类，也不把无关文章包装成课程。每篇文章从一个具体问题入手，保留依据、稳定引用与有联系的延伸阅读，方便读者核对、回看或继续探索。
+导航应准确描述它指向的已发布内容。分类组织主题，专题建立学习顺序，相关阅读连接问题。不为一个关键词就新增分类，也不把无关文章包装成课程。讲解类文章从一个具体问题入手，保留依据、稳定引用与有联系的延伸阅读，方便读者核对、回看或继续探索。
 
 Depth should follow the question. A short observation need not acquire an experiment, and a technical derivation need not acquire a travel-style ending. Choose a form that provides enough evidence and room to think, then stop when the promise is fulfilled. Article count, word count, animation count and repeated engagement prompts are not content goals.
 
@@ -131,6 +131,10 @@ Apply the evidence distinctions in the preceding section to a fair comparison: i
 按上一节的证据规则组织公平比较：明确共同任务与正确性要求，交代实现方式或测量边界上的差异。保留已知的主机竞争及其他影响结论的条件，在繁忙主机上测得的结果不能在总结中变成空闲环境下的普遍排名。通过[性能实验指南](../development/testing.md#recorded-performance-experiments--已记录的性能实验)提供记录结果与复现流程，不在本规范重复维护命令。
 
 ## Write observation before declaring emotion / 先写观察，再让情绪发生
+
+When revising a travel essay, read the passage aloud with the paragraphs on either side. In the Chaoshan essay, the chopsticks slow down before the writer puts the fans away. Cutting that pause would hurry the departure. Preserve such turns in both languages. During a site-wide edit, check the author’s voice, the order of scenes and how the photographs fit. Leave the prose intact when the only reason to change it is a preference for a faster opening or a more explicit conclusion.
+
+修改游记时，把想改的句子连同前后两段读出声。潮汕篇里，吃到后来，筷子慢了，人也想再坐一会儿。删掉这一停顿，收扇离开的那一刻就来得太急。中英文都要留住这样的节奏。全站审稿时，核对作者的语气、场景衔接和照片位置。别为了加快开场或点明结论而改写原文。
 
 In travel and personal essays, choose the details that distinguish this place or moment: the lettering of a sign, the spacing of boats, the color of water against stone. Let a change of scene, scale or pace carry the reader. Vary longer descriptive sentences with shorter ones that let an image settle. Do not attach a metaphor to every object; a precise detail often needs no embellishment.
 

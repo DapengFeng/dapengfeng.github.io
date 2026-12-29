@@ -83,7 +83,9 @@ test('distinguishes early activity from sustained activity, and never assumes wh
   assert.equal(improved.kind, 'improved');
   assert.equal(improved.metric, 'depth');
   assert.match(improved.advice, /保留/);
-  assert.match(compare([20,19,10], [20,2,1], post('trip',{category:'travel'})).advice, /现场/);
+  const trip = post('trip',{category:'travel'});
+  assert.match(compare([20,19,10], [20,2,1], trip).advice, /现场.*节奏/);
+  assert.match(compare([50,40,30], [50,40,9], trip).advice, /图文.*保留原有叙事顺序/);
 });
 
 test('weak or concentrated changes and short pieces give no unwarranted revision prompt', () => {

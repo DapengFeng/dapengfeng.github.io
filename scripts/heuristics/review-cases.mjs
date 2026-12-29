@@ -48,10 +48,10 @@ const checks = [
   },
   {
     categories:['travel'],
-    question:'删掉泛泛的感叹，照片和相邻段落还能让人看见哪一处独有的细节？',
+    question:'照片留住了哪一刻？顺着作者的目光再读一遍，文字又带你看见了什么？',
     examples:[
-      ['chaoshan-streets-and-sea#shantou-arcades','跟着字牌的顺序，把视线从街心带回檐下。'],
-      ['jiuzhaigou-water-and-mountains#under-the-surface','等水纹过去，再辨认水里的树枝究竟是倒影还是倒木。'],
+      ['chaoshan-streets-and-sea#shantou-arcades','从檐下仰头看招牌，再看招牌之间只剩一线的天空。'],
+      ['jiuzhaigou-water-and-mountains#under-the-surface','水底石头的颜色看得分明，目光在石块和树影间来回，却拿不准水有多深。'],
     ],
   },
 ];

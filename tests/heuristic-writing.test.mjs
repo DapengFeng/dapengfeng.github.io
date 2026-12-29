@@ -60,6 +60,8 @@ test('writing reviews use public headings and structure without changing posts o
   assert.deepEqual(writingDecisions([{...post, minutes: 120}]), [decision]);
   assert.doesNotMatch(writingBrief('systems').actions[0].label, /如何选择内核/);
   assert.deepEqual(ids(writingBrief('systems')), ['mechanism', 'evidence']);
+  const [journal] = writingDecisions([{...post,category:'travel'}]);
+  assert.deepEqual(ids(journal), ['photos','observation']);
 });
 
 test('a financial article stays in its category even with code', () => {

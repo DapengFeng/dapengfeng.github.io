@@ -77,7 +77,7 @@ function diagnose(signal, post, peers) {
     signal.kind = signal.metric = 'entry';
     signal.priority = 3;
     const first = {
-      travel:'试把一处现场细节移到开头',
+      travel:'先看首张照片是否加载顺畅，开篇的现场描写是否被打断。保留原有行文节奏',
       benchmark:'试在首段用一组实测结果说明哪种负载适合哪种方案',
       finance:'试在首段提出一个能从文中数字核实的决策问题',
     }[post.category] ?? '核对标题承诺，试把首个具体问题或结果移到首段';
@@ -94,7 +94,7 @@ function diagnose(signal, post, peers) {
       return;
     }
     const step = {
-      travel:'只调整一张照片与相邻段落的先后',
+      travel:'先核对图文是否错位，转场是否被图片截断。保留原有叙事顺序',
       biology:'在一个关键结论旁补上能区分两种解释的实验对照',
       systems:'选一个具体输入，补上系统作出选择前后的状态变化',
     }[post.category] ?? '选一处关键推理，补一个可复算的中间步骤';

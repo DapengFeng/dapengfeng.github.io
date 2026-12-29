@@ -12,6 +12,7 @@ Run commands from the repository root. Build before searching or running browser
 
 ```sh
 npm run hs -- plan
+npm run hs -- writing travel
 npm run hs -- writing systems
 npm run hs -- writing heuristic-learning
 npm run hs -- reader optimizers-02-adaptive-steps
@@ -83,6 +84,14 @@ The local `.heuristics/semantic.json` holds short wording and references to spec
 本机 `.heuristics/semantic.json` 保存简写和原原则的版本引用。`writing` 和 `plan` 先按范围选定原则，再应用简写。任一方缺失、被覆盖、停用、仍待验证，或该版仍有未解决的失败时，这一对恢复原文。其他组合独立生效。`review` 逐条保留原检查问题，反馈仍归原版本。`compress` 报告各稿写作提示累计节省的字符数，这个数字只衡量篇幅。站点构建不读取简写。
 
 ## Writing memory / 写作记忆
+
+The [genre defaults](../../scripts/heuristics/principles.mjs) apply even on a fresh checkout. The `travel` category has its own `attention` and `visual-evidence` rules. They take precedence over the same keys in `all`. The `technical` categories share a `reasoning` rule. Finance retains its own prompts. See the [writing guide](../authoring/writing.md#attention-is-all-you-need) for the editorial distinction. Store advice about a particular style in the relevant category or in `technical`. Reserve `all` for requirements that genuinely apply across genres.
+
+新检出的仓库也有[文体默认原则](../../scripts/heuristics/principles.mjs)。游记用 `travel` 下的 `attention` 和 `visual-evidence` 覆盖 `all` 下的同名原则。技术类文章共用 `technical` 下的 `reasoning`，金融类沿用自己的审稿提示。两种写法的区别见[写作规范](../authoring/writing.md#attention-is-all-you-need)。学习文体偏好时，按适用范围选具体分类或 `technical`，只有跨文体通用的要求才用 `all`。
+
+`principles` marks defaults separately from author feedback. A local rule or mute at the same scope and key takes precedence once active. Removing it restores the default. Planning, writing, review, feedback and semantic replay resolve the same rules. When travel reading figures fall, check image loading and placement before considering changes to the prose.
+
+`principles` 区分文体默认原则和作者反馈。同范围、同键的本机原则或停用记录生效后优先，移除后恢复默认。规划、起草、审稿、反馈和语义回放都按同一套规则选取原则。游记的阅读指标下降时，先查照片加载和图文位置，不凭停留时长改写正文。
 
 Writing principles guide the author's next draft. The agent doing the writing interprets the current exchange. No background process reads chat history. The author can give feedback in ordinary language. Only the agent needs the commands below.
 

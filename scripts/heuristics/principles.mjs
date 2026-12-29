@@ -14,6 +14,32 @@ const validScope = scope => ['all', 'technical'].includes(scope) || subjects.has
 const same = (a,b) => a.scope === b.scope && a.key === b.key;
 const invalid = () => { throw Error('写作原则格式无效。请按反馈指南只提交提炼后的原则和验收问题。'); };
 
+// Use the same keys as broad editorial advice so the genre wins before
+// semantic compression, feedback attribution and review. Keep defaults out
+// of the author's private journal and separate from observed preferences.
+const genreDefaults = [
+  {
+    mode:'default', scope:'travel', key:'attention',
+    rule:'让读者跟着作者的目光和脚步走。保留散文的长短句、停顿与前后照应，结尾可以停在一个画面上。',
+    check:'把开头和结尾连起来读。哪些重现的细节有了新的意味？删去一句，是否也删掉了转场、余味或作者的声音？',
+  },
+  {
+    mode:'default', scope:'travel', key:'visual-evidence',
+    rule:'照片留住现场，文字写照片之外的感受。地点和经历以作者提供的材料为准，不虚构见闻。',
+    check:'逐张核对地点与相邻文字。哪些细节在照片里看得见，哪些来自作者的回忆？图注有没有说得太满？',
+  },
+  {
+    mode:'default', scope:'technical', key:'reasoning',
+    rule:'从问题和约束推到机制，用推导、算例或实测检验关键判断，写清适用边界。',
+    check:'读者能否复核从前提到结论的关键一步？换掉哪个条件，判断会改变？',
+  },
+];
+
+export function writingRules(rows) {
+  const defaults = genreDefaults.filter(d => !rows.some(r => same(r,d) && stateOf(r) !== '待验证'));
+  return [...defaults, ...rows];
+}
+
 export function validateText(text) {
   if (typeof text !== 'string' || text.length > 200 || text.trim().length < 4 ||
       /[\p{Cc}\p{Cf}<>@\x60]|https?:\/\/|\/home\/|\/Users\/|(?:api[_-]?key|token|password)\s*[:=]/iu.test(text)) invalid();
@@ -46,6 +72,7 @@ function validate(row, stored = false) {
 }
 
 export function stateOf(row) {
+  if (row.mode === 'default') return '文体默认';
   if (row.mode === 'mute') return '停用';
   if (row.mode === 'direct') return '明确要求';
   return row.sources.length >= 2 ? '多篇确认' : '待验证';
