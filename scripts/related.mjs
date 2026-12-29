@@ -10,7 +10,7 @@ function counts(text){const map=new Map();for(const t of tokens(text))map.set(t,
 function unit(vector){const norm=Math.hypot(...vector.values());return new Map([...vector].map(([t,v])=>[t,norm?v/norm:0]));}
 function similarity(a,b){let sum=0;for(const [t,v]of a)sum+=v*(b.get(t)||0);return sum;}
 function tagSet(post){return new Set((post.tags||[]).map(t=>t.normalize('NFKC').trim().toLowerCase()));}
-export function createRelatedRecommender(posts){
+export function createRelatedRecommender(posts,{includeSignals=false}={}){
  const eligible=posts.filter(p=>!p.draft&&!p.archiveOnly),documents=new Map(),frequency=new Map();
  for(const post of eligible){
   const fields=[
@@ -43,8 +43,8 @@ export function createRelatedRecommender(posts){
    const sameSeries=Boolean(post.series?.id&&post.series.id===candidate.series?.id);
    const series=sameSeries ? .24+.08/(1+Math.abs(post.series.part-candidate.series.part)):0;
    const score=.75*content+.2*(union?shared/union:0)+series+(post.category===candidate.category ? .03 : 0);
-   return {candidate,score,relevant:sameSeries||shared>0||content>=.065};
+   return {candidate,score,shared,content,sameSeries,relevant:sameSeries||shared>0||content>=.065};
   }).filter(item=>item.relevant).sort((a,b)=>b.score-a.score||a.candidate.slug.localeCompare(b.candidate.slug))
-   .slice(0,Math.max(0,limit)).map(item=>item.candidate);
+   .slice(0,Math.max(0,limit)).map(item=>includeSignals?item:item.candidate);
  };
 }

@@ -42,6 +42,10 @@ Read across each section break. Does the last observation make the next step use
 
 ## Decide what the reader will gain / 先想清读者能得到什么
 
+Consult the [local writing memory](../development/heuristics.md#writing-memory--写作记忆) while planning. Check the resulting editorial choices against the actual draft in both languages.
+
+构思时查阅[本地写作记忆](../development/heuristics.md#writing-memory--写作记忆)。定稿前回到中英文正文，核对这些写作选择是否合适。
+
 Before drafting, write a short working note: who is reading, what they already know, what question or experience holds the piece together, and what they should understand or notice afterward. Identify the evidence, photograph or example that can carry that promise. This is a drafting aid, not a block that must appear on the page. Narrow an oversized promise instead of padding the article to match it.
 
 动笔前用几句工作笔记说明：读者是谁、已有何种基础、什么问题或体验贯穿全文、读完能理解或注意到什么，再找出支撑这个承诺的证据、照片或例子。这是写作工具，不必作为说明框展示在页面上。承诺过大时收窄主题，不为凑成“全面介绍”填充内容。

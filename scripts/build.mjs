@@ -10,7 +10,7 @@ import {loadContent} from './content.mjs';
 import {site,categories,escape as e} from './config.mjs';
 import * as templates from './templates.mjs';
 import {collectSeries,seriesMetadata} from './series.mjs';
-import {createRelatedRecommender} from './related.mjs';
+import {siteRecommender} from './heuristics/policy.mjs';
 import {localizePage,dictionary} from './i18n.mjs';
 import {optimizePage,writeSharingImages} from './seo.mjs';
 import {seal} from './profile.mjs';
@@ -20,7 +20,7 @@ import {buildIllustrations,articleImage} from './illustrations.mjs';
 import {publicationPages,publicationSearch,bibliography} from './publications.mjs';
 export async function build(){
  const {entries}=await loadDailyMath(),today=dateInfo().date;
- const posts=await loadContent(),series=collectSeries(posts),recommend=createRelatedRecommender(posts);
+ const posts=await loadContent(),series=collectSeries(posts),recommend=siteRecommender(posts);
  await fs.rm('dist',{recursive:true,force:true});await fs.mkdir('dist/assets',{recursive:true});
  await fs.cp('content/assets','dist/assets/content',{recursive:true});
  async function write(file,content){await fs.mkdir(path.dirname('dist/'+file),{recursive:true});await fs.writeFile('dist/'+file,content);}

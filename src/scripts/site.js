@@ -84,20 +84,21 @@
   }
   let searchData=null,loading=null;
   async function loadSearch(){if(searchData)return searchData;if(!loading)loading=fetch('/search-index.json').then(r=>{if(!r.ok)throw Error('Search unavailable');return r.json();}).then(data=>searchData=data).catch(error=>{loading=null;throw error;});return loading;}
-  function searchScore(record,tokens){
+  function searchScore(record,tokens,feature){
     const fields=[
-      [[record.title,record.titleEn].join(' '),100],
-      [(record.tags||[]).join(' '),60],
-      [[record.description,record.descriptionEn].join(' '),20],
-      [[record.searchText,record.searchTextEn,record.searchTextZh].join(' '),1],
-    ].map(([text,weight])=>[text.toLowerCase(),weight]);
-    let score=0;
+      [[record.title,record.titleEn].join(' '),100,'title-match'],
+      [(record.tags||[]).join(' '),60,'tag-match'],
+      [[record.description,record.descriptionEn].join(' '),20,'description-match'],
+      [[record.searchText,record.searchTextEn,record.searchTextZh].join(' '),1,'body-match'],
+    ].map(([text,weight,signal])=>[text.toLowerCase(),weight,signal]);
+    let score=0,preferred=false;
     for(const token of tokens){
       const match=fields.find(([text])=>text.includes(token));
-      if(!match)return -1;
+      if(!match)return null;
       score+=match[1];
+      if(feature===match[2])preferred=true;
     }
-    return score;
+    return {score,preferred};
   }
   function excerpt(record,locale,tokens){
     const fallback=locale==='en'?(record.descriptionEn||record.description):(record.description||record.descriptionEn);
@@ -119,7 +120,16 @@
     const query=input.value.trim().toLowerCase();
     try { const all=await loadSearch(); if(query!==input.value.trim().toLowerCase())return;
       const tokens=query.split(/\s+/).filter(Boolean);
-      const found=all.map((record,order)=>({record,order,score:searchScore(record,tokens)})).filter(item=>item.score>=0).sort((a,b)=>b.score-a.score||a.order-b.order).slice(0,12).map(item=>item.record);
+      const rule=/\p{Script=Han}/u.test(query)?input.dataset?.rankZh:input.dataset?.rankEn;
+      const [feature,lift]=(rule||'').split(':');
+      const matches=all.map((record,order)=>({record,order,...searchScore(record,tokens,feature)}))
+        .filter(item=>item.score>=0).sort((a,b)=>b.score-a.score||a.order-b.order).slice(0,12);
+      // Apply the reviewed promotion only to the same ten candidates used in replay.
+      if(feature) {
+        matches.forEach((item,i)=>{item.priority=i-(i<10&&item.preferred?Number(lift)+0.5:0);});
+        matches.sort((a,b)=>a.priority-b.priority);
+      }
+      const found=matches.map(item=>item.record);
       results.innerHTML=found.length?found.map(p=>`<a class="search-result" href="${esc(p.url)}">${p.cover?`<img class="search-thumb" alt="" width="88" height="58" loading="lazy" src="${esc(p.cover)}">`:''}<small>${p.date?esc(p.date)+' · ':''}${bi(p.categoryEn||'Note',p.categoryZh||'笔记')}</small><strong>${p.title===p.titleEn?esc(p.title):bi(p.titleEn||p.title,p.title||p.titleEn)}</strong><span>${bi(excerpt(p,'en',tokens),excerpt(p,'zh',tokens))}</span></a>`).join(''):`<div class="empty-state">${bi('No matching notes. Try another keyword.','没有找到匹配的笔记，试试其他关键词。')}</div>`;
     }catch{results.innerHTML=bi('Search could not load. Please try again.','搜索暂时无法加载，请重试。');}
   }

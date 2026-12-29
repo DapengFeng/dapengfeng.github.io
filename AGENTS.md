@@ -12,11 +12,16 @@ Start with the [mission](README.md) and use the [documentation index](docs/READM
 | Language behavior and paired markup / 语言行为与双语标记 | [Language / 双语规范](docs/authoring/language.md) |
 | Daily topics, homepage animation and dated interactions / 每日主题、首页动画与日期页交互 | [Daily mathematics / 每日数学](docs/authoring/daily-mathematics.md) |
 | Sources, preview, loading and checks / 源码、预览、加载与检查 | [Local workflow / 本地工作流](docs/development/local-workflow.md), [testing / 测试](docs/development/testing.md) |
+| Prioritize checks and reviews, evaluate feedback / 检查与审稿排序、反馈评估 | [Heuristic system / 启发式系统](docs/development/heuristics.md) |
 | Deployment, search, analytics, discussions, sharing and support / 部署、搜索、统计、讨论、分享与赞赏 | [Service guides / 服务文档](docs/README.md#3-deployment-and-services--部署与服务) |
 
 Inspect `git status` and the relevant diff before editing; preserve existing work. Edit sources, not generated `dist/`. Commit or push when requested. Keep ignored private research, local environment settings and account details out of public documentation and commits.
 
 修改前检查 `git status` 和相关差异，保留已有工作。修改源码，不编辑生成的 `dist/`；按用户请求提交或推送。已忽略的私人研究、本地环境配置和账号资料不进入公开文档或提交。
+
+Use `npm run hs -- plan` to prioritize checks. Follow [feedback and compression](docs/development/heuristics.md#absorb-feedback-and-compress-history--吸收反馈与压缩历史) for browser results, author judgments and recurring corrections. When working on blog content, automatically distill the author's own writing feedback in the active exchange using the [writing memory workflow](docs/development/heuristics.md#writing-memory--写作记忆). Run `npm run hs -- writing <slug|category>` before drafting or revising, apply the relevant principles, then run `npm run hs -- review <slug>` and check both editions. Never import chat transcripts.
+
+有改动时用 `npm run hs -- plan` 安排检查。浏览器结果、作者评价和重复纠正按[反馈与压缩流程](docs/development/heuristics.md#absorb-feedback-and-compress-history--吸收反馈与压缩历史)处理。处理博客内容时，按[写作记忆流程](docs/development/heuristics.md#writing-memory--写作记忆)自动提炼当前交流中作者本人的写作反馈。动笔或修订前运行 `npm run hs -- writing <slug|category>` 并应用适用的原则，完稿后运行 `npm run hs -- review <slug>`，复核中英文。不导入聊天记录。
 
 Verify the current preview port and build state. A local preview, a commit, a push and a Pages deployment are different outcomes. Run checks appropriate to the change and inspect screenshots for visual work. Report the actual changes, checks and unresolved limits; do not claim that mocks prove a live publication, login or payment, or perform such actions as a test side effect.
 

@@ -6,6 +6,8 @@ import postcss from 'postcss';
 import prefixer from 'postcss-prefix-selector';
 import { categories } from './config.mjs';
 
+export const readingDemoSelector = '#compile-route-lab,#cuda-streams-lab,#autograd-lab,#dispatch-lab,#matrix-lab,#fw-lab,#pt-route,#pt-multiply,#tensor-layout,.memory-demo,#band-lab,#symmetric-lab,#cuda-map,#lab-lif,#lab-ultra,#lab-bptt,#lab-stdp,#lab-event,#fft-lab,[data-wave-lab]';
+
 // Count the text a reader can see in each edition. Shared figures and code are
 // included once; UI labels, hidden demo state, and metadata are not prose.
 function readingText($, language) {
@@ -114,7 +116,7 @@ export async function parseContent(file) {
     description: data.description || plain.slice(0, 130),
     hasTranslation, isPaired, hasCompiler: $('code[data-godbolt]').length > 0, lab: data.lab,
     hasCode: $('pre code,pre').length > 0,
-    hasReadingDemos: $('#compile-route-lab,#cuda-streams-lab,#autograd-lab,#dispatch-lab,#matrix-lab,#fw-lab,#pt-route,#pt-multiply,#tensor-layout,.memory-demo,#band-lab,#symmetric-lab,#cuda-map,#lab-lif,#lab-ultra,#lab-bptt,#lab-stdp,#lab-event,#fft-lab,[data-wave-lab]').length > 0,
+    hasReadingDemos: $(readingDemoSelector).length > 0,
     minutes: readingMinutes(plain), minutesEn: readingMinutes(plainEn), minutesZh: readingMinutes(plainZh), minutesBoth: readingMinutes(plain),
     url: `/blog/${slug}.html`, html, styles: styles.join('\n'), headings, isHtml,
     relatedText, searchText: plain.slice(0, 65000), searchTextEn: plainEn.slice(0, 65000), searchTextZh: plainZh.slice(0, 65000), dateKind: data.dateKind || 'published',

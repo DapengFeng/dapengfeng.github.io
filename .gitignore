@@ -6,6 +6,7 @@ test-results/
 *.log
 .DS_Store
 .env.local
+/.heuristics/
 .wrangler/
 workers/reading/wrangler.jsonc
 workers/reading/.dev.vars*

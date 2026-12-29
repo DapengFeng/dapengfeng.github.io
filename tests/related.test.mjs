@@ -1,3 +1,4 @@
+import {siteRecommender} from '../scripts/heuristics/policy.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -31,7 +32,7 @@ test('newly added content is considered on the next build',()=>{
  assert.equal(createRelatedRecommender([a,old,fresh])(a)[0].slug,'fresh');
 });
 test('published recommendation cards prioritize explained editorial connections and retain relevant fallbacks',async()=>{
- const posts=await loadContent(),recommend=createRelatedRecommender(posts);
+ const posts=await loadContent(),recommend=siteRecommender(posts);
  const editorial=JSON.parse(await fs.readFile('content/editorial.json','utf8'));
  for(const p of posts){
   const $=load(await fs.readFile('dist/'+p.url.slice(1),'utf8'));
