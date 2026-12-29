@@ -6,7 +6,7 @@ import {readingPageId} from './reading-config.mjs';
 
 const config = 'workers/reading/wrangler.jsonc';
 
-function queryD1(sql) {
+export function queryD1(sql) {
   if (process.cwd() !== dirname(import.meta.dirname)) throw new Error('请在仓库根目录运行阅读报表。');
   if (!existsSync(config)) throw new Error(`找不到 ${config}，请先配置本地 Wrangler。`);
   try {

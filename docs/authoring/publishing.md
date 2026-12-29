@@ -137,9 +137,9 @@ Automatic matches use bilingual titles, tags, summaries, headings and body text 
 
 自动匹配使用中英文标题、标签、摘要、章节标题与正文计算 TF-IDF 余弦相似度，共同标签和同专题相邻期数额外加权。分类只作为较弱的辅助信号，发布日期不决定相关性。正文分析排除代码块、控件和专题预览链接。相关性不足时不强行补满；照常新增双语 HTML 并构建即可更新推荐。
 
-Reviewed [ranking rules](../development/heuristics.md) can reorder the first ten eligible automatic candidates. Editorial links keep their positions.
+Reviewed [ranking rules](../development/heuristics.md) can reorder the first ten eligible automatic candidates. A reviewed [reading adjustment](../development/heuristics.md#private-reading-feedback--私有阅读反馈) may then swap two comparable neighbors. Editorial links keep their positions. The build reads no private statistics.
 
-经审阅的[排序规则](../development/heuristics.md)可以调整前十个合格自动候选的顺序。人工指定的链接保留原位。
+经审阅的[排序规则](../development/heuristics.md)可以调整前十个合格自动候选的顺序。随后经审阅的[阅读调整](../development/heuristics.md#private-reading-feedback--私有阅读反馈)可交换两篇条件相近的相邻候选。人工指定的链接保留原位。构建不读取私有统计。
 
 ## Evidence and observation / 证据与观察
 

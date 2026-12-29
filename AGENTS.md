@@ -23,6 +23,10 @@ Use `npm run hs -- plan` to prioritize checks. Follow [feedback and compression]
 
 有改动时用 `npm run hs -- plan` 安排检查。浏览器结果、作者评价和重复纠正按[反馈与压缩流程](docs/development/heuristics.md#absorb-feedback-and-compress-history--吸收反馈与压缩历史)处理。处理博客内容时，按[写作记忆流程](docs/development/heuristics.md#writing-memory--写作记忆)自动提炼当前交流中作者本人的写作反馈。动笔或修订前运行 `npm run hs -- writing <slug|category>` 并应用适用的原则，完稿后运行 `npm run hs -- review <slug>`，复核中英文。不导入聊天记录。
 
+For a readership-driven review, follow [private reading feedback](docs/development/heuristics.md#private-reading-feedback--私有阅读反馈). Refresh the local snapshot once, test one editorial hypothesis at a time, and keep the numbers out of published copy and CI logs.
+
+根据阅读行为优化时，按[私有阅读反馈](docs/development/heuristics.md#private-reading-feedback--私有阅读反馈)刷新一次本地快照，每次验证一个改稿假设。统计数字不进入公开文章或 CI 日志。
+
 Verify the current preview port and build state. A local preview, a commit, a push and a Pages deployment are different outcomes. Run checks appropriate to the change and inspect screenshots for visual work. Report the actual changes, checks and unresolved limits; do not claim that mocks prove a live publication, login or payment, or perform such actions as a test side effect.
 
 核对当前预览端口与构建状态。本地预览、提交、推送和 Pages 部署是不同结果。按影响范围执行检查，视觉修改实际查看截图。交代真实修改、检查结果与剩余限制，不把模拟检查说成真实发布、登录或付款，也不把这些操作作为测试副作用。

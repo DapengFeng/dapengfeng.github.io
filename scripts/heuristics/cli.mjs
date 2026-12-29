@@ -8,7 +8,8 @@ import {editorial} from '../editorial-views.mjs';
 import {memory} from './memory.mjs';
 import {digest, observation, promote, rank, replay, scopeOf} from './kernel.mjs';
 import {feedback, writingVersion} from './feedback.mjs';
-import {policy, policyFile} from './policy.mjs';
+import {policy, policyFile, orderForReader, readingOrder, readingOrderFile} from './policy.mjs';
+import {readingCommand, readingHints} from './reading-workflow.mjs';
 import {changedPaths, projectDecision, projectExamples} from './project.mjs';
 import {writingBrief, writingDecisions} from './writing.mjs';
 import {definitions, principles, forManuscript, stateOf} from './principles.mjs';
@@ -39,6 +40,13 @@ const help = `npm run hs -- plan [files...]           根据工作区或指定�
              semantic apply <token>    用同一输入启用预览过的简写
              semantic undo <id>        撤销指定的简写组
              reader <slug>             查看人工推荐与自动候选
+             reading                   本机查看文章复核与推荐预览
+             reading sync [7|30|90]    从 D1 获取两期已结算的文章日汇总
+             reading import | clear    从标准输入导入汇总，或清除本机快照
+             reading article <slug>    核对这篇文章的两期阅读表现
+             reading compare <slug> <上线日>  排除上线当天，对比前后完整周
+             reading apply <编号>      采用一项已核对的推荐调整
+             reading reset <slug>      撤回该来源文章的阅读调整
              search                    从标准输入读取一行，在本地索引中搜索
              replay                    对照原始顺序和候选规则
              accept <proposal-id>      将一条通过验收的规则写入仓库策略文件
@@ -57,11 +65,13 @@ function show(decision, preferred, origin = decision?.id, limit = Infinity) {
   const pending = decision.scope ? journal.list().filter(r => r.kind === 'check' && r.source === source &&
     r.last !== 'reward' && decision.actions.some(a => a.id === r.action)) : [];
   const retry = new Set(pending.filter(r => r.last === 'failure').map(r => r.action));
-  const ordered = local.order(decision, policy.rules, origin, retry);
-  const standard = rank(decision, policy.rules);
+  const base = rank(decision, policy.rules);
+  const standard = decision.domain === 'reader' ? orderForReader(decision) : base;
+  const ordered = local.order(decision, policy.rules, origin, retry, standard);
   const personal = ordered.some((a,i) => a.id !== standard[i].id);
   const rule = policy.rules.find(r => r.scope === scopeOf(decision));
   console.log('\n' + decision.title, '[' + scopeOf(decision) + ']', rule ? rule.feature + ' +' + rule.lift : '默认策略');
+  if (standard.some((a,i) => a.id !== base[i].id)) console.log('已使用审阅过的阅读排序。');
   if (personal) console.log('本机反馈已调整顺序，仅用于当前决策。');
   if (decision.locked?.length) console.log('保留人工推荐', decision.locked.join(', '));
   if (decision.scope) {
@@ -78,7 +88,7 @@ function show(decision, preferred, origin = decision?.id, limit = Infinity) {
   return ordered;
 }
 
-function writing(post, preferred, {review = false, limit} = {}) {
+async function writing(post, preferred, {review = false, limit} = {}) {
   const applicable = forManuscript(author.list(), post);
   const decision = post.slug ? writingDecisions([post])[0] : writingBrief(post.category);
   show(decision, preferred, decision.id, limit);
@@ -105,6 +115,7 @@ function writing(post, preferred, {review = false, limit} = {}) {
     }
   }
   if (limit === undefined) {
+    if (post.slug && !post.draft) for (const line of await readingHints(post.slug)) console.log(line);
     console.log('同类稿件复核（按需选用，实例见 npm run hs -- cases ' + post.category + '）');
     for (const item of reviewCases(post.category)) console.log(' ', item.question);
   }
@@ -189,7 +200,12 @@ function scores(report) {
 
 async function audit(id) {
   const posts = await loadContent();
-  const {examples, decisions, missing, alone} = readerDecisions(posts);
+  const {examples, decisions:pool, missing, alone} = readerDecisions(posts);
+  // Changes in reviewed reading moves invalidate pending reader previews.
+  const decisions = pool.map(d => {
+    const move = readingOrder.moves.find(m => 'reader/' + m.source === d.id);
+    return move ? {...d,readingMove:move} : d;
+  });
   const evidence = [...examples.map(e => observation(e)), ...local.list()];
   if (id) {
     save(promote(policy, evidence, id, decisions));
@@ -208,7 +224,7 @@ async function audit(id) {
     if (row.rule) console.log(' ', scores(row));
     if (row.eligible && row.scope.startsWith('reader/')) {
       for (const d of decisions.filter(d => scopeOf(d) === row.scope)) {
-        const shown = rules => rank(d,rules).slice(0,3-d.locked.length).map(a=>a.id).join(', ');
+        const shown = rules => orderForReader(d,{rules}).slice(0,3-d.locked.length).map(a=>a.id).join(', ');
         const before = shown(policy.rules), after = shown([row.rule]);
         if (before !== after) console.log(' ', d.id, '原', before, '候选', after);
       }
@@ -216,11 +232,11 @@ async function audit(id) {
   }
 }
 
-function save(next) {
-  const temp = new URL('policy.' + process.pid + '.tmp',policyFile);
+function save(next, file = policyFile) {
+  const temp = new URL(file.href + '.' + process.pid + '.tmp');
   writeFileSync(temp, JSON.stringify(next,null,2) + '\n', {flag:'wx'});
-  renameSync(temp, policyFile);
-  console.log('已写入 scripts/heuristics/policy.json。检查差异并重新构建。未提交或发布。');
+  renameSync(temp, file);
+  if (file === policyFile) console.log('已写入 scripts/heuristics/policy.json。检查差异并重新构建。未提交或发布。');
 }
 
 async function main([command = 'plan', ...args]) {
@@ -232,6 +248,10 @@ async function main([command = 'plan', ...args]) {
     args.splice(option);
   }
   if (command === 'help' || command === '--help') return console.log(help);
+  if (command === 'reading') {
+    for (const line of await readingCommand(args,{saveOrder:next => save(next,readingOrderFile)})) console.log(line);
+    return;
+  }
   if (command === 'cases' && args.length <= 1) {
     for (const {categories,question,examples} of reviewCases(args[0])) {
       console.log(categories.join(' / '), question);
@@ -247,9 +267,10 @@ async function main([command = 'plan', ...args]) {
     const origin = [head, decision.context];
     const ordered = show(decision, preferred, origin, command === 'plan' && !args.length ? 5 : Infinity);
     if (command === 'plan') {
+      if (!args.length) for (const line of await readingHints()) console.log(line);
       for (const file of files) {
         const match = /^content\/posts\/([a-z0-9][a-z0-9_-]*)\.html$/.exec(file);
-        if (match && existsSync(file)) writing(readManuscript(match[1]), null, {limit:2});
+        if (match && existsSync(file)) await writing(readManuscript(match[1]), null, {limit:2});
       }
       return;
     }

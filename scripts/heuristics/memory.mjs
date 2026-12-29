@@ -41,8 +41,7 @@ export function memory(root) {
     renameSync(temp, file(group));
     return group;
   }
-  function order(decision, rules, origin = decision.id, retry = new Set()) {
-    const baseline = rank(decision, rules);
+  function order(decision, rules, origin = decision.id, retry = new Set(), baseline = rank(decision, rules)) {
     const active = retry.size ? baseline.toSorted((a,b) => Number(retry.has(b.id)) - Number(retry.has(a.id))) : baseline;
     const rows = read(digest([decision.domain, origin]));
     const snapshot = decision.actions.map(a => ({id:a.id, features:a.features}));

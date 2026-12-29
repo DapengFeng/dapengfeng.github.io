@@ -4,7 +4,7 @@ import {createRelatedRecommender} from '../related.mjs';
 const limit = 10;
 const slots = 3;
 
-function action(post, {candidate, shared, content, sameSeries}) {
+function action(post, {candidate, shared, content, sameSeries, score}) {
   const features = [
     post.category === candidate.category ? 'same-category' : 'cross-category',
     shared === 0 ? 'no-shared-tags' : shared === 1 ? 'one-shared-tag' : 'multiple-shared-tags',
@@ -15,7 +15,35 @@ function action(post, {candidate, shared, content, sameSeries}) {
     features.push('same-series', gap > 0 ? 'later-part' : 'earlier-part');
     if (Math.abs(gap) === 1) features.push('adjacent-part');
   }
-  return {id: candidate.slug, label: candidate.title, features};
+  return {
+    id: candidate.slug, label: candidate.title, features, category:candidate.category, score,
+    minutes:candidate.minutes, minutesZh:candidate.minutesZh, minutesEn:candidate.minutesEn,
+  };
+}
+
+export function comparableLength(a, b, min = 1) {
+  function similar(x,y) {
+    return Number.isFinite(x) && Number.isFinite(y) && Math.min(x,y) >= min && Math.max(x,y) <= 1.5 * Math.min(x,y);
+  }
+  return similar(a.minutesZh ?? a.minutes ?? a.minutesEn, b.minutesZh ?? b.minutes ?? b.minutesEn) &&
+    similar(a.minutesEn ?? a.minutes ?? a.minutesZh, b.minutesEn ?? b.minutes ?? b.minutesZh);
+}
+
+// A reviewed move can cross the last visible automatic slot, never a pin.
+// Recompute the same constraints when building, as article text can change.
+export function readingPairs(decision, actions) {
+  const available = slots - decision.locked.length;
+  const pairs = [];
+  for (let i = 0; i < available && i + 1 < actions.length; i++) {
+    const a = actions[i], b = actions[i+1];
+    if (a.category !== b.category || a.features.includes('adjacent-part') || b.features.includes('adjacent-part') ||
+        a.features.includes('same-series') !== b.features.includes('same-series')) continue;
+    const gap = Math.abs(a.score - b.score);
+    if (!(gap <= Math.min(0.05, 0.2 * Math.max(a.score,b.score)))) continue;
+    if (!comparableLength(a,b,2)) continue;
+    pairs.push({source:decision.id.slice('reader/'.length), promote:b.id, over:a.id});
+  }
+  return pairs;
 }
 
 function readerPool(posts) {

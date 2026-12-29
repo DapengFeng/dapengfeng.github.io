@@ -27,7 +27,7 @@ Agent 从根目录 [AGENTS.md](../AGENTS.md)开始，再阅读下列归属文档
 | [Local workflow and source map / 本地工作流与源码索引](development/local-workflow.md) | Installation, preview, build output, and implementation locations.<br>安装、预览、构建产物与实现位置。 |
 | [Illustrated reading links / 题图与阅读入口](development/illustrations.md) | Art sources, placement, crops and prompts.<br>题图来源、位置、裁切与提示词。 |
 | [Testing and validation / 测试与验证](development/testing.md) | Test commands, browser setup, reports, series checks, and verification limits.<br>测试命令、浏览器安装、报告、专题检查与验证范围。 |
-| [Heuristic system / 启发式系统](development/heuristics.md) | Learn local writing principles from feedback, prioritize checks, evaluate search and recommendations, review and revert rules.<br>从反馈中提炼本地写作原则，安排检查顺序，评估搜索与推荐，审阅和撤回规则。 |
+| [Heuristic system / 启发式系统](development/heuristics.md) | Learn writing principles, use private reading totals to review edits and related links, prioritize checks, evaluate search and revert rules.<br>提炼写作原则，用私有阅读汇总复核改稿和推荐，安排检查顺序，评估搜索，撤回规则。 |
 
 ## 3. Deployment and services / 部署与服务
 

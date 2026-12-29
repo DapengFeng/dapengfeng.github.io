@@ -1,8 +1,8 @@
 # Heuristic system / 启发式系统
 
-Local writing preferences guide drafting and revision. Separately, the ranking system learns **which eligible action to consider first**. A shared ranking change goes through replay and human review. An empty [policy](../../scripts/heuristics/policy.json) preserves the existing order.
+Local writing preferences guide drafting and revision. The ranking system learns **which eligible action to consider first**. Private reading evidence can flag an edit or suggest moving a relevant link. Shared changes require review. Empty [ranking rules](../../scripts/heuristics/policy.json) and [reading moves](../../scripts/heuristics/reading-order.json) preserve the existing order.
 
-本地写作偏好指导构思与修订。独立的排序系统学习**在合格的候选项里，哪一项应当先看**。共用排序变更需要先回放、再审阅。[策略文件](../../scripts/heuristics/policy.json)为空规则集时沿用原有顺序。
+本地写作偏好指导构思与修订。排序系统学习**在合格的候选项里，哪一项应当先看**。私有阅读汇总可提示改稿或微调相关阅读。共用调整须先审阅。[排序规则](../../scripts/heuristics/policy.json)和[阅读调整](../../scripts/heuristics/reading-order.json)都为空时沿用原有顺序。
 
 ## Use the current order / 查看当前顺序
 
@@ -138,6 +138,56 @@ For new work, start with the category and any known tags and series ID. For exis
 The ignored file `.heuristics/writing.json` is local to this checkout. It holds distilled text, scope, key, mode and, for repeated observations, source digests. It never enters the site build or public ranking policy. A fresh checkout starts empty.
 
 `.heuristics/writing.json` 已由 Git 忽略，仅供本工作副本使用。它保存原则、检查问题、范围、键、模式，重复观察另存来源摘要。这些记录不参与站点构建或公共排序策略。新克隆的工作副本从空记忆开始。
+
+## Private reading feedback / 私有阅读反馈
+
+Use the [owner’s existing D1 connection](../operations/analytics.md#owner-report--查看私有报表) in a private local terminal. For a readership review, sync once, then use the local snapshot. The build and ordinary writing commands never contact D1. GitHub Actions and CI skip private hints and refuse the reading command.
+
+在本机私有终端使用[站主已有的 D1 连接](../operations/analytics.md#owner-report--查看私有报表)。按阅读行为审稿时，先同步一次，再用本机快照。构建和普通写作命令不会联网查询 D1。GitHub Actions 和 CI 跳过私有提示，禁用阅读命令。
+
+```sh
+npm run hs -- reading sync 30
+npm run hs -- reading
+npm run hs -- reading article smart-money-concepts
+npm run hs -- writing smart-money-concepts
+npm run hs -- review smart-money-concepts
+npm run hs -- reading compare <slug> <YYYY-MM-DD>
+```
+
+**Collect.** `sync` selects daily per-article aggregates only. Each of the two consecutive windows spans 7, 30 (default) or 90 days. The latest complete Beijing date ends at the worker’s 00:15 cutoff. Repeat imports replace the ignored `.heuristics/reading.json` atomically. Snapshots more than seven days behind the cutoff require a refresh. `reading clear` removes the snapshot, preserving reviewed orders. Keep terminal output private.
+
+**取数。** `sync` 仅读取每日分文章汇总。连续两期各 7、30（默认）或 90 天。按北京时间 00:15 封账，过了这个时间才计入昨天。每次完整替换 Git 忽略的 `.heuristics/reading.json`，重复同步不会累计。快照比最后封账日落后超过 7 天就需要刷新。`reading clear` 只清除本地快照。终端输出也应保密。
+
+For offline use, pipe a single JSON object to `npm run hs -- reading import`. Its only keys are `days`, `end` (inclusive ISO date) and `rows`. Each row has exactly `day, page, views, foreground, active, active30, active120` from `daily_reading`. Reject extra fields, invalid totals and duplicate dates for one page. Skip unmatched pages, drafts, archives and prepublication records. Never ingest visitor IDs, referrers, event trails or raw logs.
+
+离线可将一个 JSON 对象通过标准输入传给 `npm run hs -- reading import`。只允许 `days`、`end`（含该日的 ISO 日期）、`rows` 三个字段。每行仅使用 `daily_reading` 表的 `day, page, views, foreground, active, active30, active120`。多余字段、不合理计数或同页同日重复行都会被拒绝。忽略未匹配、草稿、归档及首次发布前的记录。不导入访客编号、来源、行为路径或原始日志。
+
+**Edit.** `plan` lists up to five articles to revisit. `writing` and `review` surface matching hypotheses for an existing slug. Check a weaker 30-second share against the headline and opening. If fewer of those reaching 30 seconds reach 120, examine an inference or a transition. Exclude the second test when either edition takes at most two minutes. Try one change in both languages. After release, sync again and use `compare` with the actual deployment date in Beijing. This compares equal whole weeks on either side, omitting release day. Allow at least a week on each side, using a 30- or 90-day window. Verify the reasoning separately. Traffic changes can move either rate.
+
+**改稿。** `plan` 列出最多五篇待复核文章。`writing` 和 `review` 对已有稿件按需提示。满 30 秒的浏览占比偏低，先核对标题与开头。满 30 秒后又达到 120 秒的比例偏低，检查一处推理或转场。任一语言版本估读不超过两分钟就跳过第二项。两种语言同步验证同一项修改。上线后再同步，用 `compare` 传入北京时间实际上线日，排除当天，比较前后等长的完整周。两边至少各七天，用 30 或 90 天窗口。仍要独立核实文章的论证，流量变化也会影响比例。
+
+For each denominator require at least 20 observations across three or more days, with no day contributing over half. Flag differences of at least ten percentage points with disjoint 95% Wilson intervals. Prefer the same article’s prior window. Without a usable prior window, compare with at least two eligible articles of the same category and comparable length (within 1.5× in each language). Require agreement against each peer and the pooled sample. These are screening heuristics. Repeated views may be correlated. The counters do not identify which paragraph a reader left, comprehension, or article-level returns. Do not record them as author votes.
+
+每个分母至少 20 次观察，分布在至少 3 天，单日不超过一半。相差至少 10 个百分点且 95% Wilson 区间不重叠才提示复核。优先和本篇上期比较。上期样本不足时，可参照同类、中英文各自估读时长之比都不超过 1.5 的至少两篇合格文章，须逐篇和合并对照都成立。这些门槛用于初筛。多次浏览可能相关，无法据此断定在哪一段离开、是否读懂，或推算单篇回访率。不要计作作者投票。
+
+If the conditional 120-second share falls, also compare both thresholds per **all views**. With a larger share reaching 30 seconds and no decrease at 120 seconds, inspect the denominator before making any change.
+
+若满 30 秒后继续读到 120 秒的比例下降，再以**全部浏览**为分母检查两项指标。如果 30 秒达标率上升而 120 秒达标率没有下降，先检查分母变化，暂不改稿。
+
+**Review “Read next”.** The private preview considers one adjacent swap per source after the public ranking policy. At least one position must be visible. Both automatic candidates must share a category and the same series relationship to the source. Protect neighboring installments and curated links. Require similar lengths in each language (both at least two minutes), with relevance scores differing by at most 0.05 and 20% of the higher score. Select the first qualifying pair on the older window and test only that pair on the newer one. In each window both destinations must clear the sample checks. The lower-ranked one must have a higher 30-second share with separated Wilson bounds and maintain or improve the 120-second share of **all views**. This measures destination reading across all traffic. There are no impression or click counts for the link.
+
+**审阅“接着读”。** 在公共排序策略之后，每篇来源文章最多交换一对相邻自动候选，至少一位原本可见。两篇须同分类，与来源文章的同专题关系相同，保护专题相邻期和人工链接。两种语言各自时长须相近，且都至少两分钟。相关分差不得超过 0.05，也不得超过较高分的 20%。上期只选首对合格候选，本期只复核这一对。两期双方都须通过样本门槛，后位目标文章的 30 秒达标率都要更高且 Wilson 区间分离，同时 120 秒达标率（分母是**全部浏览**）不下降。依据是目标文章在全站的阅读表现，未统计推荐位曝光和点击。
+
+```sh
+npm run hs -- reading apply <id>
+git diff -- scripts/heuristics/reading-order.json
+npm run build
+npm run hs -- reading reset <source-slug>
+```
+
+Approve one preview at a time. Changes to evidence, candidates or approved order require another preview. The [public order](../../scripts/heuristics/reading-order.json) contains only source and target slugs. Check the built links before committing. `reset` is optional rollback. Rebuild after resetting. The next sync flags moves that lose support. Reset an old move before replacing it. A move that no longer meets the public eligibility constraints is skipped at build time.
+
+每次只采用一项已审阅的调整。证据、候选或已启用顺序变化后重新预览。[公开顺序文件](../../scripts/heuristics/reading-order.json)只保存来源和目标文章标识。提交前检查构建后的链接。`reset` 仅在需要撤回时使用，撤回后重新构建。下次同步会提示复查不再有数据支持的调整。换一对候选前先撤回旧调整。若已不满足公开的候选条件，构建自动跳过。
 
 ## Record a ranking correction / 记录排序纠正
 

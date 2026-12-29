@@ -82,6 +82,10 @@ node scripts/reading-report.mjs 30
 
   **文章时长**只统计博客正文。一次加载在当天有至少一秒可见且聚焦的时间才计一次。切后台或失焦时暂停。每次聚焦、滚动、按键、按下指针或使用滚轮后，最多计 60 秒活跃时间。报表显示前台与活跃时长的均值，以及活跃时间达到 30 秒和 120 秒的比例。跨午夜按天拆分，刷新另计一次阅读。静读可能超过 60 秒，突然关闭、系统休眠、网络或拦截插件也会影响结果。读者所在地区的可达性需在当地网络验证。
 
+Use [private reading feedback](../development/heuristics.md#private-reading-feedback--私有阅读反馈) to evaluate content and related links from completed daily totals. This requires no new events, database schema or Worker deployment.
+
+用[私有阅读反馈](../development/heuristics.md#private-reading-feedback--私有阅读反馈)从已结算的文章日汇总复核内容和相关阅读。已启用统计的站点无需添加事件、改表或重新部署 Worker。
+
 ### Data boundaries / 数据边界
 
 The page uses separate random IDs for the browser-day and the article view. The browser keeps the last date and, only until acknowledgment or replacement on a later visit, a pending day ID and return flag. Article submissions contain a date, an independent view ID, a public article code and cumulative whole seconds. The Worker accepts only small POST bodies from the configured site origin. It does not log request bodies or store IPs, input, referrers, URLs or cross-day visitor IDs. Cloudflare handles network metadata. Origin checks limit browser access but cannot authenticate anonymous traffic.
