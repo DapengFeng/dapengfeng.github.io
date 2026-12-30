@@ -20,7 +20,7 @@
   "financial-statements-13-insurer-comparison": {"anchor":"profit-ledger","en":"Compare five insurers side by side","zh":"把五家险企放到同一张表里"},
   "frank-wolfe-algorithm": {"anchor":"fw-lab-title","en":"Step through the feasible region","zh":"逐步查看可行域里的迭代"},
   "futures-trading-and-arbitrage": {"anchor":"daily-settlement","en":"Track the balance after settlement","zh":"逐日核对账户余额"},
-  "heuristic-learning": {"anchor":"architecture","en":"Execution and learning loops","zh":"运行与学习的双闭环"},
+  "heuristic-learning": {"anchor":"system-cycle","en":"How the system updates","zh":"系统如何更新"},
   "human-memory-systems": {"anchor":"hippocampal-binding","en":"How the hippocampus binds an episode","zh":"看海马怎样串起一次经历"},
   "human-visual-system": {"anchor":"spatial-computation","en":"Compute contrast at the cup’s edge","zh":"手算杯子边缘的明暗差"},
   "icecube-neutrinos-nobel-2026": {"anchor":"reconstruct-an-event","en":"Reconstruct a track from arrival times","zh":"用闪光的先后还原轨迹"},

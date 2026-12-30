@@ -22,6 +22,10 @@ Read n+e’s two essays together. In [Learning Beyond Gradients](https://trinkle
 
 把 n+e 的两篇文章连起来读。[Learning Beyond Gradients](https://trinkle23897.github.io/learning-beyond-gradients/#en-breakout) 里，挡板接得住球，分数却停在 387。回放让人看出，继续提高接球精度会错过真正的问题。到了 [Beating Neural Nets with Code](https://trinkle23897.github.io/beating-neural-nets/)，作者重读自己对 ImageNet 的判断。上一次试验究竟测到了方法的极限，还是当时写代码的智能体的极限？一次有证据的改口，就成了下一篇的起点。
 
+When responding to a technical blog post (`读后感`), state the argument directly and use first person sparingly. Link to the original result, explain which conclusions it supports and identify the assumptions that still need testing. A diagram can help clarify a distinction. Skip the literary setup and the account of reading the post.
+
+读技术博客写**读后感**时，直接陈述判断和依据，少用第一人称。引用原文结果时就近附链接，说明证据支持哪些推论、哪些假设仍需验证。需要时用图解释难点，省去文学铺垫和阅读过程的叙述。
+
 Use these seven questions to edit explanatory writing. Keep the author’s voice and the existing layout. Choose the questions that serve the piece and leave the checklist out of the published text.
 
 以下七个问题用于讲解类文章的审稿。保留作者的声音与现有布局，按题材取舍，正文不必出现这份清单，也不必分成七节。

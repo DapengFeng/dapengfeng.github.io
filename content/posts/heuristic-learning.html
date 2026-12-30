@@ -3,171 +3,448 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Heuristic systems and continual learning</title>
+<title>What is heuristic learning?</title>
 <script type="application/json" id="article-metadata">{
-  "titleEn": "Heuristic systems and continual learning",
-  "title": "启发式系统与持续学习",
-  "descriptionEn": "A systems view of heuristic learning. Separate state estimation, decision procedures, program synthesis and verification, then specify how experience changes future decisions and future updates.",
-  "description": "从有限信息与计算预算出发，分析启发式系统的运行机制、知识表示、程序搜索、归因与验收，以及持续学习的成立条件。",
-  "cardDescriptionEn": "A better policy and a better learning mechanism are different engineering achievements. Each requires its own state, feedback and evidence.",
-  "cardDescription": "策略质量和学习效率是两个独立指标。一个衡量决策效果，另一个衡量获得新能力的成本。",
+  "titleEn": "What is heuristic learning?",
+  "title": "什么是启发式学习？",
+  "descriptionEn": "In n+e’s framework, a coding agent uses feedback to revise a program. How can experiments distinguish better performance on the current task from faster learning on new tasks?",
+  "description": "在 n+e 提出的启发式学习框架中，编程智能体根据反馈改写程序。怎样区分当前任务上的性能提升和新任务上的学习效率提升？",
+  "cardDescriptionEn": "A coding agent can improve a program while its own weights stay fixed. Can experience also help it find solutions faster on new tasks?",
+  "cardDescription": "编程智能体可以在模型权重不变的情况下改进程序。换个任务，过去的经验还能帮它更快找到解法吗？",
   "date": "2026-12-29",
   "category": "systems",
-  "tags": ["Heuristic System", "Heuristic Learning", "Continual Learning", "Program Synthesis", "启发式系统", "启发式学习", "持续学习"],
+  "tags": ["Heuristic Learning", "Heuristic System", "Continual Learning", "启发式学习", "启发式系统", "持续学习", "Reading Notes", "读后感"],
   "art": "systems"
 }</script>
 <style>
-.hs-essay .hs-map { margin:1.6em auto 1.8em; padding:0; border:0; background:transparent; }
-.hs-essay .hs-map svg { width:100%; height:auto; max-width:650px; display:block; margin:auto; }
-.hs-essay .hs-map figcaption { font-size:16px; line-height:1.75; text-align:left; color:#bfcdc5; margin:12px 0; }
-.hs-essay .hs-map figcaption [data-lang] { display:block; }
-.hs-essay .hs-map text { fill:#f0ece0; font:500 13px system-ui,sans-serif; text-anchor:middle; }
-.hs-essay .hs-map text.hs-t { fill:#81dac5; font-size:12px; }
-.hs-essay .hs-map text.hs-k { fill:#efbe7f; font-size:12px; }
-.hs-essay .hs-map text.hs-channel { fill:#d3ddd5; font-size:11.5px; }
-.hs-essay .hs-map text.hs-title { text-anchor:start; font-size:13px; font-weight:600; }
-.hs-essay .hs-map text.hs-small { font-size:11.5px; }
-.hs-essay .hs-map [data-lang] { margin:0; }
-.hs-essay .hs-map [data-lang]+[data-lang] svg { margin-top:12px; }
-.hs-essay .hs-diagnostic { margin:1.5em 0; border-top:1px solid #466053; }
-.hs-essay .hs-diagnostic >div { display:grid; grid-template-columns:minmax(120px,22%) 1fr; gap:1.25em; border-bottom:1px solid #35483d; padding:.9em 0; align-items:baseline; }
-.hs-essay .hs-diagnostic [data-lang] { display:block; }
-.hs-essay .hs-diagnostic strong { color:#98dcc9; }
-@media (max-width:620px) {
-  .hs-essay .hs-diagnostic >div { grid-template-columns:1fr; gap:.2em; }
+.hs-essay {--hs-green:#8fd5bd;--hs-gold:#e6b477}
+.hs-essay figure {color:var(--ink)}
+.hs-essay .hs-fork svg {display:block;width:100%;height:auto;max-width:620px;margin:0 auto}
+.hs-essay figcaption {color:var(--muted);margin-top:.5em}
+.hs-essay .hs-fork [data-trace="observed"].trace-lit {color:var(--hs-green)}
+.hs-essay .hs-fork [data-trace$="-choice"].trace-lit {color:var(--hs-gold)}
+.hs-essay :is(.hs-flow,.hs-compare,.hs-history) {
+  width:100%;max-width:690px;margin:0 auto;padding:14px 0 18px;
+  font-size:16px;line-height:1.45;text-align:center;
+}
+.hs-essay :is(.hs-flow,.hs-compare,.hs-history) .i18n>[data-lang] {display:block}
+.hs-essay .hs-flow {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:8px;
+  --radius:clamp(22px,5vw,32px);--cap:calc(var(--radius) + 7px);
+}
+.hs-essay .hs-step {position:relative;color:var(--hs-green)}
+.hs-essay .hs-step:is(.hs-prev,.hs-check) {color:var(--hs-gold)}
+.hs-essay .hs-step svg {display:block;width:calc(2 * var(--radius));height:auto;margin:0 auto 6px}
+.hs-essay .hs-step .i18n {color:var(--ink)}
+/* Directional links stay aligned to the icons when labels wrap. */
+.hs-essay .hs-next::after,.hs-essay .hs-prev::after {
+  content:"";position:absolute;top:calc(var(--radius) - 6px);height:12px;
+  left:calc(50% + var(--cap));width:calc(100% - 2 * var(--cap));background:currentColor;
+  clip-path:polygon(0 43%,calc(100% - 9px) 43%,calc(100% - 12px) 5%,100% 50%,calc(100% - 12px) 95%,calc(100% - 9px) 57%,0 57%);
+}
+.hs-essay .hs-prev::after {transform:translateX(calc(-100% - 2 * var(--cap))) rotate(180deg)}
+.hs-essay .hs-link {position:relative;display:flex;align-items:center;min-height:54px}
+.hs-essay .hs-link::before {
+  content:"";position:absolute;top:0;bottom:0;left:calc(50% - 6px);width:12px;background:currentColor;
+  clip-path:polygon(43% 0,57% 0,57% calc(100% - 9px),95% calc(100% - 12px),50% 100%,5% calc(100% - 12px),43% calc(100% - 9px));
+}
+.hs-essay .hs-pass {color:var(--hs-green)}
+.hs-essay .hs-pass::before {transform:rotate(180deg)}
+.hs-essay .hs-pass .i18n {margin-left:calc(50% + 12px)}
+.hs-essay .hs-log {grid-column:3;color:var(--hs-gold);flex-direction:row-reverse}
+.hs-essay .hs-log .i18n {margin-right:calc(50% + 12px)}
+.hs-essay .hs-retry {
+  position:relative;grid-column:1/-1;justify-self:center;width:66.6667%;
+  color:var(--hs-gold);border:1.6px dashed currentColor;border-top:0;
+  border-radius:0 0 14px 14px;height:2em;margin-bottom:1.3em;
+}
+.hs-essay .hs-retry::after {
+  content:"";position:absolute;top:-2px;right:-7px;width:12px;height:12px;
+  background:currentColor;clip-path:polygon(50% 0,95% 100%,50% 75%,5% 100%);
+}
+.hs-essay .hs-retry .i18n {display:inline-block;position:relative;top:100%;transform:translateY(-50%);background:var(--paper);padding:0 10px}
+#article-content .hs-flow .trace-lit {filter:drop-shadow(0 0 4px currentColor);outline:none;box-shadow:none}
+.hs-essay .hs-compare {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,284px),1fr));
+  gap:20px;justify-items:center;
+}
+.hs-essay .hs-compare>div {width:100%;max-width:344px}
+.hs-essay .hs-compare svg {display:block;width:100%;height:auto;margin-top:6px}
+.hs-essay .hs-compare text {fill:var(--ink);font:19px var(--mono);text-anchor:middle}
+.hs-essay .hs-compare .hs-axis {stroke:currentColor;opacity:.42;stroke-width:1.6}
+.hs-essay .hs-history {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:580px;row-gap:10px}
+.hs-essay .hs-history>.i18n,.hs-essay .hs-tree {grid-column:1/-1}
+.hs-essay .hs-samples {display:flex;grid-column:1/-1;gap:1.3em;justify-content:center;font:16px var(--mono)}
+.hs-essay .hs-samples span:first-child {color:var(--hs-green)}
+.hs-essay .hs-samples span:last-child {color:var(--hs-gold)}
+.hs-essay .hs-tree {position:relative;width:66.6667%;margin:auto;height:34px;color:var(--muted)}
+.hs-essay .hs-tree::before {
+  content:"";position:absolute;inset:45% 0 0;
+  border:1.5px solid currentColor;border-bottom:0;border-radius:12px 12px 0 0;
+}
+.hs-essay .hs-tree::after {content:"";position:absolute;inset:0 auto 0 50%;border-left:1.5px solid currentColor}
+.hs-essay .hs-merge {transform:scaleY(-1)}
+.hs-essay .hs-trial {color:var(--hs-gold);justify-self:center;padding:3px}
+.hs-essay .hs-trial.hs-good {color:var(--hs-green)}
+.hs-essay .hs-trial code {padding:0;background:none;color:var(--ink);font:18px var(--mono);white-space:nowrap}
+.hs-essay .hs-results {display:flex;justify-content:center;gap:9px;margin:14px 0 10px}
+.hs-essay .hs-results span {
+  display:grid;place-items:center;width:31px;height:31px;
+  font:17px var(--mono);border:1.6px solid currentColor;
+}
+.hs-essay .hs-a {border-radius:50%;color:var(--hs-green)}
+.hs-essay .hs-results .hs-b {position:relative;color:var(--hs-gold);border:none}
+.hs-essay .hs-b::before {content:"";position:absolute;inset:2px;transform:rotate(45deg);border:1.6px solid currentColor;border-radius:3px}
+.hs-essay .hs-results .hs-miss {opacity:.77}
+.hs-essay .hs-a.hs-miss,.hs-essay .hs-b.hs-miss::before {border-style:dashed}
+@media print {
+  .hs-essay {--hs-green:#165b46;--hs-gold:#874c10}
+  .hs-essay figure {color:#111;break-inside:avoid}
 }
 </style>
 </head>
 <body>
 <div class="lesson hs-essay">
 
-<p class="parallel-text"><span lang="en" data-lang="en">A heuristic uses task structure to estimate which action or computation is worth taking before its full consequences are known. A <strong>heuristic system</strong> encodes such estimates in a decision procedure. Its state representation determines which observations the procedure can distinguish. Its operators determine which actions it can construct. Its priorities and stopping rules determine where it spends computation. <strong>Heuristic learning</strong> uses feedback from execution to revise that procedure.</span><span lang="zh-CN" data-lang="zh">启发式方法利用任务本身的结构，在完整求解之前，估计哪些动作值得执行、哪些计算值得继续。<strong>启发式系统（Heuristic System，HS）</strong>把这些判断编码为决策程序。状态表示决定系统能区分哪些情形，操作集合决定它能构造哪些行动，优先级和停止条件决定计算资源用在哪里。<strong>启发式学习（Heuristic Learning，HL）</strong>则利用执行反馈修订这套决策程序。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">In the framework n+e describes in <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a>, <strong>heuristic learning (HL)</strong> is the process by which a coding agent revises a program in response to feedback. The agent runs the program, identifies the conditions under which it fails, changes the code and tests the revision. The agent’s own model weights can stay fixed throughout.</span>
+  <span lang="zh-CN" data-lang="zh">在 n+e 的 <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 中，<strong>启发式学习（Heuristic Learning，HL）</strong>指编程智能体根据运行反馈反复改进程序的过程。智能体运行程序，分析它在什么条件下出错，修改代码，再检验改动是否有效。整个过程中，智能体自身的模型权重可以保持不变。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A fixed heuristic can operate without any learning mechanism. Continual learning adds a second design objective. A policy can improve while the cost of making each subsequent change keeps rising. A long-lived system has to retain useful behavior <strong>and preserve the ability to revise it</strong> as its environment changes.</span><span lang="zh-CN" data-lang="zh">固定的启发式策略可以独立运行。要让它持续学习，必须把策略的能力和系统的可修改性分开。策略可以连续变好，同时每次修改所需的验证成本越来越高。长期运行的系统既要保留已经获得的能力，也要<strong>保留在环境变化后修订这些能力的条件</strong>。</span></p>
+<p id="architecture" class="parallel-text">
+  <span lang="en" data-lang="en">The <strong>heuristic system (HS)</strong> is what this process maintains over time. It includes the decision procedure, execution logs, tests and the mechanism for proposing and evaluating changes.</span>
+  <span lang="zh-CN" data-lang="zh">智能体在这个过程中维护的<strong>启发式系统（Heuristic System，HS）</strong>包括决策程序、运行记录、测试，以及提出和验证修改的机制。</span>
+</p>
 
-<h2 id="decision" class="parallel-text"><span lang="en" data-lang="en">The computational role of a heuristic</span><span lang="zh-CN" data-lang="zh">启发式知识在计算中起什么作用</span></h2>
+<h2 id="system-cycle" class="parallel-text">
+  <span lang="en" data-lang="en">How the system updates</span>
+  <span lang="zh-CN" data-lang="zh">系统如何更新？</span>
+</h2>
 
-<p class="parallel-text"><span lang="en" data-lang="en">An agent choosing an action has a history <span data-display="inline" data-math="h_t"></span>, a set of feasible actions and a finite budget <span data-display="inline" data-math="B"></span>. It cannot generally recover the complete environment state or evaluate every possible continuation. A heuristic imposes a preference over which distinctions to preserve and which computations to perform.</span><span lang="zh-CN" data-lang="zh">决策时，系统拥有观测历史 <span data-display="inline" data-math="h_t"></span>、可行动作集合和有限预算 <span data-display="inline" data-math="B"></span>。它通常无法恢复环境的完整状态，也无法计算每个动作的全部后果。启发式知识决定保留哪些信息，以及优先执行哪些计算。</span></p>
-
-<div class="shared-equation" data-math="s_t=\phi(h_t),\qquad a_t=\pi(s_t,B)"></div>
-
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>Representation</strong> compresses history. Two histories mapped to the same state must receive the same action distribution from a policy that sees only that state and the same budget. If those histories require incompatible actions, optimizing the scorer on that representation cannot recover the missing distinction.</span><span lang="zh-CN" data-lang="zh"><strong>表示决定信息损失。</strong> 两段历史被映射到同一个状态后，在相同预算下，只读这个状态的策略对两者只能给出相同的动作分布。如果丢掉的差异不影响最优决策，压缩就省下了计算。如果两种情形要求互不相容的动作，继续优化同一表示上的评分函数，也无法恢复已经丢失的区别。</span></p>
-
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>Search control</strong> allocates computation. Pruning removes candidates. Ordering changes when they are considered. A stopping rule decides whether the expected gain from another computation justifies its cost. Under a finite budget, a low-ranked branch may effectively disappear. Evaluate the resulting quality across budgets, including the cost of scoring.</span><span lang="zh-CN" data-lang="zh"><strong>搜索控制决定计算分配。</strong> 剪枝改变可达解的集合，排序改变考察候选的顺序，停止条件决定再算一步的预期收益是否值得付出相应成本。预算有限时，排在末尾的分支可能永远得不到计算机会。评价搜索策略时，应把评分本身的开销计入预算，比较不同预算下的解质量。</span></p>
-
-<p class="parallel-text"><span lang="en" data-lang="en">A heuristic can coexist with an exact solver. If a ranking error only delays exploration, it can increase cost without changing the eventual answer. If the same score is used to discard branches permanently, an error can remove the optimum. An exactness guarantee then requires an independent justification for the pruning rule.</span><span lang="zh-CN" data-lang="zh">启发式方法也可以用于精确求解。若评分只影响搜索顺序，排错顺序可能增加计算量，但在完整搜索结束后仍可得到最优解。若依据同一分数永久剪枝，误差就可能使最优解不可达。此时要保留最优性保证，就必须另外证明剪枝条件成立。</span></p>
-
-<p class="parallel-text"><span lang="en" data-lang="en">The distinction I draw from n+e’s <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> and <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> is between three limits. A program can exist in the language, be hard for an updater to discover and be even harder to validate. Failure to find such a program under one budget says little about the expressive power of the language.</span><span lang="zh-CN" data-lang="zh">从 n+e 的 <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 和 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 中，我认为最值得提炼的是三个边界。某个策略能否用程序表达，更新器能否在有限预算内找到它，评测能否可靠地识别它，分别受不同条件限制。一次搜索失败，不能直接用来断言表示能力不足。</span></p>
-
-<h2 id="architecture" class="parallel-text"><span lang="en" data-lang="en">Two loops with different state</span><span lang="zh-CN" data-lang="zh">运行与学习的双闭环</span></h2>
-
-<p class="parallel-text"><span lang="en" data-lang="en">A continually learning system has two clocks. At step <span data-display="inline" data-math="t"></span> the running program chooses an action. At revision <span data-display="inline" data-math="k"></span> the updater decides which parts of the program and its accumulated knowledge should persist. The two loops may run concurrently, but they have different write permissions.</span><span lang="zh-CN" data-lang="zh">持续学习系统有两个时间尺度。决策步 <span data-display="inline" data-math="t"></span> 上，运行中的程序选择动作。版本步 <span data-display="inline" data-math="k"></span> 上，更新器决定保留或修改哪些程序结构和累积知识。两者可以并发运行，但拥有不同的写入权限。</span></p>
-
-<figure id="hs-map" class="hs-map">
-<div lang="en" data-lang="en">
-<svg viewBox="0 0 374 286" role="img" aria-label="At runtime observations inform actions. Across versions archived evidence guides proposals and independent evaluation controls release.">
-<text x="6" y="16" class="hs-t hs-title">Execution · step t</text>
-<text x="187" y="40" class="hs-t">Action</text>
-<g fill="none" stroke="#81dac5" stroke-width="1.3"><path d="M314 57V37H218 M156 37H60V55m-3.5 -5 3.5 5 3.5 -5 M114 74H131m-5-3.5 5 3.5-5 3.5 M241 74H258m-5-3.5 5 3.5-5 3.5"/></g>
-<rect x="6" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="60" y="78" class="hs-small">Environment</text>
-<rect x="133" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="187" y="78" class="hs-small">State estimate</text>
-<rect x="260" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="314" y="78" class="hs-small">Policy</text>
-<path d="M60 91V189m-4-6 4 6 4-6 M314 191V93m-4 6 4-6 4 6" fill="none" stroke="#c1cec6" stroke-width="1.15"/>
-<path d="M7 141H49M71 141H303M325 141H367" stroke="#58736a" stroke-width=".85" stroke-dasharray="3 4"/>
-<text x="118" y="130" class="hs-channel">Traces, outcomes</text>
-<text x="252" y="159" class="hs-channel">Accepted version</text>
-<rect x="6" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="60" y="212" class="hs-small">Evidence</text>
-<rect x="133" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="187" y="212" class="hs-small">Proposals</text>
-<rect x="260" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="314" y="212" class="hs-small">Evaluation</text>
-<g fill="none" stroke="#efbe7f" stroke-width="1.3"><path d="M114 208H131m-5-3.5 5 3.5-5 3.5 M241 208H258m-5-3.5 5 3.5-5 3.5 M314 225V246H244 M130 246H60V227m-3.5 5 3.5-5 3.5 5"/></g>
-<text x="187" y="250" class="hs-k">Results, failures</text>
-<text x="6" y="278" class="hs-k hs-title">Learning · version k</text>
-</svg>
-</div>
-<div lang="zh-CN" data-lang="zh">
-<svg viewBox="0 0 374 286" role="img" aria-label="运行时，系统从环境获得观测，根据状态选择动作。跨版本，系统归档执行证据，生成候选，经独立验收后更新运行版本。">
-<text x="6" y="16" class="hs-t hs-title">运行闭环 · 决策步 t</text>
-<text x="187" y="40" class="hs-t">动作</text>
-<g fill="none" stroke="#81dac5" stroke-width="1.3"><path d="M314 57V37H218 M156 37H60V55m-3.5 -5 3.5 5 3.5 -5 M114 74H131m-5-3.5 5 3.5-5 3.5 M241 74H258m-5-3.5 5 3.5-5 3.5"/></g>
-<rect x="6" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="60" y="78">环境</text>
-<rect x="133" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="187" y="78">状态估计</text>
-<rect x="260" y="57" width="108" height="34" rx="5" fill="#81dac5" fill-opacity=".065" stroke="#81dac5" stroke-opacity=".65"/><text x="314" y="78">策略执行</text>
-<path d="M60 91V189m-4-6 4 6 4-6 M314 191V93m-4 6 4-6 4 6" fill="none" stroke="#c1cec6" stroke-width="1.15"/>
-<path d="M7 141H49M71 141H303M325 141H367" stroke="#58736a" stroke-width=".85" stroke-dasharray="3 4"/>
-<text x="118" y="130" class="hs-channel">轨迹与结果</text>
-<text x="252" y="159" class="hs-channel">已验收版本</text>
-<rect x="6" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="60" y="212">经验库</text>
-<rect x="133" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="187" y="212">候选生成</text>
-<rect x="260" y="191" width="108" height="34" rx="5" fill="#efbe7f" fill-opacity=".065" stroke="#efbe7f" stroke-opacity=".65"/><text x="314" y="212">独立验收</text>
-<g fill="none" stroke="#efbe7f" stroke-width="1.3"><path d="M114 208H131m-5-3.5 5 3.5-5 3.5 M241 208H258m-5-3.5 5 3.5-5 3.5 M314 225V246H244 M130 246H60V227m-3.5 5 3.5-5 3.5 5"/></g>
-<text x="187" y="250" class="hs-k">验收记录与反例</text>
-<text x="6" y="278" class="hs-k hs-title">学习闭环 · 版本 k</text>
-</svg>
-</div>
-<figcaption><span lang="en" data-lang="en">Two distinct feedback paths. Actions change the observations available to the current policy. Evaluation changes the program or evidence available to its successor.</span><span lang="zh-CN" data-lang="zh">两条反馈路径的作用不同。动作影响当前策略接下来能获得的观测，验收结果影响下一版本能使用的程序和证据。</span></figcaption>
+<figure class="hs-cycle">
+  <div class="hs-flow" aria-hidden="true">
+    <div class="hs-step hs-next">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="9" width="52" height="46" rx="7" fill="currentColor" fill-opacity=".08"/>
+        <path d="M6 21 H58 M13 15 H15 M21 15 H23"/>
+        <path d="M24 31 L17 38 L24 45 M40 31 L47 38 L40 45 M35 29 L29 47" stroke-width="2.6"/>
+      </svg>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Program</span>
+        <span lang="zh-CN" data-lang="zh">当前程序</span>
+      </span>
+    </div>
+    <div class="hs-step hs-next">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 32 H21 C33 32 28 14 40 14 H47 M21 32 C33 32 28 50 40 50 H47"/>
+        <circle cx="10" cy="32" r="5"/><circle cx="52" cy="14" r="6" fill="currentColor"/>
+        <path d="M52 43 L59 50 L52 57 L45 50 Z"/><circle cx="52" cy="14" r="11" opacity=".32"/>
+      </svg>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Decision</span>
+        <span lang="zh-CN" data-lang="zh">选择动作</span>
+      </span>
+    </div>
+    <div class="hs-step">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 57 H49 Q54 57 54 52 V12 Q54 7 49 7 H15 Q10 7 10 12 V52 Q10 57 15 57Z" fill="currentColor" fill-opacity=".06"/>
+        <path d="M18 16 H30 M18 43 H46 M18 49 H37" opacity=".75"/>
+        <path d="M4 33 H19 L24 26 L30 38 L37 19 L43 33 H60" stroke-width="2.7"/>
+      </svg>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Run log</span>
+        <span lang="zh-CN" data-lang="zh">运行记录</span>
+      </span>
+    </div>
+    <div class="hs-link hs-pass" data-trace="hs-accept"><span class="i18n">
+      <span lang="en" data-lang="en">Pass</span>
+      <span lang="zh-CN" data-lang="zh">通过</span>
+    </span></div>
+    <div class="hs-link hs-log" data-trace="hs-log"><span class="i18n">
+      <span lang="en" data-lang="en">Feedback</span>
+      <span lang="zh-CN" data-lang="zh">反馈</span>
+    </span></div>
+    <div class="hs-step hs-check">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32 5 L55 14 V30 Q55 48 32 59 Q9 48 9 30 V14Z" fill="currentColor" fill-opacity=".07"/>
+        <path d="M20 31 L29 40 L45 23" stroke-width="3.3"/><path d="M15 18 L32 11 L49 18" opacity=".52"/>
+      </svg>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Validation</span>
+        <span lang="zh-CN" data-lang="zh">对照测试</span>
+      </span>
+    </div>
+    <div class="hs-step hs-prev">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="9" width="52" height="46" rx="7" fill="currentColor" fill-opacity=".08"/>
+        <path d="M6 21 H58 M13 15 H15 M21 15 H23"/>
+        <path d="M14 31 H22 M30 31 H43 M14 44 H22 M18 40 V48 M30 44 H49" stroke-width="2.7"/>
+      </svg>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Candidate</span>
+        <span lang="zh-CN" data-lang="zh">候选程序</span>
+      </span>
+    </div>
+    <div class="hs-step hs-prev">
+      <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19 L34 9 L52 21 L49 45 L28 55 L10 41Z M12 19 L32 32 L52 21 M10 41 L32 32 L49 45 M34 9 L32 32 L28 55" opacity=".75"/>
+        <g fill="var(--paper)">
+          <circle cx="12" cy="19" r="5"/><circle cx="34" cy="9" r="4"/>
+          <circle cx="52" cy="21" r="5"/><circle cx="49" cy="45" r="5"/>
+          <circle cx="28" cy="55" r="4"/><circle cx="10" cy="41" r="4"/>
+        </g>
+        <circle cx="32" cy="32" r="7" fill="currentColor"/>
+      </svg>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Agent</span>
+        <span lang="zh-CN" data-lang="zh">编程智能体</span>
+      </span>
+    </div>
+    <div class="hs-retry" data-trace="hs-retry"><span class="i18n">
+      <span lang="en" data-lang="en">Fail · revise</span>
+      <span lang="zh-CN" data-lang="zh">未通过，再修改</span>
+    </span></div>
+  </div>
+  <figcaption class="parallel-text">
+    <span lang="en" data-lang="en">The program acts. The coding agent uses <span data-trace="hs-log">the run log</span> to propose a revision. Test both versions on the same inputs and check for regressions. <span data-trace="hs-accept">Adopt the candidate if it passes</span>. If it <span data-trace="hs-retry">fails</span>, keep the current version and send the failures back to the agent.</span>
+    <span lang="zh-CN" data-lang="zh">程序负责决策，编程智能体根据<span data-trace="hs-log">运行记录</span>提出修改。在同一批输入上比较新旧版本，并检查旧用例是否仍能通过。候选程序<span data-trace="hs-accept">通过测试后才替换旧版</span>。若<span data-trace="hs-retry">未通过</span>，旧版继续运行，失败记录返回智能体。</span>
+  </figcaption>
 </figure>
 
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>Execution</strong> reads a consistent snapshot <span data-display="inline" data-math="P_k"></span> containing a state estimator, operators, a decision rule and any fitted parameters. Its working state may change at every step. A search tree, recurrent state or running estimate can improve decisions within an episode. If all of it is discarded at reset, that improvement ends with the episode.</span><span lang="zh-CN" data-lang="zh"><strong>运行闭环</strong>读取一致的版本快照 <span data-display="inline" data-math="P_k"></span>，其中包括状态估计器、操作集合、决策规则和已拟合的参数。工作状态可以逐步更新。搜索树、循环网络的隐状态、在线估计量都能改善单次运行中的决策。如果重置时全部清空，这部分收益也会随之消失。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">What makes the search heuristic? The agent can’t try every possible program. It uses the evidence from a failure to decide which part of the code to change or which algorithm to try first. That choice narrows the search and can also lead the agent to overlook a better solution.</span>
+  <span lang="zh-CN" data-lang="zh">“启发式”体现在搜索策略上。可能的解法太多，智能体无法逐一尝试。它根据失败记录判断先改哪一段代码、先试哪一种算法。这样能缩小搜索范围，也可能错过更好的解法。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>Learning</strong> consumes an evidence batch <span data-display="inline" data-math="E_k"></span> and persistent memory <span data-display="inline" data-math="M_k"></span>. The updater <span data-display="inline" data-math="U"></span> can change the running program, the evidence available to future searches, or both. Its budget <span data-display="inline" data-math="B_k"></span> includes proposal generation, execution, verification and migration.</span><span lang="zh-CN" data-lang="zh"><strong>学习闭环</strong>读取本轮证据 <span data-display="inline" data-math="E_k"></span> 和持久记忆 <span data-display="inline" data-math="M_k"></span>。更新器 <span data-display="inline" data-math="U"></span> 可以修改运行程序，也可以修改下一轮搜索能使用的证据。预算 <span data-display="inline" data-math="B_k"></span> 要覆盖生成提案、运行候选、验证和迁移的全部成本。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">A system can improve in two ways. It can produce <strong>a better program for the current task</strong>, or it can learn <strong>a better strategy for finding solutions</strong>. A higher score on the current task alone leaves the second question open. Can the system use past experience to solve a new task faster?</span>
+  <span lang="zh-CN" data-lang="zh">从搜索的角度看，系统既可以优化<strong>解决当前任务的程序</strong>，也可以改进<strong>寻找解法的策略</strong>。前者可以用当前任务的表现来衡量。要评估后者，还得换一批任务，看系统能否利用以往的经验更快地找到解法。</span>
+</p>
 
-<div class="shared-equation" data-math="(P_{k+1},M_{k+1})=U(P_k,M_k,E_k,B_k)"></div>
+<h2 id="decision" class="parallel-text">
+  <span lang="en" data-lang="en">What does the system learn?</span>
+  <span lang="zh-CN" data-lang="zh">系统学到了什么？</span>
+</h2>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A rejection can leave <span data-display="inline" data-math="P_{k+1}=P_k"></span> while changing the next search through memory. For instance, a counterexample can exclude a family of edits under a specified interface version. A text log that never participates in retrieval, search or evaluation has no effect on this update.</span><span lang="zh-CN" data-lang="zh">候选被拒绝时，<span data-display="inline" data-math="P_{k+1}=P_k"></span>，记忆仍然可以更新。关键在于反例能否在相同接口版本和适用条件下排除一类无效修改。如果日志从不参与检索、搜索或验收，记录再多也不会改变系统的行为。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Suppose a program chooses between A and B by comparing a value with a threshold. A costs less on the first input and B costs less on the second. If both inputs give the same value, every fixed threshold leads to the same choice for both.</span>
+  <span lang="zh-CN" data-lang="zh">假设程序根据某个数值是否超过阈值，在 A 和 B 之间做选择。第一次选 A 成本更低，第二次选 B 成本更低。可两次输入对应的数值相同，阈值怎么调，程序都会对两次输入做出相同的选择。</span>
+</p>
 
-<h2 id="knowledge" class="parallel-text"><span lang="en" data-lang="en">Where knowledge belongs</span><span lang="zh-CN" data-lang="zh">知识应该存在哪里</span></h2>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">The program needs more information to distinguish the two cases. A variable available before the decision might help predict which action costs less. Adding it to the program’s state changes <strong>what information the decision rule can use</strong>.</span>
+  <span lang="zh-CN" data-lang="zh">要区分这两种情形，程序需要更多信息。如果另一个变量在决策前就能观测到，又有助于预测哪种做法成本更低，就可以把它加入状态。这次修改改变了<strong>决策规则能用到哪些信息</strong>。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">The form of knowledge determines how it generalizes, what it costs to invoke and how widely an edit propagates. I use three questions to assign it to a component. Who reads it? Under which conditions is it valid? What evidence would make us revoke it?</span><span lang="zh-CN" data-lang="zh">知识的存放位置决定它如何泛化、调用一次有多贵、修改一次会影响多大范围。划分模块时，我会先确定三个问题。谁在决策时读取它？它在什么条件下有效？什么证据足以让系统撤销它？</span></p>
+<figure class="hs-state" id="state-comparison">
+  <div class="hs-compare">
+    <div>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Only x is visible</span>
+        <span lang="zh-CN" data-lang="zh">只观察 x</span>
+      </span>
+      <svg viewBox="0 0 320 211" aria-hidden="true" fill="none" stroke-width="2">
+        <path class="hs-axis" d="M24 162 H282 M103 157 v10 M166 157 v10 M229 157 v10"/>
+        <text x="166" y="201">4</text><text x="299" y="168">x</text>
+        <g data-trace="hs-same">
+          <path d="M86 62 C86 106 166 82 166 162" stroke="var(--hs-green)"/>
+          <path d="M246 62 C246 106 166 82 166 162" stroke="var(--hs-gold)" stroke-dasharray="5 4"/>
+          <circle cx="86" cy="52" r="9" fill="var(--hs-green)"/>
+          <text x="86" y="31">A</text><text x="246" y="31">B</text>
+          <path d="M246 41 l11 11 -11 11 -11 -11Z" stroke="var(--hs-gold)"/>
+          <path d="M166 146 l16 16 -16 16 -16 -16Z" fill="var(--paper)" stroke="var(--hs-gold)"/>
+          <circle cx="166" cy="162" r="7" fill="var(--hs-green)"/>
+        </g>
+      </svg>
+    </div>
+    <div>
+      <span class="i18n">
+        <span lang="en" data-lang="en">Both x and z are visible</span>
+        <span lang="zh-CN" data-lang="zh">同时观察 x 和 z</span>
+      </span>
+      <svg viewBox="0 0 320 211" aria-hidden="true" fill="none" stroke-width="2">
+        <path class="hs-axis" d="M40 28 V162 H282 M103 157 v10 M166 157 v10 M229 157 v10"/>
+        <path d="M40 54 H166 V162 M40 135 H166" class="hs-axis" stroke-dasharray="2 5"/>
+        <text x="20" y="24">z</text><text x="299" y="168">x</text>
+        <text x="166" y="201">4</text><text x="20" y="60">8</text><text x="20" y="141">2</text>
+        <g data-trace="hs-split">
+          <path d="M40 94.5 H282" stroke="currentColor" stroke-dasharray="7 6"/>
+          <text x="20" y="101">5</text>
+          <circle cx="166" cy="135" r="9" fill="var(--hs-green)"/>
+          <path d="M166 43 l11 11 -11 11 -11 -11Z" stroke="var(--hs-gold)" fill="var(--paper)"/>
+          <text x="197" y="60">B</text><text x="197" y="141">A</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <figcaption class="parallel-text">
+    <span lang="en" data-lang="en">Illustrative inputs. A and B label the cheaper action in each case. The two cases <span data-trace="hs-same">share x = 4</span>. Adding z separates them. With <span data-trace="hs-split">a threshold of 5</span>, the program picks A at z = 2 and B at z = 8.</span>
+    <span lang="zh-CN" data-lang="zh">示意算例。A、B 标出各自情形下成本更低的做法。两次输入的 <span data-trace="hs-same">x 都是 4</span>。再观察 z，以 <span data-trace="hs-split">5 为阈值</span>，就能在 z = 2 时选 A，在 z = 8 时选 B。</span>
+  </figcaption>
+</figure>
 
-<div class="hs-diagnostic" role="list">
-<div role="listitem"><strong><span lang="en" data-lang="en">Working state</span><span lang="zh-CN" data-lang="zh">工作状态</span></strong><div><span lang="en" data-lang="en">Carries information across decisions within a run. Reset scope and update frequency determine its useful lifetime.</span><span lang="zh-CN" data-lang="zh">在相邻决策间传递信息。重置边界和更新频率决定有效期，适合保存当前信念和搜索进度。</span></div></div>
-<div role="listitem"><strong><span lang="en" data-lang="en">Parameters</span><span lang="zh-CN" data-lang="zh">参数与统计量</span></strong><div><span lang="en" data-lang="en">Share regularities across observations. A change can affect many inputs at once. Validate calibration and coverage over the affected distribution.</span><span lang="zh-CN" data-lang="zh">在多组观测之间共享统计规律。一次更新可能同时改变大量输入的输出，需要检查覆盖范围和校准误差。</span></div></div>
-<div role="listitem"><strong><span lang="en" data-lang="en">Program</span><span lang="zh-CN" data-lang="zh">程序结构</span></strong><div><span lang="en" data-lang="en">Encodes operators, priorities, constraints and fallback conditions. Test their preconditions and the invariants expected by downstream callers.</span><span lang="zh-CN" data-lang="zh">表达操作、优先级、约束和回退条件。需要验证规则的适用前提，以及下游依赖的不变量。</span></div></div>
-<div role="listitem"><strong><span lang="en" data-lang="en">Evidence</span><span lang="zh-CN" data-lang="zh">经验证据</span></strong><div><span lang="en" data-lang="en">Preserves trajectories, counterexamples and failed hypotheses. Version their provenance and expiry conditions so that a past failure can be reconsidered.</span><span lang="zh-CN" data-lang="zh">保留轨迹、反例和失败假设。记录证据来源、依赖版本和失效条件，避免过去的失败永久排除后来可行的方案。</span></div></div>
-<div role="listitem"><strong><span lang="en" data-lang="en">Evaluator</span><span lang="zh-CN" data-lang="zh">评测规范</span></strong><div><span lang="en" data-lang="en">Encodes which outcomes count as improvement. A change to the metric requires rescoring the reference versions on a common basis.</span><span lang="zh-CN" data-lang="zh">规定哪些结果算作改进。指标变化时，需要按新口径重测基准版本，保证跨版本结论可比。</span></div></div>
-</div>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">In <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>, n+e reports 66.0% top-1 accuracy on ImageNet. The experiment illustrates two levels of learning. Given Fisher vectors as the image representation, ridge regression learns the weights for each class. The coding agent can change the representation or replace ridge regression altogether.</span>
+  <span lang="zh-CN" data-lang="zh">n+e 在 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 中报告了一项 ImageNet 分类试验，分类器的 Top-1 准确率为 66.0%。这里有两层学习。分类器用 Fisher 向量表示图像，再通过岭回归拟合各类别的权重。编写分类器的智能体则可以根据试验结果调整图像的表示方式，甚至更换拟合算法。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A hybrid system can fit continuous scores inside a fixed program and revise the program that produces and consumes those scores on a slower schedule. The boundary is the interface between the two optimizations. If calibration drifts, every threshold downstream may change behavior even when the signatures and source code stay identical.</span><span lang="zh-CN" data-lang="zh">混合系统可以在固定程序内拟合连续评分，再以较低频率修订产生和使用这些评分的程序。两种优化在模块接口处相互影响。即使函数签名和调用代码完全不变，评分的校准关系一旦漂移，下游所有依赖阈值的决策都可能改变。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">The coding agent used a neural network. The classifier it produced didn’t. Repeated use spreads the cost of developing the algorithm over many runs. Whether the approach saves money depends on both the cost of the search and the savings per run.</span>
+  <span lang="zh-CN" data-lang="zh">写分类器的智能体用到了神经网络，分类器本身没有用。任务反复执行时，寻找算法的前期成本可以分摊到多次运行中。只有累计节省的运行开销超过试验成本，整体成本才会下降。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">Suppose a search policy expands candidates in descending score order and prunes scores below 0.6. Squaring scores in [0, 1] preserves every rank, yet a candidate scoring 0.7 now scores 0.49 and disappears. To preserve the decision, migrate the cutoff to 0.36. A regression test that checks only the ranking will pass either way. Version the transformation and the thresholds together.</span><span lang="zh-CN" data-lang="zh">假设搜索策略按分数降序展开候选，并剪掉得分低于 0.6 的分支。把 [0, 1] 内的分数全部平方，排名完全不变，原本得 0.7 分的候选却只剩 0.49 分，会被剪掉。要保留原来的决策，就得把阈值同步改为 0.36。只检查排名的回归测试在这两种情况下都会通过。分数变换和依赖它的阈值需要一起做版本管理。</span></p>
+<h2 id="updates" class="parallel-text">
+  <span lang="en" data-lang="en">What to measure next?</span>
+  <span lang="zh-CN" data-lang="zh">下一次测哪里？</span>
+</h2>
 
-<h2 id="updates" class="parallel-text"><span lang="en" data-lang="en">How feedback constrains program search</span><span lang="zh-CN" data-lang="zh">反馈怎样约束程序搜索</span></h2>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">One of the basic operations n+e describes is <strong>absorbing feedback</strong>. What to record depends on the decision. Running A and B on the same inputs and comparing total costs reveals which fixed choice was cheaper. To decide when to switch, it helps to record what each action cost on each input.</span>
+  <span lang="zh-CN" data-lang="zh">n+e 把<strong>吸收反馈</strong>列为 HS 的一项基本操作。收集什么反馈，取决于要做什么判断。在同一批输入上运行 A 和 B，比较总成本就能看出始终用哪种做法更省。要判断什么时候该从 A 换到 B，还需要把每个输入和两种做法的成本对应起来。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A return measures a trajectory. A patch changes a mechanism. Connecting the two is a credit assignment problem. An observed error is compatible with several causes, including missing observations, an absent operator, premature pruning and an inaccurate evaluator. Passing only the final score to a coding agent leaves these causes unresolved.</span><span lang="zh-CN" data-lang="zh">回报衡量的是整条轨迹，补丁修改的是某个机制。把两者联系起来，需要解决<strong>信用分配</strong>问题。同一个低回报可能来自观测缺失、动作集合不完整、过早剪枝或评估偏差。只把最终分数交给编程智能体，这些原因仍然混在一起。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Suppose two rules predict how much switching from A to B would save. Both fit four observations. There’s enough budget for one more trial at one of the two inputs marked by open circles. Which would be more useful?</span>
+  <span lang="zh-CN" data-lang="zh">假设两条规则都能预测从 A 换到 B 能省多少成本，也都符合已有的四次观测。预算只够再测一次。图中左右两组空心圆对应两个待测输入，测哪一个更有用？</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">I separate the updater into a proposal distribution <span data-display="inline" data-math="q"></span> and an acceptance procedure <span data-display="inline" data-math="V"></span>. Each edit <span data-display="inline" data-math="\delta"></span> is conditional on a version, evidence and memory. Proposal quality controls which programs get evaluated at a fixed budget. Acceptance quality controls which apparent gains persist.</span><span lang="zh-CN" data-lang="zh">我把更新器分成候选生成机制 <span data-display="inline" data-math="q"></span> 和验收机制 <span data-display="inline" data-math="V"></span>。每个改动 <span data-display="inline" data-math="\delta"></span> 都以当前版本、证据和记忆为条件。固定预算下，生成机制决定哪些程序有机会接受评测，验收机制决定哪些收益会被保留下来。</span></p>
+<figure class="hs-fork">
+  <svg viewBox="0 0 600 234" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M35 12 V222 M35 155 H581" stroke="currentColor" opacity=".55" stroke-width="1.6"/>
+    <text x="14" y="155" dy=".33em" text-anchor="middle" fill="currentColor" font-size="25">0</text>
+    <path d="M42 88 C112 3 182 15 252 102 C284 142 316 140 348 137 C418 130 488 102 558 99" stroke="var(--hs-green)" stroke-width="3.5"/>
+    <path d="M42 88 C112 152 182 151 252 102 C284 80 316 104 348 137 C418 210 488 218 558 99" stroke="var(--hs-gold)" stroke-width="3.5" stroke-dasharray="9 8"/>
+    <g data-trace="observed" fill="currentColor" stroke="var(--paper)" stroke-width="3">
+      <circle cx="42" cy="88" r="8"/><circle cx="252" cy="102" r="8"/>
+      <circle cx="348" cy="137" r="8"/><circle cx="558" cy="99" r="8"/>
+    </g>
+    <g data-trace="same-choice">
+      <path d="M147 13 V222" stroke="currentColor" opacity=".4" stroke-width="1.8" stroke-dasharray="2 7"/>
+      <path d="M147 30.5 V137.375" stroke="currentColor" stroke-width="2"/>
+      <g fill="var(--paper)" stroke-width="4">
+        <circle cx="147" cy="30.5" r="8" stroke="var(--hs-green)"/>
+        <circle cx="147" cy="137.375" r="8" stroke="var(--hs-gold)"/>
+      </g>
+    </g>
+    <g data-trace="different-choice">
+      <path d="M453 13 V222" stroke="currentColor" opacity=".4" stroke-width="1.8" stroke-dasharray="2 7"/>
+      <path d="M453 116.5 V190" stroke="currentColor" stroke-width="2"/>
+      <g fill="var(--paper)" stroke-width="4">
+        <circle cx="453" cy="116.5" r="8" stroke="var(--hs-green)"/>
+        <circle cx="453" cy="190" r="8" stroke="var(--hs-gold)"/>
+      </g>
+    </g>
+  </svg>
+  <figcaption class="parallel-text">
+    <span lang="en" data-lang="en">A thought experiment. The horizontal axis varies one input. The vertical axis shows the cost of A minus the cost of B. Both rules fit <span data-trace="observed">all four observations</span>. At the <span data-trace="same-choice">left pair of open circles</span> both favor B. At the <span data-trace="different-choice">right pair</span> they favor different actions.</span>
+    <span lang="zh-CN" data-lang="zh">示意图。横轴是输入变量，纵轴是 A 的成本减去 B 的成本。两条曲线都经过<span data-trace="observed">四个已知观测点</span>。<span data-trace="same-choice">左边两个空心圆</span>都在零线上方，两条规则都选 B。<span data-trace="different-choice">右边两个空心圆</span>分居零线两侧，两条规则的选择相反。</span>
+  </figcaption>
+</figure>
 
-<div class="shared-equation" data-math="\delta\sim q(\cdot\mid P_k,E_k,M_k)"></div>
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>To distinguish the predictions, test on the left.</strong> Assuming similar noise and cost, the larger gap makes it easier to tell which prediction is closer to the measured value at that input.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>要区分两条规则的预测，左边更合适。</strong>假设两处的测量噪声和试验成本相近，左边两个预测值相差更大，一次测量更容易辨别哪条规则在该处的预测更接近实测值。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">In n+e’s formulation a coding agent supplies the proposal mechanism. It can revise the state representation, add an operator or change search control. That flexibility changes the hypothesis space itself. A fitted parameter update inside a fixed representation explores a smaller, predefined set of changes. Both can coexist in the same system.</span><span lang="zh-CN" data-lang="zh">在 n+e 的设定中，编程智能体承担候选生成工作。它能修改状态表示、引入新操作、改变搜索控制，因而可以改变策略的假设空间。固定表示内的参数拟合则在预先指定的空间里优化。两者可以在同一个系统内协同工作。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>To decide which action to take, test on the right.</strong> On the left, both rules favor B. On the right, one favors A and the other favors B.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>要决定选 A 还是选 B，右边更值得测。</strong>左边两个预测值虽然相差很大，但两条规则都选 B。右边一条选 A，另一条选 B。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">For attribution, record the observations available at the decision, candidates generated, reasons for rejection, computation consumed and the eventual outcome. Change one component and pair evaluations at the same initial conditions and budget. When an action changes later observations, rerun the environment from the intervention point. A recorded continuation describes the original policy.</span><span lang="zh-CN" data-lang="zh">要定位原因，执行记录至少要保留决策时可用的观测、生成过的候选、淘汰理由、计算开销和最终结果。每次干预一个模块，在相同初态和预算下做配对评测。如果动作会改变后续观测，就从干预点重新运行环境。沿用旧轨迹的后半段，只能看到旧策略造成的未来。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">This suggests a way for an HS to choose experiments. When the goal is to improve decisions, prioritize measurements that could change the action.</span>
+  <span lang="zh-CN" data-lang="zh">因此，当目标是改进决策时，启发式系统可以优先收集<strong>可能改变选择的反馈</strong>。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A deployable update is a transaction. The proposal declares the changed modules, affected state and expected behavior. The evaluator checks invariants, compares the candidate with protected versions and records both successes and failures. The release switches the program and its compatible state together. The previous pair remains available for rollback. A proposer may add a counterexample, but it cannot quietly redefine the criterion that approves its own change.</span><span lang="zh-CN" data-lang="zh">落到实现上，一次更新应作为一个事务处理。提案声明改动范围、受影响的状态和预期行为。评测器检查不变量，与受保护的版本对照，归档成功和失败的证据。发布时，程序和兼容的状态快照一起切换，上一组快照留作回滚。提案方可以补充反例，但无权自行修改批准这次更新的标准。</span></p>
+<h2 id="retention" class="parallel-text">
+  <span lang="en" data-lang="en">Which lessons transfer?</span>
+  <span lang="zh-CN" data-lang="zh">哪些经验能复用？</span>
+</h2>
 
-<p class="parallel-text"><span lang="en" data-lang="en">The distinction also limits what can be inferred from the Go results in <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>. The deployed player combines generated code, a search procedure and statistics learned from self-play. Removing the coding agent at inference establishes execution independence. Isolating the code contribution requires crossing old and new programs with compatible learned state while holding the search budget fixed.</span><span lang="zh-CN" data-lang="zh">这个区分也限定了 <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a> 中围棋结果的解释范围。最终棋手同时包含生成的代码、搜索过程和自弈学到的统计量。推理时可以移除编程智能体，说明执行端能独立工作。要估计代码修改的独立贡献，还需固定搜索预算，把新旧程序与兼容的学习状态交叉组合评测。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">The other operation n+e emphasizes is <strong>compressing history</strong>. A dozen patches may all compensate for a single missing condition. Once that condition is explicit, one rule can replace the patches. The original failures remain useful as regression tests.</span>
+  <span lang="zh-CN" data-lang="zh">n+e 强调的另一项操作是<strong>压缩历史</strong>。针对十几次失败分别打的补丁，可能都源于同一个遗漏的判断条件。补上这个条件，就可以用一条规则替换重复的代码，把原来的失败用例留下来做回归测试。</span>
+</p>
 
-<h2 id="retention" class="parallel-text"><span lang="en" data-lang="en">Continual learning under constraints</span><span lang="zh-CN" data-lang="zh">持续学习的约束条件</span></h2>
+<p id="knowledge" class="parallel-text">
+  <span lang="en" data-lang="en">The search itself can also yield a reusable rule. In the threshold example, the final program records which variable solved that particular problem. The unsuccessful attempts suggest a more general strategy. <strong>When the same observed state repeatedly calls for different actions, check what the state representation leaves out before tuning the threshold again.</strong></span>
+  <span lang="zh-CN" data-lang="zh"><strong>寻找解法的过程也能提供可复用的经验。</strong>在前面的阈值问题中，最终代码记录了程序用哪个变量区分两种情形。调阈值屡次失败的记录则提示了一条更通用的策略。如果观测到的状态相同，成本最低的动作却经常不同，就值得在调整阈值前先检查状态表示遗漏了哪些信息。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A useful update must transfer to fresh observations, respect existing commitments and leave future changes affordable. I treat these as separate constraints. A weighted mean can trade away a rare capability without revealing which commitment was broken.</span><span lang="zh-CN" data-lang="zh">一次有价值的更新需要在新样本上产生收益，保留仍然有效的旧能力，并让后续修改的成本保持可控。这三项需要分别衡量。单一加权均值允许高频任务的收益抵消低频任务的损失，可能掩盖关键能力的退化。</span></p>
+<figure class="hs-replay" id="rule-replay">
+  <div class="hs-history">
+    <span class="i18n">
+      <span lang="en" data-lang="en">Choose A if the condition holds, otherwise B</span>
+      <span lang="zh-CN" data-lang="zh">满足条件选 A，否则选 B</span>
+    </span>
+    <div class="hs-samples" aria-hidden="true"><span>(4, 2) · A</span><span>(4, 8) · B</span></div>
+    <div class="hs-tree" aria-hidden="true"></div>
+    <div class="hs-trial" data-trace="hs-old-rule">
+      <code>x &lt; 3</code>
+      <div class="hs-results" aria-hidden="true"><span class="hs-b hs-miss">B</span><span class="hs-b">B</span></div>
+      <span class="i18n">
+        <span lang="en" data-lang="en">1 error</span>
+        <span lang="zh-CN" data-lang="zh">错一次</span>
+      </span>
+    </div>
+    <div class="hs-trial" data-trace="hs-old-rule">
+      <code>x &lt; 5</code>
+      <div class="hs-results" aria-hidden="true"><span class="hs-a">A</span><span class="hs-a hs-miss">A</span></div>
+      <span class="i18n">
+        <span lang="en" data-lang="en">1 error</span>
+        <span lang="zh-CN" data-lang="zh">错一次</span>
+      </span>
+    </div>
+    <div class="hs-trial hs-good" data-trace="hs-new-rule">
+      <code>z &lt; 5</code>
+      <div class="hs-results" aria-hidden="true"><span class="hs-a">A</span><span class="hs-b">B</span></div>
+      <span class="i18n">
+        <span lang="en" data-lang="en">2 correct</span>
+        <span lang="zh-CN" data-lang="zh">两次都对</span>
+      </span>
+    </div>
+    <div class="hs-tree hs-merge" aria-hidden="true"></div>
+    <span class="i18n">
+      <span lang="en" data-lang="en">Keep both cases as regression tests</span>
+      <span lang="zh-CN" data-lang="zh">把两种情形都保留为回归测试用例</span>
+    </span>
+  </div>
+  <figcaption class="parallel-text">
+    <span lang="en" data-lang="en">The expected choices are A for (4, 2) and B for (4, 8). Dashed outlines mark errors. <span data-trace="hs-old-rule">Changing the threshold on x</span> gives B, B or A, A. <span data-trace="hs-new-rule">Testing z instead</span> gives A, B. Passing both cases says nothing yet about new inputs.</span>
+    <span lang="zh-CN" data-lang="zh">输入 (4, 2) 应选 A，输入 (4, 8) 应选 B。虚线框标出错误。<span data-trace="hs-old-rule">只改 x 的阈值</span>，结果是两次都选 B 或两次都选 A。<span data-trace="hs-new-rule">改用 z 判断</span>，两次都选对了。新输入上的表现仍需另测。</span>
+  </figcaption>
+</figure>
 
-<p class="parallel-text"><span lang="en" data-lang="en">Let <span data-display="inline" data-math="L_j"></span> denote expected loss under task distribution <span data-display="inline" data-math="j"></span>, <span data-display="inline" data-math="R_j"></span> its approved reference version and <span data-display="inline" data-math="\epsilon_j"></span> the tolerated regression. For candidate <span data-display="inline" data-math="P'"></span> I would require a lower loss on the current target and an upper bound on drift for every protected task <span data-display="inline" data-math="j\in\mathcal A"></span>.</span><span lang="zh-CN" data-lang="zh">令 <span data-display="inline" data-math="L_j"></span> 表示任务分布 <span data-display="inline" data-math="j"></span> 下的期望损失，<span data-display="inline" data-math="R_j"></span> 表示该任务认可的基准版本，<span data-display="inline" data-math="\epsilon_j"></span> 表示可容忍的退化幅度。验收候选 <span data-display="inline" data-math="P'"></span> 时，既要求当前目标有改善，也要求每项受保护任务 <span data-display="inline" data-math="j\in\mathcal A"></span> 的累计退化不超过限额。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">That strategy is itself a heuristic. Noise can also explain the difference in outcomes. The rule suggests what to check first. A separate comparison is needed to tell whether adding a variable helps.</span>
+  <span lang="zh-CN" data-lang="zh">这条策略本身也是启发式的，只能提示先检查什么。两次决策的成本差异也可能来自噪声。增加变量能否改善决策，还需要对照试验。</span>
+</p>
 
-<div class="shared-equation" data-math="L_j(P')-L_j(R_j)\leq\epsilon_j,\quad j\in\mathcal A"></div>
+<h2 id="evaluation" class="parallel-text">
+  <span lang="en" data-lang="en">How to measure learning efficiency</span>
+  <span lang="zh-CN" data-lang="zh">怎么衡量学习效率？</span>
+</h2>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A fixed reference catches drift that adjacent comparisons miss. If a task’s contract changes, the reference needs an explicit revision. Otherwise preservation can force the learner to retain obsolete behavior. With finite samples, check uncertainty in the paired differences and reserve fresh data for auditing. Repeated selection on the same acceptance set turns it into part of training.</span><span lang="zh-CN" data-lang="zh">固定基准能发现逐版比较遗漏的累计退化。任务定义变化时，必须显式修订基准，否则防遗忘机制反而会固化过时行为。实际只有有限样本，还要估计配对差值的不确定性，并保留未参与选版的新数据做审计。反复依据同一套验收结果挑选版本，这套数据就参与了训练。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>To evaluate the program,</strong> freeze the old and new versions and compare them on fresh inputs with the same runtime budget. A test already contributed to development if the agent used its scores to revise the program, even if it never saw the inputs.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>评估程序本身</strong>时，可以固定新旧两个版本，给它们相同的运行预算，在一批未参与开发的输入上比较表现。只要智能体根据某套测试的分数改过程序，这套测试就已经参与了开发，哪怕智能体从没见过测试样本。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>What can compression discard?</strong> Suppose two inputs cost 1 and 9 units under action A, and 9 and 1 under B. If a policy must pick one action for both, the total cost of 10 for each action suffices to compare policies. Add a feature that distinguishes the inputs. Choosing A then B costs 2, while the reverse costs 18. Those totals of 10 cannot tell the new policies apart. Retain the underlying cases or a way to regenerate them wherever the representation can still change.</span><span lang="zh-CN" data-lang="zh"><strong>压缩经验时，哪些信息可以丢？</strong>假设有两个输入，执行动作 A 的成本分别为 1 和 9，执行 B 则分别为 9 和 1。若策略对两个输入必须采取同一动作，按动作保存总成本就够了，两者都是 10。新增一个能区分输入的特征后，对第一个输入选 A、第二个选 B，总成本只有 2，反过来选却要 18。旧记录里的两个 10 已经无法比较这两种新策略。只要表示仍可能改变，就得保留原始案例或重建方法。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>To evaluate the search strategy,</strong> a proposed experiment would run the same coding agent twice on each of a set of related new tasks. Both runs would start from the same code. Only one would have access to lessons from earlier work. The comparison would count the cost of reading those records, generating code and running tests to reach a predefined target.</span>
+  <span lang="zh-CN" data-lang="zh"><strong>评估学习效率</strong>时，可以让同一个编程智能体对每个新任务独立尝试两次。两次都从相同的初始代码出发，一次可以查阅过去总结的解题经验，另一次不能。事先定好达标条件，比较达到同一标准的总成本，包括查阅记录、生成代码和运行测试的开销。</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en"><strong>Maintenance cost depends on coupling.</strong> In <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a>, n+e emphasizes how many interdependent conditions an edit must satisfy. I would measure that burden through the modules that require revalidation, the cost of rebuilding their state and the frequency of regressions outside the intended change. A useful refactor reduces that burden at equal capability.</span><span lang="zh-CN" data-lang="zh"><strong>维护成本取决于耦合。</strong> <a href="https://trinkle23897.github.io/learning-beyond-gradients/">Learning Beyond Gradients</a> 强调一次修改必须同时满足多少相互依赖的条件。工程上可以跟踪每次修改需要重验的模块数、重建关联状态的成本，以及目标范围之外发生回归的频率。在能力相当时，能持续降低这些成本的重构，才真正扩大了系统未来可承受的修改范围。</span></p>
+<p class="parallel-text">
+  <span lang="en" data-lang="en">Both groups would have the same budget cap. The comparison should report the success rate alongside cost. Counting only successful tasks could make a group that solves only easy problems look more efficient.</span>
+  <span lang="zh-CN" data-lang="zh">在一批相关的新任务上重复这组对照，两组采用相同的预算上限，同时报告达标率。只算成功任务的平均成本，可能会让只能做对简单题的那一组显得更高效。</span>
+</p>
 
-<h2 id="evaluation" class="parallel-text"><span lang="en" data-lang="en">How to evaluate the learner itself</span><span lang="zh-CN" data-lang="zh">如何判断系统具有持续学习能力</span></h2>
+<p class="parallel-text">
+  <span lang="en" data-lang="en"><strong>The hypothesis remains untested.</strong> Past experience may help the agent abandon unproductive approaches sooner. On new tasks where the state omits a relevant variable, the trial logs could show whether the agent with access to earlier findings spends less time tuning thresholds before checking the state.</span>
+  <span lang="zh-CN" data-lang="zh">这项试验尚未进行。待验证的假设是，<strong>历史经验能帮助智能体更早排除无效的搜索方向。</strong>以阈值问题为例，遇到同样缺少关键状态变量的新任务时，能查阅历史经验的智能体是否会更早检查状态表示，少花时间调阈值？</span>
+</p>
 
-<p class="parallel-text"><span lang="en" data-lang="en">A single final score measures one version on one distribution. To evaluate continual learning, retain a matrix <span data-display="inline" data-math="D_{k,j}=L_j(P_k)"></span> across versions and tasks. Read down a column for retention. Compare the loss on a new task before and after adaptation. Track the evaluation cost of reaching a fixed target at the same time.</span><span lang="zh-CN" data-lang="zh">最终得分衡量一个版本在某个分布上的表现。评估持续学习，需要保留版本与任务的交叉矩阵 <span data-display="inline" data-math="D_{k,j}=L_j(P_k)"></span>。沿同一列观察旧能力是否衰退，比较新任务在适应前后的损失，同时记录达到相同目标所需的评测成本。</span></p>
-
-<p class="parallel-text"><span lang="en" data-lang="en">To attribute improvement to memory, start two updaters from the same program. Give one the historical evidence and withhold it from the other. Use the same new tasks, proposal model and total budget. Vary task order and repeat across independent seeds. Include retrieval, failed proposals and verification in the cost. This separates the value of past evidence from the advantage of extra computation.</span><span lang="zh-CN" data-lang="zh">要识别历史记忆的贡献，让两组更新器从同一版程序出发，一组继承经验证据，另一组清空这部分记忆。固定新任务、提案模型和总预算，变换任务顺序，用多个独立随机种子重复评测。成本中计入检索、失败提案和验证，才能分离历史经验与额外算力各自带来的收益。</span></p>
-
-<p class="parallel-text"><span lang="en" data-lang="en">My design criterion is that <strong>past experience must change the cost or quality of a future decision</strong>. The execution loop can use it to choose better actions. The learning loop can use it to eliminate unproductive edits or test a hypothesis more cheaply. The first effect establishes a stronger policy. The second, measured on new tasks under matched budgets, is evidence that the system is getting better at learning.</span><span lang="zh-CN" data-lang="zh">我判断一份经验是否有价值，依据是<strong>它能否改变未来决策的质量或成本</strong>。运行闭环用它选出更好的动作，学习闭环用它排除无效修改，或用更低的成本验证一个假设。前者说明策略能力提高。后者若能在预算相同、任务未见的条件下稳定复现，才有证据说明系统的学习效率也在提高。</span></p>
 </div>
 </body>
 </html>
