@@ -27,6 +27,7 @@ Choose the form that serves the subject. In an explanatory article, diagrams can
 | Life & Neuroscience<br>生命与神经科学 | How do biological structures and cellular processes support signal processing?<br>生物结构与细胞过程如何实现信号处理？ |
 | Finance & Decisions<br>金融与决策 | What do cash flows, returns on capital and market mechanisms tell us about a business or an investment?<br>现金流、资本回报与市场机制，能怎样帮助我们理解生意和投资？ |
 | Travel & Observation<br>旅行与观察 | What do a place, its everyday life and its food reveal when we slow down?<br>慢下来之后，一个地方的景色、日常与滋味会显出什么？ |
+| Everyday Life<br>生活随笔 | How do we understand one another in everyday conversations?<br>日常交谈中，我们怎样理解彼此？ |
 
 ## Reading principles / 阅读原则
 

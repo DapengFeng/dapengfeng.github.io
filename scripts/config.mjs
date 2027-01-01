@@ -14,5 +14,6 @@ export const categories = [
   { id: 'biology', name: '生命与神经科学', en: 'LIFE & NEUROSCIENCE', symbol: '◎', description: '从细胞结构到神经计算', color: '#f2a7bc' },
   { id: 'finance', name: '金融与决策', en: 'FINANCE', symbol: '≋', description: '从现金流、风险到投资决策', color: '#e6c78b' },
   { id: 'travel', name: '旅行与见闻', en: 'TRAVEL', symbol: '⌁', description: '沿途的风景，与日常之外的观察', color: '#79d5c6' },
+  { id: 'essays', name: '生活随笔', en: 'EVERYDAY LIFE', symbol: '“', description: '日常相处中的观察与思考', color: '#edb697' },
 ];
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

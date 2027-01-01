@@ -47,6 +47,14 @@ const checks = [
     ],
   },
   {
+    categories:['essays','finance'],
+    question:'同一个行为可能出于哪些不同的动机？哪些信息能帮读者判断，哪些仍是猜测？',
+    examples:[
+      ['listening-in-conversation#what-we-know','说到一半换了话题，可以确认谈话被打断，无法据此断定对方不重视自己的意见。'],
+      ['smart-money-concepts#liquidity-sweep','前高上方的买单既可能来自空头平仓，也可能来自突破买入。'],
+    ],
+  },
+  {
     categories:['travel'],
     question:'照片留住了哪一刻？顺着作者的目光再读一遍，文字又带你看见了什么？',
     examples:[

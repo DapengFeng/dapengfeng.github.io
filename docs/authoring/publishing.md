@@ -53,6 +53,7 @@ Use the paired `cardDescriptionEn` and `cardDescription` for lists and a compact
 | `biology` | Life & Neuroscience<br>生命与神经科学 |
 | `finance` | Finance & Decisions<br>金融与决策 |
 | `travel` | Travel & Observation<br>旅行与观察 |
+| `essays` | Everyday Life<br>生活随笔 |
 
 The `finance` category groups financial-statement reading, market mechanisms, quantitative research and investment economics. Classify by the reader’s main question; using code does not by itself make a financial article a systems article. The homepage includes a fixed reading route to `reading-financial-statements`, alongside the existing PyTorch, mathematics and travel routes.
 

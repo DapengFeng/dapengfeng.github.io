@@ -163,7 +163,18 @@ function scan() {
       path('M0 0L-24 -29H24ZM-24 -29L-16 -40H31L24 -29M0 0L31 -40',i%2?gold:ink,3,base)+dot(0,0,5)))).join('');
 }
 
+function conversation() {
+  const speaker='M141 41H194A82 82 0 0 1 194 205H137L75 237L88 189A82 82 0 0 1 141 41Z';
+  const listener='M286 115H339A82 82 0 0 1 392 263L405 300L343 279H286A82 82 0 0 1 286 115Z';
+  const wave=[7,19,11,36,24,44,16,23,8];
+  return path(speaker,gold,5,ochre)+path(listener,jade,5,pale)+
+    path('M276 116A82 82 0 0 1 204 204',gold,5)+
+    wave.map((h,i)=>line(94+13*i,123-h,94+13*i,123+h,ink,6)).join('')+
+    many(3,i=>dot(289+i*32,197,9,jade,'none'));
+}
+
 export const science={
+  'listening-in-conversation':conversation,
   'tesla-roadster-2-physics':launch,
   'roadster-02-battery-to-wheel-power':gearing,
   'roadster-03-four-contact-patches':braking,

@@ -27,6 +27,7 @@
   "jiuzhaigou-water-and-mountains": {"anchor":"through-the-valley","en":"Light in the valley","zh":"看一束光落进山谷"},
   "kronos-financial-foundation-model": {"anchor":"evaluate","en":"Check the signal out of sample","zh":"检验样本外的预测能力"},
   "learning-chip": {"anchor":"verification","en":"Trace a writeback error","zh":"追查一次写回错误"},
+  "listening-in-conversation": {"anchor":"what-we-know","en":"Two ways to ask for a turn to speak","zh":"同一句心里话，两种说法"},
   "llm-deployment-roi": {"anchor":"calculator","en":"Estimate payback from your API bill","zh":"用自己的账单算回本周期"},
   "matrix-multiplication": {"anchor":"locality","en":"Trace the memory addresses","zh":"沿着地址看矩阵访问顺序"},
   "optimizers-01-gradient-and-momentum": {"anchor":"curvature","en":"Find the step limit on the steep axis","zh":"算出陡峭方向的步长上限"},

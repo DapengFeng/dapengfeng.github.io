@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import { escape as e, site } from './config.mjs';
 export const dictionary = {
+ '生活随笔':'Everyday Life','日常相处中的观察与思考':'Reflections on everyday interactions','人际交往':'Communication','倾听':'Listening',
  '金融与决策':'Finance & Decisions','从现金流、风险到投资决策':'Cash flows, risk and investment decisions',
  '旅行与见闻':'Travel & Journals','沿途的风景，与日常之外的观察':'Landscapes and observations beyond the everyday','九寨沟':'Jiuzhaigou','游记':'Travel journal','山水':'Landscapes','摄影':'Photography',
  '潮汕':'Chaoshan','汕头':'Shantou','南澳岛':'Nan’ao Island','潮州':'Chaozhou','美食':'Food',

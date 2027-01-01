@@ -11,7 +11,7 @@ import {site, categories} from './config.mjs';
 const pageInfo = {
   '/': [`${site.author} · ${editorial.about.role.en}`, `${site.authorZh} · ${editorial.about.role.zh}`, site.descriptionEn, site.description],
   '/blog/': ['Dapeng Feng’s notebook', '冯大鹏的笔记', 'Follow a question into the code, measurements or photographs behind it. Browse Dapeng Feng’s bilingual essays and series.', '从一个问题出发，走进背后的代码、实测数据或旅行现场。浏览冯大鹏的双语文章与专题。'],
-  '/categories/': ['Topics', '按主题阅读', 'Explore Dapeng Feng’s writing on mathematics, physics, computation, benchmarking, neuroscience, finance and travel.', '按数学、物理、系统、基准测试、神经科学、金融与旅行浏览冯大鹏的文章。'],
+  '/categories/': ['Topics', '按主题阅读', 'Explore Dapeng Feng’s writing on mathematics, physics, computation, benchmarking, neuroscience, finance, travel and everyday life.', '按数学、物理、系统、基准测试、神经科学、金融、旅行与生活随笔浏览冯大鹏的文章。'],
   '/archive/': ['Chronology', '写作时间线', 'Read Dapeng Feng’s essays in order of first publication, from early notes on algorithms to interactive studies of perception and computation.', '按首次发表时间读冯大鹏的笔记，从早期算法记录到感知与计算的交互实验。'],
   '/about/': ['About Dapeng Feng', '关于冯大鹏', 'How Dapeng Feng studies robot perception, tests engineering decisions and writes about the world around him.', '认识冯大鹏，了解他如何研究机器人感知、验证工程判断，记录旅途中的见闻。'],
   '/404.html': ['Page not found', '页面未找到', 'This page could not be found. Browse the knowledge notebook to continue exploring.', '未找到此页面，可前往知识库继续探索。'],

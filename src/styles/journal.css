@@ -163,7 +163,8 @@
 [data-layout=list] .knowledge-card .card-copy .card-meta { padding-top: 0; border: 0; }
 
 /* Landing pages and reading paths */
-.topic-shelf { grid-template-columns: repeat(7,minmax(0,1fr)); }
+.topic-shelf { grid-template-columns: repeat(8,minmax(0,1fr)); }
+.topic-shelf a > span { margin-top: auto; }
 .topic-shelf strong { font-size: 18px; overflow-wrap: anywhere; }
 .topic-shelf a img { margin: 0 0 12px; }
 .topics-page .category-group { padding: 12px 0 44px; }
